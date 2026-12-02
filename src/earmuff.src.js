@@ -11047,7 +11047,11 @@
         o("floppy-disk") +
         '</button><button class="icon-btn" id="clearMix" aria-label="Clear all" title="Clear all">' +
         o("stop") +
-        '</button></div><div id="saveForm" class="addtask" hidden><input id="mixName" maxlength="28" placeholder="Name this mix"><button class="btn primary" id="mixNameOk">Save</button></div></div><div class="sec"><h3>Mixes</h3><div class="chips row" id="mixChips"></div></div>'),
+        "</button>" +
+        sleepHtml() +
+        "</div>" +
+        sleepOptsHtml() +
+        '<div id="saveForm" class="addtask" hidden><input id="mixName" maxlength="28" placeholder="Name this mix"><button class="btn primary" id="mixNameOk">Save</button></div></div><div class="sec"><h3>Mixes</h3><div class="chips row" id="mixChips"></div></div>'),
         (a("#playStrip").onclick = () => {
           ((levelsOpen = !levelsOpen),
             a("#playStrip").setAttribute("aria-expanded", String(levelsOpen)),
@@ -11094,7 +11098,8 @@
           ye(),
           y("Saved " + e));
       };
-      ((a("#mixNameOk").onclick = l),
+      (sleepBind(e),
+        (a("#mixNameOk").onclick = l),
         (a("#mixName").onkeydown = (e) => {
           "Enter" === e.key && l();
         }),
@@ -11428,7 +11433,11 @@
           1,
           "volume-low",
         ) +
-        '</div></div><div class="sec"><h3>Mood</h3><div class="moods">' +
+        '</div><div class="acts">' +
+        sleepHtml() +
+        "</div>" +
+        sleepOptsHtml() +
+        '</div><div class="sec"><h3>Mood</h3><div class="moods">' +
         t.MOODS.map(
           (e) =>
             '<button class="mood' +
@@ -11494,6 +11503,7 @@
                 e.querySelectorAll("input[type=range]").forEach(ce));
             }),
         ),
+        sleepBind(e),
         (a("#pickSongs").onclick = () => a("#musicFiles").click()),
         l.has &&
           ((a("#trPrev").onclick = () => l.prev()),
@@ -11804,7 +11814,91 @@
         });
     }
     a("#timerChip").onclick = () => oe("focus");
-    const He = { end: 0, iv: 0, mins: 0 };
+    const He = { end: 0, iv: 0, mins: 0 },
+      sleepTimes = [
+        [15, "15 min"],
+        [30, "30 min"],
+        [60, "1 h"],
+        [120, "2 h"],
+        [0, "Off"],
+      ];
+    // Sleep timer ("Stop all sound after"): fades out over the last minute, then pauses.
+    // The time left shows only inside panels ([data-sleep-left]), never on the main screen.
+    function setSleep(e) {
+      if (
+        (clearInterval(He.iv),
+        (He.mins = e),
+        (He.end = e ? Date.now() + 6e4 * e : 0),
+        sleepShow(),
+        !e)
+      )
+        return void t.setMaster(h.master);
+      const l = () => {
+        const e = He.end - Date.now();
+        (e <= 6e4 && e > 0 && t.setMaster((h.master * e) / 6e4),
+          e <= 0 &&
+            (clearInterval(He.iv),
+            t.pause(),
+            setTimeout(() => t.setMaster(h.master), 900),
+            (He.end = 0),
+            (He.mins = 0),
+            "settings" === ae && ie()),
+          sleepShow());
+      };
+      (l(), (He.iv = setInterval(l, 1e3)));
+    }
+    function sleepShow() {
+      const e = He.end - Date.now();
+      (l("[data-sleep-left]").forEach(
+        (t) =>
+          (t.textContent = He.end
+            ? "Stops in " + Math.max(1, Math.ceil(e / 6e4)) + " min"
+            : ""),
+      ),
+        l("#panelBody [data-sleep]").forEach((e) =>
+          e.setAttribute("aria-pressed", String(+e.dataset.sleep === He.mins)),
+        ),
+        l(".sleepbtn").forEach((e) => e.classList.toggle("on", !!He.end)));
+    }
+    // Moon action for the Sounds and Music panels.
+    function sleepHtml() {
+      return (
+        '<button class="icon-btn sleepbtn" aria-label="Sleep timer" title="Sleep timer" aria-expanded="false" aria-controls="sleepOpts">' +
+        o("moon") +
+        '</button><span class="more" data-sleep-left></span>'
+      );
+    }
+    function sleepOptsHtml() {
+      return (
+        '<div class="chips sleepopts" id="sleepOpts" hidden>' +
+        sleepTimes
+          .map(
+            (e) =>
+              '<button class="pill" data-sleep="' +
+              e[0] +
+              '" aria-pressed="false">' +
+              e[1] +
+              "</button>",
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function sleepBind(e) {
+      const t = e.querySelector(".sleepbtn"),
+        a = e.querySelector("#sleepOpts");
+      ((t.onclick = () => {
+        ((a.hidden = !a.hidden),
+          t.setAttribute("aria-expanded", String(!a.hidden)));
+      }),
+        a.querySelectorAll("[data-sleep]").forEach(
+          (e) =>
+            (e.onclick = () => {
+              (setSleep(+e.dataset.sleep), +e.dataset.sleep && $());
+            }),
+        ),
+        sleepShow());
+    }
     function Be(e) {
       const l = h.set,
         n = (e, t, a) =>
@@ -11984,31 +12078,7 @@
         e.querySelectorAll("[data-sleep]").forEach(
           (l) =>
             (l.onclick = () => {
-              (!(function (e) {
-                if (
-                  (clearInterval(He.iv),
-                  (He.mins = e),
-                  (He.end = e ? Date.now() + 6e4 * e : 0),
-                  i.classList.toggle("sleeping", !!e),
-                  !e)
-                )
-                  return void t.setMaster(h.master);
-                const l = () => {
-                  const e = He.end - Date.now();
-                  ((a("#sleepChip span").textContent =
-                    Math.max(1, Math.ceil(e / 6e4)) + " min"),
-                    e <= 2e4 && e > 0 && t.setMaster((h.master * e) / 2e4),
-                    e <= 0 &&
-                      (clearInterval(He.iv),
-                      t.pause(),
-                      setTimeout(() => t.setMaster(h.master), 900),
-                      (He.end = 0),
-                      (He.mins = 0),
-                      i.classList.remove("sleeping"),
-                      "settings" === ae && ie()));
-                };
-                (l(), (He.iv = setInterval(l, 1e3)));
-              })(+l.dataset.sleep),
+              (setSleep(+l.dataset.sleep),
                 +l.dataset.sleep &&
                   ($(), y("Sound will fade out in " + l.textContent)),
                 re(() => Be(e)));
