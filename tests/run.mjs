@@ -73,7 +73,7 @@ for (const [w, h] of VIEWPORTS) {
         await page.waitForTimeout(300);
         await page.screenshot({ path: join(SHOTS, `${w}x${h}-3-sounds-levels-open.png`) });
         await page.locator('#panelBody').evaluate((b) => (b.scrollTop = b.scrollHeight));
-        await page.waitForTimeout(300);
+        await page.waitForTimeout(1000);
         await page.screenshot({ path: join(SHOTS, `${w}x${h}-3-sounds-end.png`) });
       }
       if (p === 'settings') {
@@ -256,6 +256,8 @@ await check('share: Copy link puts scene, sounds, levels, modes and music in the
   await page.click('[data-panel="sounds"]'); await page.waitForTimeout(300);
   await page.click('#panelBody [data-tile="birds"]');
   await page.click('#shareMix'); await page.waitForTimeout(300);
+  await page.locator('#shareMix').scrollIntoViewIfNeeded(); await page.waitForTimeout(800);
+  await page.screenshot({ path: join(SHOTS, '1280x720-6-share-copied.png') });
   const url = await page.evaluate(() => navigator.clipboard.readText());
   const msg = await page.textContent('#shareMsg');
   await ctx.close();
@@ -273,6 +275,7 @@ await check('share: opening a link restores the mix quietly, ignores junk and ke
   await page.goto('about:blank');
   await page.goto(BASE + '/#scene=forest-rain&sounds=rain.40,birds.25t,rain2.50,owl.900,wind.abc,waves.0,keyboard.20x&music=jazz.30');
   const intro = await page.textContent('#introText');
+  await page.waitForTimeout(500); await page.screenshot({ path: join(SHOTS, '1280x720-6-share-opened.png') });
   const hash = await page.evaluate(() => location.hash);
   await start(page); await page.waitForTimeout(300);
   const r = await page.evaluate(() => ({ scene: window.QHAPP.scene.id, lv: window.AUDIO.levels(), birds: window.AUDIO.getMode('birds'), music: window.QHAPP.st.music, mixes: window.QHAPP.st.mixes.map((m) => m.n) }));
@@ -360,6 +363,28 @@ for (const [w, h] of VIEWPORTS) await check(`search screenshots at ${w}x${h}`, a
   await page.screenshot({ path: join(SHOTS, `${w}x${h}-5-search-rain.png`) });
   await page.keyboard.press('Escape'); await page.keyboard.press('?'); await page.waitForTimeout(500);
   await page.screenshot({ path: join(SHOTS, `${w}x${h}-5-shortcuts.png`) });
+  await ctx.close();
+  assert(!errors.length, errors.join('\n'));
+});
+
+await check('goal starters Study, Deep work, Sleep, Unwind come first, gentle, other mixes kept', async () => {
+  const ctx = await browser.newContext({ serviceWorkers: 'block' });
+  const page = await ctx.newPage(); const errors = watch(page);
+  await page.goto(BASE + '/'); await start(page);
+  await page.click('[data-panel="sounds"]'); await page.waitForTimeout(300);
+  const names = await page.$$eval('#mixChips [data-pre]', (b) => b.map((x) => x.textContent));
+  assert(names.join('|') === 'Study|Deep work|Sleep|Unwind|Study session|Rainy library|Cozy fire|Night storm|Café corner|Forest walk|Ocean calm|Under water|Sleepy train', 'mixes: ' + names.join('|'));
+  const want = { Study: 'lofi', 'Deep work': 'focus', Sleep: 'sleep', Unwind: 'cafe' };
+  for (let i = 0; i < 4; i++) {
+    await page.click(`#mixChips [data-pre="${i}"]`); await page.waitForTimeout(200);
+    const r = await page.evaluate(() => ({ lv: window.AUDIO.levels(), music: window.QHAPP.st.music, chimes: window.AUDIO.getMode('chimes') }));
+    const on = Object.values(r.lv).filter((v) => v > 0);
+    assert(on.length >= 2 && Math.max(...on) <= 0.35, `${names[i]} levels not gentle: ${JSON.stringify(r.lv)}`);
+    assert(r.music.on && r.music.mood === want[names[i]], `${names[i]} music: ${r.music.mood}`);
+    if (names[i] === 'Unwind') assert(r.chimes === 't', 'Unwind chimes should be now and then');
+  }
+  await page.keyboard.press('Escape'); await page.keyboard.press('1'); await page.waitForTimeout(200);
+  assert(await page.evaluate(() => window.AUDIO.getLevel('library') === 0.2), 'key 1 should play Study');
   await ctx.close();
   assert(!errors.length, errors.join('\n'));
 });

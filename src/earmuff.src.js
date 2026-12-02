@@ -11018,8 +11018,25 @@
     });
     // Built-in mixes.
     const he = [
+      // Goal starters come first: gentle levels, built from existing sounds.
+      {
+        n: "Study",
+        mix: { rain: 0.3, library: 0.2, pages: 0.22 },
+        music: "lofi",
+      },
+      { n: "Deep work", mix: { brown: 0.32, rain: 0.15 }, music: "focus" },
+      {
+        n: "Sleep",
+        mix: { rain: 0.26, waves: 0.16, brown: 0.14 },
+        music: "sleep",
+      },
+      {
+        n: "Unwind",
+        mix: { fire: 0.3, waves: 0.16, chimes: 0.14 },
+        modes: { chimes: "t" },
+        music: "cafe",
+      },
       { n: "Study session", mix: { rain: 0.45, cafe: 0.25 }, music: "lofi" },
-      { n: "Deep work", mix: { brown: 0.45, rain: 0.22 } },
       {
         n: "Rainy library",
         mix: { rain: 0.45, library: 0.3, pages: 0.3, fire: 0.1 },

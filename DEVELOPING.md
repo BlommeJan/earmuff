@@ -74,6 +74,14 @@ Not covered: real iPhone Safari, and how anything sounds.
    - Modes live in state as `modes: {id: "t"}` (only "now and then" is stored). Scenes and mixes may carry `modes` too; no `modes` means each sound's default (continuous).
 4. Add its name to `soundGroups` in `src/pages.json`, update the counts, build, test.
 
+## Icons
+
+Icons are Font Awesome Free (CC BY 4.0), as inline `<symbol id="i-<name>">` entries in the sprite in `src/page.html`. To add one, copy the `viewBox` and path from `tools/node_modules/@fortawesome/fontawesome-free/svgs/solid/<name>.svg` (installed with `cd tools && npm install`) into a new symbol, then build. Use it in the source with `o("<name>")`.
+
+## Share links
+
+`#scene=<scene id>&sounds=<id>.<level 0-100>[t],...&music=<mood id>.<volume 0-100>|off`, for example `#scene=mountain-lake&sounds=birds.32t,wind.14&music=lofi.45` (`t` = now and then). Opening one is untrusted input: unknown ids and malformed parts are ignored, numbers are clamped, a link with no valid part changes nothing. It replaces the current mix only, never saved mixes, then the hash is removed from the address bar. `#about` keeps opening About.
+
 ## Counts
 
 When the number of scenes, sounds or music moods changes, update: `README.md`, the About text, `llms.txt`, `llms-full.txt`, `manifest.webmanifest`, the descriptions and JSON-LD feature list in `src/page.html` / `src/pages.json`. The "N sounds" and "N scenes" headings in the About card are counted by the build.
@@ -86,6 +94,10 @@ When the number of scenes, sounds or music moods changes, update: `README.md`, t
   - Step 4: three-state sounds (now-and-then tiles: dashed outline and a light gray "now and then" label above the name (the "~" badge was dropped on request); gulls, birds, frogs, crickets, chimes, cat, drips, boat, keyboard), 61 slices in `QH_AUDIO_META` `shots`. Slices to veto by ear: `tests/slices/index.html` (git-ignored, rebuild from the shots list if needed).
   - Step 5: moon action in Sounds and Music sharing "Stop all sound after"; fades over the last minute; the main-screen sleep chip is no longer shown (time left only in panels).
   - Step 6: offline tiles dimmed with "Needs a connection"; Settings › Offline › Save all sounds for offline (real size from Content-Length). "Support Earmuff" link at the end of Settings › About and the README.
-- **Next: whatever the user picks** (remaining: steps 2, 3, 7, 8, 9, 10, 11).
+- **Group C (steps 2, 3, 7): built and tested, waiting for approval. Not committed.**
+  - Step 2: Copy link (link icon in the Sounds actions row) and opening links, see "Share links". Opening a link shows "A mix shared with you is ready: …" on the start screen, no popup.
+  - Step 3: Search: "/" or the magnifier in every panel header opens a Search view; grouped results (the group with the best match first), mood words (study, sleep, cozy, relax…), Enter plays the first, arrows move, Esc closes. "?" opens Settings at the Keyboard list, which now lists / and ?.
+  - Step 7: goal starters Study, Deep work, Sleep, Unwind are the first four mixes (each with a music mood; Unwind has chimes now and then). The old "Deep work" mix (brown 45 %, rain 22 %) became the gentler starter; the other mixes are unchanged. Keys 1 to 9 follow the new order.
+- **Next: whatever the user picks** (remaining: steps 8, 9, 10, 11).
 
 Known, not fixed (outside step 0): the About card's "How to use it" still says the café scene is where you start, but new visitors now start on Mountain lake.
