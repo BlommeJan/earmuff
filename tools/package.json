@@ -12,6 +12,7 @@
   "devDependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",
     "esbuild": "^0.28.2",
+    "lamejs": "^1.2.1",
     "prettier": "^3.10.1"
   },
   "private": true

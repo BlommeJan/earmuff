@@ -15,7 +15,9 @@
     "heavy rain",
     "rain on window",
     "rain on tent",
-    "thunder"
+    "thunder",
+    "rain on a tin roof",
+    "rain on an umbrella"
    ]
   },
   {
@@ -27,7 +29,10 @@
     "crickets",
     "frogs",
     "owl",
-    "crackling fire"
+    "crackling fire",
+    "footsteps in snow",
+    "summer cicadas",
+    "blizzard"
    ]
   },
   {
@@ -40,7 +45,8 @@
     "cave drips",
     "underwater",
     "bubbles",
-    "whale song"
+    "whale song",
+    "hot spring"
    ]
   },
   {
@@ -54,7 +60,11 @@
     "purring cat",
     "wind chimes",
     "singing bowl",
-    "vinyl crackle"
+    "vinyl crackle",
+    "pencil on paper",
+    "espresso machine",
+    "box fan",
+    "dryer hum"
    ]
   },
   {
@@ -63,7 +73,8 @@
     "night train",
     "plane cabin",
     "distant city",
-    "creaking boat"
+    "creaking boat",
+    "passing train"
    ]
   },
   {
@@ -77,10 +88,10 @@
  ],
  "home": {
   "title": "Earmuff: Lo-fi, Rain Sounds and Ambient Noise for Studying",
-  "description": "Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 37 living scenes. Pomodoro timer included, no sign-up, works offline.",
+  "description": "Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 39 living scenes. Pomodoro timer included, no sign-up, works offline.",
   "imageAlt": "Earmuff: a rainy café window at night with lo-fi and rain sounds",
-  "aboutIntro": "<h2>Lo-fi, rain and ambient sounds for studying</h2>\n<p>Earmuff is a free place to study, read and focus. Pick one of 37 living scenes, from a rainy café window to a night train or a campfire under the stars, then layer real ambient sounds the way you like them. Everything runs in your browser, with no account and no ads.</p>\n<h3>How to use it</h3>\n<ol><li>Press <em>Start listening</em>. The café scene starts with light rain, café chatter and lo-fi music.</li>\n<li>Open <em>Sounds</em> to add or remove sounds and set each volume. Save mixes you like.</li>\n<li>Open <em>Focus</em> for a Pomodoro timer with breaks and a short task list.</li>\n<li>Leave the screen alone and the controls fade away, so only the scene and the clock stay.</li></ol>",
-  "music": "<p>Music is written live in your browser in seven moods: lo-fi beats, rainy jazz, café piano, village days, quiet caves, deep focus, night drift. Or play your own songs from your device.</p>",
+  "aboutIntro": "<h2>Lo-fi, rain and ambient sounds for studying</h2>\n<p>Earmuff is a free place to study, read and focus. Pick one of 39 living scenes, from a rainy café window to a night train or a campfire under the stars, then layer real ambient sounds the way you like them. Everything runs in your browser, with no account and no ads.</p>\n<h3>How to use it</h3>\n<ol><li>Press <em>Start listening</em>. The café scene starts with light rain, café chatter and lo-fi music.</li>\n<li>Open <em>Sounds</em> to add or remove sounds and set each volume. Save mixes you like.</li>\n<li>Open <em>Focus</em> for a Pomodoro timer with breaks and a short task list.</li>\n<li>Leave the screen alone and the controls fade away, so only the scene and the clock stay.</li></ol>",
+  "music": "<p>Music is written live in your browser in eight moods: lo-fi beats, rainy jazz, café piano, village days, quiet caves, deep focus, night drift, snowfall. Or play your own songs from your device.</p>",
   "introText": "A little warmth for your focus. Background sounds without the feed."
  },
  "notFound": {
@@ -320,6 +331,17 @@
    "starts": "wind, crackling fire, owl"
   },
   {
+   "slug": "snowy-forest-walk",
+   "id": "snow-walk",
+   "group": "Nature",
+   "name": "Snowy forest walk",
+   "line": "Footsteps on a path through snowy pines",
+   "title": "Snowy Forest Walk Ambience",
+   "description": "Walk a quiet path through snowy pines under a low winter sun. Soft footsteps in the snow, a little wind and a gentle music box for calm focus.",
+   "text": "A trodden path winds into snowy pines while a low winter sun glows through the trees and snow keeps falling.",
+   "starts": "footsteps in snow, wind, rustling leaves"
+  },
+  {
    "slug": "sunset-beach",
    "id": "sunset-beach",
    "group": "Nature",
@@ -439,6 +461,17 @@
    "description": "Watch the countryside pass from a night train window. Rhythmic train sounds and lo-fi music for focus, travel or sleep.",
    "text": "A window seat on a night train, hills and towns sliding past in the dark. The steady rhythm of the train is great for focus.",
    "starts": "night train, light rain"
+  },
+  {
+   "slug": "train-station",
+   "id": "station",
+   "group": "Indoors",
+   "name": "Train station",
+   "line": "A glass waiting room at dusk",
+   "title": "Train Station Waiting Room Ambience",
+   "description": "Wait by the glass of a quiet station at blue dusk while a train glides past now and then. Soft rain and lo-fi music for calm focus.",
+   "text": "A glass waiting room on a quiet platform at blue dusk, with a train gliding past now and then.",
+   "starts": "passing train, light rain"
   },
   {
    "slug": "cozy-village",

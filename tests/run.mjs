@@ -49,7 +49,9 @@ const swReady = (page) => page.evaluate(async () => {
   return true;
 });
 
-const browser = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
+// Chrome moves audio focus between pages and pauses the older one through its media session;
+// in a test run that pauses Earmuff for reasons that have nothing to do with the app.
+const browser = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required', '--disable-features=AudioFocusEnforcement,MediaSessionService'] });
 let server = await serve(ROOT, PORT);
 console.log(`Testing ${ROOT} as "${LABEL}"`);
 
@@ -389,6 +391,25 @@ await check('goal starters Study, Deep work, Sleep, Unwind come first, gentle, o
   await page.keyboard.press('Escape'); await page.keyboard.press('1'); await page.waitForTimeout(200);
   assert(await page.evaluate(() => window.AUDIO.getLevel('library') === 0.2), 'key 1 should play Study');
   await ctx.close();
+  assert(!errors.length, errors.join('\n'));
+});
+
+await check('train station: passing train plays now and then and cues the visible train', async () => {
+  const ctx = await browser.newContext({ serviceWorkers: 'block' });
+  const page = await ctx.newPage(); const errors = watch(page);
+  // Count cues even when the scene is rebuilt (which assigns a new QH.stationTrain).
+  await page.addInitScript(() => {
+    window._cues = 0;
+    let fn;
+    const QH = (window.QH = window.QH || {});
+    Object.defineProperty(QH, 'stationTrain', { configurable: true, get: () => fn, set: (f) => (fn = () => (window._cues++, f())) });
+  });
+  await page.goto(BASE + '/train-station/');
+  await start(page);
+  const r0 = await page.evaluate(() => ({ lv: window.AUDIO.getLevel('passtrain'), mode: window.AUDIO.getMode('passtrain') }));
+  await page.waitForFunction(() => window._cues > 0, null, { timeout: 15000 });
+  await ctx.close();
+  assert(r0.lv === 0.42 && r0.mode === 't', 'station default: ' + JSON.stringify(r0));
   assert(!errors.length, errors.join('\n'));
 });
 

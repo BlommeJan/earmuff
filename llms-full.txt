@@ -1,15 +1,15 @@
 # Earmuff: full description
 
-Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 37 living scenes. Pomodoro timer included, no sign-up, works offline.
+Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 39 living scenes. Pomodoro timer included, no sign-up, works offline.
 
 Website: https://earmuff.xyz/
 
 ## What it does
 
 - Living scenes painted live in the browser, with gentle depth when you move the pointer.
-- 36 ambient sounds, each with its own volume, layered freely. Real recordings loop seamlessly; thunder, owl calls, page turns, whale song and a singing bowl play now and then.
+- 47 ambient sounds, each with its own volume, layered freely. Real recordings loop seamlessly; thunder, owl calls, page turns, whale song, a singing bowl, footsteps in snow and an espresso machine play now and then. Birds, seagulls, frogs, crickets, wind chimes, the cat, cave drips, the creaking boat, the keyboard and a passing train can play steadily or now and then.
 - Mixes: ten built-in mixes (for example Study session: lo-fi with light rain and café chatter) and your own saved mixes.
-- Music generated live in seven moods, or your own songs from your device.
+- Music generated live in eight moods, or your own songs from your device.
 - Focus timer with 25/5, 50/10 and 90/20 sessions or custom lengths, a chime, and a short task list.
 - Settings for brightness, warmth, motion, picture quality, an always-on clock, an always-on timer and a sleep timer that fades sound out.
 - Works on phones, tablets and computers, installable as an app, and keeps working offline once sounds have played.
@@ -17,11 +17,11 @@ Website: https://earmuff.xyz/
 
 ## Sounds
 
-- Rain: Light rain, Heavy rain, Rain on window, Rain on tent, Thunder
-- Nature: Wind, Rustling leaves, Forest birds, Crickets, Frogs, Owl, Crackling fire
-- Water: Stream, Waterfall, Ocean waves, Seagulls, Cave drips, Underwater, Bubbles, Whale song
-- Indoors: Café chatter, Library hush, Keyboard, Turning pages, Ticking clock, Purring cat, Wind chimes, Singing bowl, Vinyl crackle
-- Travel: Night train, Plane cabin, Distant city, Creaking boat
+- Rain: Light rain, Heavy rain, Rain on window, Rain on tent, Rain on tin roof, Rain on umbrella, Thunder
+- Nature: Wind, Blizzard, Rustling leaves, Forest birds, Crickets, Summer cicadas, Frogs, Owl, Footsteps in snow, Crackling fire
+- Water: Stream, Waterfall, Hot spring, Ocean waves, Seagulls, Cave drips, Underwater, Bubbles, Whale song
+- Indoors: Café chatter, Espresso machine, Library hush, Keyboard, Turning pages, Pencil on paper, Ticking clock, Purring cat, Wind chimes, Singing bowl, Vinyl crackle, Box fan, Dryer hum
+- Travel: Night train, Passing train, Plane cabin, Distant city, Creaking boat
 - Noise: Brown noise, Pink noise, White noise
 
 ## Music moods
@@ -33,6 +33,7 @@ Website: https://earmuff.xyz/
 - Quiet caves: Sparse piano and a lot of space
 - Deep focus: Slow pads, nothing to distract
 - Night drift: Barely there, for winding down
+- Snowfall: A music box and soft pads
 
 ## Scenes
 
@@ -162,6 +163,12 @@ URL: https://earmuff.xyz/snowy-cabin/
 
 A log cabin glowing in the snow on a winter night. Wind outside and a crackling fire make it feel warm. Starts with: wind, crackling fire, owl.
 
+### Snowy forest walk (Nature)
+
+URL: https://earmuff.xyz/snowy-forest-walk/
+
+A trodden path winds into snowy pines while a low winter sun glows through the trees and snow keeps falling. Starts with: footsteps in snow, wind, rustling leaves.
+
 ### Sunset beach (Nature)
 
 URL: https://earmuff.xyz/sunset-beach/
@@ -228,6 +235,12 @@ URL: https://earmuff.xyz/night-train/
 
 A window seat on a night train, hills and towns sliding past in the dark. The steady rhythm of the train is great for focus. Starts with: night train, light rain.
 
+### Train station (Indoors)
+
+URL: https://earmuff.xyz/train-station/
+
+A glass waiting room on a quiet platform at blue dusk, with a train gliding past now and then. Starts with: passing train, light rain.
+
 ### Cozy village (Playful)
 
 URL: https://earmuff.xyz/cozy-village/
@@ -282,7 +295,7 @@ Yes. The focus timer runs 25, 50 or 90 minute sessions with breaks in between, o
 
 ### Where do the sounds come from?
 
-They are real field recordings released under CC0 and the Pixabay Content License, from the Moodist and Blanket projects. Brown, pink and white noise and the music are generated live in your browser.
+They are real field recordings released under CC0 and the Pixabay Content License, from the Moodist and Blanket projects, plus CC0 recordings from Freesound. Brown, pink and white noise and the music are generated live in your browser.
 
 ## Credits
 

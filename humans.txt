@@ -8,6 +8,7 @@ Cursor: the tedious technical work
 
 /* THANKS */
 Field recordings: Moodist library contributors, Blanket project (Freesound: gluckose, Falcet)
+More recordings (Freesound, CC0): MDRivet, Simon Spiers, BeeProductive, moai15, timothyd4y, unfa, Dinsfire, felix.blume, cobratronik, Nox_Sound, Soundkrampf
 Icons: Font Awesome Free
 Type: Fraunces, Instrument Sans
 

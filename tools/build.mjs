@@ -66,3 +66,36 @@ for (const s of data.scenes) {
     aboutEnd: '<p><a href="../">Earmuff home</a></p>' }));
 }
 console.log(`built index.html, 404.html and ${data.scenes.length} scene pages`);
+
+// Keep the text files in step with src/pages.json: scene and sound counts, and one entry per scene
+// in llms.txt and llms-full.txt (a new scene goes right after the scene before it in the list).
+const edit = (file, fn) => {
+  const path = join(root, file), before = readFileSync(path, 'utf8'), after = fn(before);
+  if (after !== before) writeFileSync(path, after);
+};
+const counted = (t) => t
+  .replace(/\b\d+( living scenes| animated scenes)/g, `${data.scenes.length}$1`)
+  .replace(/badge\/scenes-\d+-/g, `badge/scenes-${data.scenes.length}-`)
+  .replace(/\b\d+( mixable ambient sounds)/g, `${soundCount}$1`)
+  .replace(/badge\/sounds-\d+-/g, `badge/sounds-${soundCount}-`)
+  .replace(/There are \d+ of them/g, `There are ${soundCount} of them`);
+for (const f of ['README.md', 'llms.txt', 'llms-full.txt', 'manifest.webmanifest', 'src/page.html', 'src/pages.json']) edit(f, counted);
+const plainText = (s) => s.replace(/<[^>]+>/g, '');
+edit('llms.txt', (t) => {
+  data.scenes.forEach((s, i) => {
+    const url = SITE + s.slug + '/';
+    if (t.includes('](' + url + ')')) return;
+    const prev = SITE + data.scenes[i - 1].slug + '/', at = t.indexOf('\n', t.indexOf('](' + prev + ')')) + 1;
+    t = t.slice(0, at) + `- [${s.name}](${url}): ${s.description}\n` + t.slice(at);
+  });
+  return t;
+});
+edit('llms-full.txt', (t) => {
+  data.scenes.forEach((s, i) => {
+    const url = 'URL: ' + SITE + s.slug + '/';
+    if (t.includes(url + '\n')) return;
+    const prev = 'URL: ' + SITE + data.scenes[i - 1].slug + '/\n', p = t.indexOf(prev), next = t.indexOf('\n### ', p);
+    t = t.slice(0, next + 1) + `### ${s.name} (${s.group})\n\n${url}\n\n${plainText(s.text)} Starts with: ${s.starts}.\n\n` + t.slice(next + 1);
+  });
+  return t;
+});

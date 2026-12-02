@@ -1,6 +1,46 @@
 /*! Earmuff. Icons: Font Awesome Free (CC BY 4.0). Fonts: SIL OFL 1.1. */
 // == Audio file metadata: one entry per audio/<id>.mp3. mode loop = seamless loop with pad seconds of crossfade; mode shots = segs[] played now and then.
 ((window.QH_AUDIO_META = {
+  // Added in Earmuff 2.0 (CC0 recordings from Freesound, credited in Settings > About).
+  tinroof: { mode: "loop", pad: 0.25, len: 24, sr: 32000, n: 784000 },
+  umbrella: { mode: "loop", pad: 0.25, len: 24, sr: 32000, n: 784000 },
+  snowsteps: {
+    mode: "shots",
+    segs: [
+      [0, 10],
+      [10.3, 5],
+      [15.6, 5],
+      [20.9, 9],
+      [30.2, 9],
+    ],
+    sr: 32000,
+    n: 1264000,
+  },
+  cicadas: { mode: "loop", pad: 0.25, len: 24, sr: 32000, n: 784000 },
+  blizzard: { mode: "loop", pad: 0.25, len: 24, sr: 32000, n: 784000 },
+  hotspring: { mode: "loop", pad: 0.25, len: 24, sr: 32000, n: 784000 },
+  pencil: { mode: "loop", pad: 0.25, len: 24, sr: 32000, n: 784000 },
+  espresso: {
+    mode: "shots",
+    segs: [
+      [0, 22],
+      [22.3, 4.5],
+      [27.1, 7],
+      [34.4, 4],
+    ],
+    sr: 32000,
+    n: 1238400,
+  },
+  fan: { mode: "loop", pad: 0.25, len: 24, sr: 32000, n: 784000 },
+  dryer: { mode: "loop", pad: 0.25, len: 24, sr: 32000, n: 784000 },
+  passtrain: {
+    mode: "loop",
+    pad: 0.25,
+    len: 46,
+    shots: [[17.25, 27]],
+    sr: 32000,
+    n: 1488000,
+  },
   rain: { mode: "loop", pad: 0.25, len: 24, sr: 32e3, n: 784e3 },
   heavyrain: { mode: "loop", pad: 0.25, len: 17, sr: 32e3, n: 56e4 },
   window: { mode: "loop", pad: 0.25, len: 24, sr: 32e3, n: 784e3 },
@@ -6406,6 +6446,1211 @@
         }
       }));
   })(),
+  // == Train station layers: a glass waiting room at blue-grey dusk, looking out over the tracks.
+  // The view is laid out on a virtual landscape frame (at least 1.5 x the height wide), so phones
+  // show the middle of it (shelter, bin, benches) instead of a squeezed station.
+  (function () {
+    "use strict";
+    const QH = window.QH,
+      BAKE = QH.BAKE,
+      LIVE = QH.LIVE,
+      { lin, rad, rgba, texture, glow, dot } = QH,
+      TAU = QH.TAU,
+      // roundRect only adds to the current path; rr starts a fresh one.
+      rr = (ctx, ...a) => {
+        ctx.beginPath();
+        QH.roundRect(ctx, ...a);
+      };
+    // Virtual frame: width w, height h, unit u, and the x offset that keeps the middle in view.
+    function frame(W, H) {
+      const w = Math.max(W, 1.5 * H);
+      return { w, h: H, u: H / 100, ox: (W - w) * 0.42 };
+    }
+    function enter(ctx, W, H) {
+      const f = frame(W, H);
+      ctx.translate(f.ox, 0);
+      return f;
+    }
+    const SKY = "#a6b7d4";
+    // Geometry shared by the layers (fractions of the virtual frame).
+    const G = {
+      canopyY: 0.262,
+      fasciaY: 0.302,
+      platY: 0.505,
+      edgeY: 0.548,
+      farTrackY: 0.47,
+      baseY: 0.69,
+      floorY: 0.918,
+      mullions: [0.022, 0.342, 0.664, 0.786],
+    };
+    function haze(ctx, w, y0, y1, a) {
+      ctx.fillStyle = lin(ctx, 0, y0, 0, y1, [
+        [0, SKY, 0],
+        [0.5, SKY, a],
+        [1, SKY, a * 0.6],
+      ]);
+      ctx.fillRect(-0.1 * w, y0, 1.2 * w, y1 - y0);
+    }
+    // A train carriage side: pale body, rounded dark windows with a soft reflection, door panels.
+    function carriage(ctx, x, top, len, height, u, opt) {
+      const bot = top + height;
+      ctx.fillStyle = lin(ctx, 0, top, 0, bot, [
+        [0, "#eceeea"],
+        [0.55, "#d5d8d4"],
+        [1, "#a9aca9"],
+      ]);
+      ctx.fillRect(x, top, len, height);
+      const winH = 0.3 * height,
+        winY = top + 0.18 * height,
+        winW = 0.32 * height * 1.6;
+      for (
+        let wx = x + 0.06 * height;
+        wx < x + len - winW;
+        wx += winW + 0.12 * height
+      ) {
+        if (opt.door && ((wx - x) / len) % 0.5 > 0.4) continue;
+        rr(ctx, wx, winY, winW, winH, 0.22 * winH);
+        ctx.fillStyle = lin(ctx, 0, winY, 0, winY + winH, [
+          [0, "#46525d"],
+          [1, "#262c33"],
+        ]);
+        ctx.fill();
+        ctx.fillStyle = rgba("#dfe9f2", 0.16);
+        ctx.fillRect(
+          wx + 0.12 * winW,
+          winY + 0.15 * winH,
+          0.45 * winW,
+          0.12 * winH,
+        );
+        if (opt.lit) {
+          ctx.fillStyle = rgba("#ffe6b0", 0.16);
+          ctx.fillRect(wx, winY + 0.62 * winH, winW, 0.38 * winH);
+        }
+      }
+      ctx.fillStyle = rgba("#1f2329", 0.55);
+      ctx.fillRect(x, top + 0.58 * height, len, 0.035 * height);
+      ctx.fillStyle = rgba("#000", 0.18);
+      ctx.fillRect(x, bot - 0.14 * height, len, 0.14 * height);
+      ctx.fillStyle = rgba("#ffffff", 0.35);
+      ctx.fillRect(x, top, len, 0.025 * height);
+    }
+
+    BAKE.stWires = (ctx, W, H) => {
+      const { w, h, u } = enter(ctx, W, H);
+      ctx.strokeStyle = rgba("#27303f", 0.5);
+      ctx.lineWidth = 0.12 * u;
+      for (const [y, sag] of [
+        [0.026, 0.5],
+        [0.11, 0.7],
+      ]) {
+        ctx.beginPath();
+        ctx.moveTo(-0.1 * w, y * h);
+        ctx.quadraticCurveTo(
+          0.5 * w,
+          y * h + sag * u,
+          1.1 * w,
+          y * h - 0.3 * u,
+        );
+        ctx.stroke();
+      }
+      ctx.lineWidth = 0.08 * u;
+      for (const x of [0.255, 0.69]) {
+        ctx.beginPath();
+        ctx.moveTo(x * w, 0.028 * h);
+        ctx.lineTo(x * w, 0.113 * h);
+        ctx.stroke();
+      }
+      // Masts and catenary on the right, softened by distance.
+      for (const [x, top, wd] of [
+        [0.955, 0.155, 0.6],
+        [0.988, 0.205, 0.75],
+        [0.737, 0.33, 0.4],
+        [0.83, 0.34, 0.35],
+      ]) {
+        ctx.fillStyle = lin(ctx, x * w, 0, x * w + wd * u, 0, [
+          [0, "#9aa1aa"],
+          [1, "#5f6670"],
+        ]);
+        ctx.fillRect(x * w, top * h, wd * u, (G.platY - top + 0.02) * h);
+      }
+      ctx.strokeStyle = rgba("#2a313d", 0.42);
+      ctx.lineWidth = 0.1 * u;
+      ctx.beginPath();
+      ctx.moveTo(0.955 * w, 0.17 * h);
+      ctx.lineTo(1.1 * w, 0.24 * h);
+      ctx.moveTo(0.988 * w, 0.225 * h);
+      ctx.lineTo(0.86 * w, 0.3 * h);
+      ctx.moveTo(0.62 * w, 0.372 * h);
+      ctx.quadraticCurveTo(0.85 * w, 0.378 * h, 1.1 * w, 0.37 * h);
+      ctx.moveTo(0.62 * w, 0.39 * h);
+      ctx.quadraticCurveTo(0.85 * w, 0.395 * h, 1.1 * w, 0.388 * h);
+      ctx.stroke();
+      // A tall lamp on the right, softly lit.
+      ctx.fillStyle = "#737a84";
+      ctx.fillRect(0.972 * w, 0.215 * h, 0.45 * u, 0.3 * h);
+      ctx.fillRect(0.962 * w, 0.215 * h, 3 * u, 0.45 * u);
+      ctx.globalCompositeOperation = "screen";
+      dot(ctx, glow("#fff1d0"), 0.962 * w + 0.8 * u, 0.222 * h, 3.4 * u, 0.5);
+      ctx.globalCompositeOperation = "source-over";
+    };
+
+    BAKE.stBuilding = (ctx, W, H, p, S, rnd) => {
+      const { w, h, u } = enter(ctx, W, H);
+      const x0 = 0.598 * w,
+        y0 = 0.248 * h,
+        x1 = 1.1 * w,
+        y1 = 0.495 * h;
+      ctx.fillStyle = lin(ctx, 0, y0, 0, y1, [
+        [0, "#8b8287"],
+        [1, "#776f74"],
+      ]);
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.beginPath();
+      ctx.rect(x0, y0, x1 - x0, y1 - y0);
+      texture(ctx, 0.14, u / 7);
+      // Window grid: mostly dim, a few warm, some with a thin orange frame.
+      const cw = 1.1 * u,
+        ch = 1.9 * u;
+      for (let y = y0 + 1.4 * u; y < y1 - 6.5 * u; y += 2.9 * u)
+        for (let x = x0 + 1 * u; x < x1 - cw; x += 2.15 * u) {
+          const r = rnd();
+          if (r < 0.05) {
+            ctx.fillStyle = "#ffd890";
+            ctx.fillRect(x, y, cw, ch);
+            ctx.globalCompositeOperation = "screen";
+            dot(ctx, glow("#ffcf85"), x + cw / 2, y + ch / 2, 2.2 * u, 0.28);
+            ctx.globalCompositeOperation = "source-over";
+          } else {
+            ctx.fillStyle = rgba("#3d3842", 0.45 + 0.2 * rnd());
+            ctx.fillRect(x, y, cw, ch);
+            if (r < 0.14) {
+              ctx.fillStyle = rgba("#d8703c", 0.8);
+              ctx.fillRect(x - 0.2 * u, y, 0.25 * u, ch);
+            }
+          }
+        }
+      // Ground floor: a lit glass front.
+      ctx.fillStyle = "#545664";
+      ctx.fillRect(x0, y1 - 5.6 * u, x1 - x0, 5.6 * u);
+      for (let x = x0 + 3 * u; x < x1; x += 7.5 * u) {
+        const lit = rnd() < 0.5;
+        ctx.fillStyle = lit ? "#eec07c" : "#414450";
+        ctx.fillRect(x, y1 - 4.3 * u, 4 * u, 2.9 * u);
+        if (lit) {
+          ctx.globalCompositeOperation = "screen";
+          dot(ctx, glow("#ffcf8a"), x + 2 * u, y1 - 2.9 * u, 4 * u, 0.26);
+          ctx.globalCompositeOperation = "source-over";
+        }
+      }
+      haze(ctx, w, y0 - 2 * u, y1, 0.32);
+    };
+
+    // Far track with a pale train standing at the far platform.
+    BAKE.stFarTrain = (ctx, W, H) => {
+      const { w, h, u } = enter(ctx, W, H);
+      const top = 0.392 * h,
+        bot = G.farTrackY * h,
+        end = 0.605 * w;
+      ctx.fillStyle = "#6d6b69";
+      ctx.fillRect(-0.1 * w, bot - 0.3 * u, 1.2 * w, 1.4 * u);
+      ctx.save();
+      rr(ctx, -0.1 * w, top, end + 0.1 * w, bot - top, 1.4 * u);
+      ctx.clip();
+      carriage(ctx, -0.1 * w, top, end + 0.1 * w, bot - top, u, {});
+      ctx.fillStyle = rgba("#2f333a", 0.6);
+      for (let x = 0.15 * w; x < end; x += 0.22 * w)
+        ctx.fillRect(x, top, 0.25 * u, bot - top);
+      ctx.restore();
+      // Rounded cab at its right end, with a small lamp.
+      ctx.fillStyle = lin(ctx, end - 4 * u, 0, end + 2.5 * u, 0, [
+        [0, "#dfe1dd"],
+        [1, "#b4b7b3"],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(end - 4 * u, top);
+      ctx.bezierCurveTo(
+        end + 1 * u,
+        top,
+        end + 2.4 * u,
+        top + 2 * u,
+        end + 2.6 * u,
+        bot,
+      );
+      ctx.lineTo(end - 4 * u, bot);
+      ctx.fill();
+      rr(ctx, end - 2.6 * u, top + 1.3 * u, 3 * u, 2.2 * u, 0.6 * u);
+      ctx.fillStyle = "#2f363d";
+      ctx.fill();
+      ctx.globalCompositeOperation = "screen";
+      dot(ctx, glow("#fff4d6"), end + 1.6 * u, bot - 1.6 * u, 1.4 * u, 0.5);
+      ctx.globalCompositeOperation = "source-over";
+      haze(ctx, w, top - 2 * u, bot + 1 * u, 0.2);
+    };
+
+    // Canopy, pillars, far platform, the teal shelter and the yellow bin.
+    BAKE.stCanopy = (ctx, W, H, p, S, rnd) => {
+      const { w, h, u } = enter(ctx, W, H);
+      const left = -0.1 * w,
+        right = 0.762 * w,
+        cy = G.canopyY * h,
+        fy = G.fasciaY * h;
+      // Platform slab: pale paving with fine joints, then its front edge wall.
+      ctx.fillStyle = lin(ctx, 0, G.platY * h, 0, G.edgeY * h, [
+        [0, "#bab5ae"],
+        [1, "#a8a29b"],
+      ]);
+      ctx.fillRect(-0.1 * w, G.platY * h, 1.2 * w, (G.edgeY - G.platY) * h);
+      ctx.strokeStyle = rgba("#6e6862", 0.2);
+      ctx.lineWidth = 0.08 * u;
+      for (let x = -0.1 * w; x < 1.1 * w; x += 2.6 * u) {
+        ctx.beginPath();
+        ctx.moveTo(x, G.platY * h);
+        ctx.lineTo(x - 1.6 * u, G.edgeY * h);
+        ctx.stroke();
+      }
+      for (const y of [0.52, 0.535]) {
+        ctx.beginPath();
+        ctx.moveTo(-0.1 * w, y * h);
+        ctx.lineTo(1.1 * w, y * h);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#dedad2";
+      ctx.fillRect(-0.1 * w, G.edgeY * h - 0.45 * u, 1.2 * w, 0.45 * u);
+      ctx.fillStyle = lin(ctx, 0, G.edgeY * h, 0, 0.6 * h, [
+        [0, "#a9a6a1"],
+        [1, "#8e8b87"],
+      ]);
+      ctx.fillRect(-0.1 * w, G.edgeY * h, 1.2 * w, 0.6 * h - G.edgeY * h);
+      ctx.beginPath();
+      ctx.rect(-0.1 * w, G.edgeY * h, 1.2 * w, 0.6 * h - G.edgeY * h);
+      texture(ctx, 0.2, u / 7);
+      ctx.strokeStyle = rgba("#5f5b56", 0.3);
+      ctx.lineWidth = 0.1 * u;
+      for (let x = -0.08 * w; x < 1.1 * w; x += 7.5 * u) {
+        ctx.beginPath();
+        ctx.moveTo(x, G.edgeY * h);
+        ctx.lineTo(x, 0.6 * h);
+        ctx.stroke();
+      }
+      // A small warning plate on the edge wall: a red mark and blank lines, nothing readable.
+      const px = 0.592 * w,
+        py = 0.557 * h;
+      ctx.fillStyle = "#ecebe6";
+      ctx.fillRect(px, py, 4.8 * u, 2.2 * u);
+      ctx.fillStyle = rgba("#a5372f", 0.8);
+      ctx.beginPath();
+      ctx.arc(px + 1 * u, py + 1.1 * u, 0.6 * u, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = rgba("#30343b", 0.35);
+      for (let i = 0; i < 4; i++)
+        ctx.fillRect(px + 2 * u, py + (0.4 + 0.42 * i) * u, 2.4 * u, 0.14 * u);
+
+      // Pillars.
+      for (const x of [0.089, 0.611]) {
+        ctx.fillStyle = lin(ctx, x * w, 0, x * w + 2.2 * u, 0, [
+          [0, "#b1aea8"],
+          [0.45, "#c2bfb9"],
+          [1, "#8b8883"],
+        ]);
+        ctx.fillRect(x * w, fy, 2.2 * u, G.platY * h - fy + 0.5 * u);
+        ctx.fillStyle = rgba("#000", 0.1);
+        ctx.fillRect(x * w - 0.8 * u, G.platY * h, 3.8 * u, 0.6 * u);
+      }
+
+      // Shelter: teal glass box with pale benches and a few quiet silhouettes.
+      const sx0 = 0.158 * w,
+        sx1 = 0.53 * w,
+        sy0 = 0.342 * h,
+        sy1 = G.platY * h;
+      ctx.fillStyle = lin(ctx, 0, sy0, 0, sy1, [
+        [0, "#2d8783"],
+        [0.55, "#3c9f98"],
+        [1, "#62b4a9"],
+      ]);
+      ctx.fillRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+      // The parked train, seen through the glass.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+      ctx.clip();
+      ctx.globalAlpha = 0.32;
+      carriage(ctx, sx0, 0.392 * h, sx1 - sx0, 0.078 * h, u, {});
+      ctx.restore();
+      ctx.fillStyle = rgba("#2d8783", 0.35);
+      ctx.fillRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+      // Inner benches.
+      for (let x = sx0 + 3 * u; x < sx1 - 3 * u; x += 5.6 * u) {
+        rr(ctx, x, 0.457 * h, 3.4 * u, 2.6 * u, 0.4 * u);
+        ctx.fillStyle = rgba("#eaf3ec", 0.7);
+        ctx.fill();
+        ctx.fillStyle = rgba("#9fc9c1", 0.6);
+        ctx.fillRect(x, 0.457 * h + 2.2 * u, 3.4 * u, 0.4 * u);
+      }
+      // People: two sitting, one standing in a long coat, one leaning forward.
+      const coat = ["#1d272d", "#262a33", "#1b2228", "#2b2826"];
+      const sitter = (x, s, c, lean) => {
+        const bx = x * w,
+          by = 0.475 * h;
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.ellipse(
+          bx + lean * u,
+          by - 4.6 * u * s,
+          0.85 * u * s,
+          0.95 * u * s,
+          0,
+          0,
+          TAU,
+        );
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(bx - 1.3 * u * s, by);
+        ctx.quadraticCurveTo(
+          bx - 1.5 * u * s,
+          by - 3.4 * u * s,
+          bx + lean * 0.6 * u,
+          by - 3.7 * u * s,
+        );
+        ctx.quadraticCurveTo(
+          bx + 1.5 * u * s + lean * 0.4 * u,
+          by - 3.4 * u * s,
+          bx + 1.4 * u * s,
+          by,
+        );
+        ctx.fill();
+      };
+      sitter(0.272, 1, coat[0], 0.3);
+      sitter(0.301, 0.95, coat[1], 1.0);
+      sitter(0.487, 0.95, coat[3], 0.2);
+      {
+        const bx = 0.412 * w,
+          by = 0.503 * h,
+          s = 1.15;
+        ctx.fillStyle = coat[2];
+        ctx.beginPath();
+        ctx.ellipse(
+          bx,
+          by - 10.6 * u * s,
+          0.85 * u * s,
+          0.95 * u * s,
+          0,
+          0,
+          TAU,
+        );
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(bx - 1.2 * u * s, by);
+        ctx.lineTo(bx - 1.45 * u * s, by - 6 * u * s);
+        ctx.quadraticCurveTo(
+          bx - 1.6 * u * s,
+          by - 9.4 * u * s,
+          bx,
+          by - 9.6 * u * s,
+        );
+        ctx.quadraticCurveTo(
+          bx + 1.6 * u * s,
+          by - 9.4 * u * s,
+          bx + 1.45 * u * s,
+          by - 6 * u * s,
+        );
+        ctx.lineTo(bx + 1.2 * u * s, by);
+        ctx.fill();
+      }
+      // Mullions, top rail, a dotted manifestation band, reflections.
+      ctx.fillStyle = rgba("#1d5755", 0.6);
+      for (let i = 0; i <= 8; i++)
+        ctx.fillRect(
+          sx0 + ((sx1 - sx0) * i) / 8 - 0.12 * u,
+          sy0,
+          0.24 * u,
+          sy1 - sy0,
+        );
+      ctx.fillRect(sx0, sy0, sx1 - sx0, 0.35 * u);
+      ctx.fillStyle = rgba("#ffffff", 0.32);
+      for (let x = sx0 + 0.8 * u; x < sx1; x += 1.25 * u)
+        ctx.fillRect(x, 0.447 * h, 0.28 * u, 0.28 * u);
+      ctx.fillStyle = lin(ctx, sx0, sy0, sx1, sy1, [
+        [0, "#ffffff", 0],
+        [0.36, "#ffffff", 0.1],
+        [0.46, "#ffffff", 0],
+        [0.8, "#ffffff", 0.06],
+        [1, "#ffffff", 0],
+      ]);
+      ctx.fillRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+      // Low concrete wall at its foot.
+      const wy = 0.483 * h;
+      ctx.fillStyle = lin(ctx, 0, wy, 0, sy1 + 0.5 * u, [
+        [0, "#bab6af"],
+        [1, "#97938d"],
+      ]);
+      ctx.fillRect(0.18 * w, wy, 0.333 * w, sy1 - wy + 0.5 * u);
+      ctx.beginPath();
+      ctx.rect(0.18 * w, wy, 0.333 * w, sy1 - wy + 0.5 * u);
+      texture(ctx, 0.22, u / 7);
+      ctx.fillStyle = rgba("#ffffff", 0.18);
+      ctx.fillRect(0.18 * w, wy, 0.333 * w, 0.25 * u);
+
+      // Yellow bin, the one bright accent.
+      const bx = 0.539 * w,
+        by = 0.457 * h,
+        bb = G.platY * h;
+      ctx.fillStyle = lin(ctx, bx, 0, bx + 4.6 * u, 0, [
+        [0, "#ffe53f"],
+        [0.6, "#f6cf0d"],
+        [1, "#ddb100"],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(bx + 0.2 * u, by + 0.6 * u);
+      ctx.quadraticCurveTo(
+        bx + 0.6 * u,
+        by - 0.6 * u,
+        bx + 1.6 * u,
+        by - 0.5 * u,
+      );
+      ctx.lineTo(bx + 4.5 * u, by + 1.5 * u);
+      ctx.quadraticCurveTo(
+        bx + 4.9 * u,
+        by + 2 * u,
+        bx + 4.7 * u,
+        by + 2.6 * u,
+      );
+      ctx.lineTo(bx + 4.2 * u, bb);
+      ctx.lineTo(bx + 1 * u, bb);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = rgba("#9c7400", 0.4);
+      for (const y of [3.4, 4.1])
+        ctx.fillRect(bx + 1.4 * u, by + y * u, 2.6 * u, 0.25 * u);
+      ctx.fillStyle = rgba("#ffffff", 0.35);
+      ctx.fillRect(bx + 1.6 * u, by - 0.3 * u, 0.4 * u, 0.25 * u);
+      ctx.fillStyle = rgba("#000", 0.14);
+      ctx.fillRect(bx + 0.6 * u, bb - 0.15 * u, 4.2 * u, 0.45 * u);
+
+      // Canopy: glass panels on curved struts, a dark fascia with white dots and warm strip lights.
+      ctx.fillStyle = lin(ctx, 0, cy - 1 * u, 0, fy, [
+        [0, "#79a3a4", 0.7],
+        [1, "#55797b", 0.85],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(left, cy);
+      ctx.lineTo(right, cy - 0.3 * u);
+      ctx.lineTo(right - 1.2 * u, fy);
+      ctx.lineTo(left, fy);
+      ctx.fill();
+      ctx.fillStyle = rgba("#e9f4f2", 0.22);
+      ctx.fillRect(left, cy - 0.2 * u, right - left, 0.3 * u);
+      for (let x = 0.008 * w; x < right; x += 0.059 * w) {
+        ctx.strokeStyle = rgba("#2b363c", 0.7);
+        ctx.lineWidth = 0.3 * u;
+        ctx.beginPath();
+        ctx.moveTo(x, cy);
+        ctx.quadraticCurveTo(x + 1.2 * u, cy + 2.4 * u, x + 3 * u, fy);
+        ctx.stroke();
+        ctx.fillStyle = rgba("#ffffff", 0.1);
+        ctx.fillRect(x + 1 * u, cy + 0.4 * u, 0.04 * w, 0.3 * u);
+      }
+      ctx.fillStyle = lin(ctx, 0, fy, 0, fy + 2.6 * u, [
+        [0, "#40464a"],
+        [1, "#2c3135"],
+      ]);
+      ctx.fillRect(left, fy, right - left + 1 * u, 2.6 * u);
+      ctx.fillStyle = "#eef1f3";
+      for (let x = 0.007 * w; x < right; x += 0.031 * w) {
+        ctx.beginPath();
+        ctx.arc(x, fy + 1.3 * u, 0.55 * u, 0, TAU);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#575c60";
+      ctx.fillRect(left, fy + 2.6 * u, right - left, 0.7 * u);
+      ctx.fillStyle = rgba("#000", 0.12);
+      ctx.fillRect(left, fy + 3.3 * u, right - left, 1.4 * u);
+      for (const x of [0.07, 0.24, 0.41, 0.565, 0.68]) {
+        ctx.fillStyle = "#fff0c2";
+        ctx.fillRect(x * w, fy + 3.1 * u, 0.06 * w, 0.28 * u);
+        ctx.globalCompositeOperation = "screen";
+        ctx.fillStyle = rad(ctx, (x + 0.03) * w, fy + 3.3 * u, 0, 0.065 * w, [
+          [0, "#ffd88a", 0.2],
+          [1, "#ffd88a", 0],
+        ]);
+        ctx.fillRect((x - 0.04) * w, fy + 3.1 * u, 0.14 * w, 0.08 * h);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      // The strip lights warm the platform below them and the top of the shelter.
+      ctx.globalCompositeOperation = "screen";
+      for (const x of [0.07, 0.24, 0.41, 0.565, 0.68]) {
+        ctx.save();
+        ctx.translate((x + 0.03) * w, G.platY * h + 0.8 * u);
+        ctx.scale(1, 0.18);
+        ctx.fillStyle = rad(ctx, 0, 0, 0, 0.08 * w, [
+          [0, "#ffd79a", 0.22],
+          [1, "#ffd79a", 0],
+        ]);
+        ctx.fillRect(-0.08 * w, -0.08 * w, 0.16 * w, 0.16 * w);
+        ctx.restore();
+      }
+      ctx.fillStyle = lin(ctx, 0, sy0, 0, sy0 + 3 * u, [
+        [0, "#ffe2a8", 0.18],
+        [1, "#ffe2a8", 0],
+      ]);
+      ctx.fillRect(sx0, sy0, sx1 - sx0, 3 * u);
+      ctx.globalCompositeOperation = "source-over";
+      haze(ctx, w, cy - 2 * u, G.edgeY * h, 0.1);
+    };
+
+    // Gravel and rails of the near track, and the paving of our own platform (seen through the glass).
+    BAKE.stNear = (ctx, W, H, p, S, rnd) => {
+      const { w, h, u } = enter(ctx, W, H);
+      const y0 = 0.6 * h,
+        y1 = 0.688 * h;
+      ctx.fillStyle = lin(ctx, 0, y0, 0, y1, [
+        [0, "#73706c"],
+        [1, "#8b8680"],
+      ]);
+      ctx.fillRect(-0.1 * w, y0, 1.2 * w, y1 - y0);
+      for (let i = 0; i < 2600; i++) {
+        const x = -0.1 * w + rnd() * 1.2 * w,
+          y = y0 + rnd() * (y1 - y0),
+          s = (0.12 + 0.2 * rnd()) * u * (0.7 + (y - y0) / (y1 - y0));
+        ctx.fillStyle = rgba(rnd() < 0.5 ? "#4f4b47" : "#b2ada6", 0.45);
+        ctx.fillRect(x, y, s * 1.3, s);
+      }
+      // Sleepers and two rails with a cool glint.
+      ctx.fillStyle = rgba("#4f4a45", 0.85);
+      for (let x = -0.1 * w; x < 1.1 * w; x += 2.3 * u)
+        ctx.fillRect(x, 0.636 * h, 1.25 * u, 1.5 * u);
+      for (const y of [0.63, 0.649]) {
+        ctx.fillStyle = "#555a61";
+        ctx.fillRect(-0.1 * w, y * h, 1.2 * w, 0.5 * u);
+        ctx.fillStyle = "#cfd5dc";
+        ctx.fillRect(-0.1 * w, y * h, 1.2 * w, 0.14 * u);
+      }
+      // Our platform: pale paving beyond the floor-to-ceiling glass.
+      ctx.fillStyle = lin(ctx, 0, y1, 0, h, [
+        [0, "#b6b1aa"],
+        [1, "#9a958e"],
+      ]);
+      ctx.fillRect(-0.1 * w, y1, 1.2 * w, h - y1);
+      ctx.fillStyle = "#cbc7bf";
+      ctx.fillRect(-0.1 * w, y1, 1.2 * w, 0.45 * u);
+      ctx.strokeStyle = rgba("#6c675f", 0.26);
+      ctx.lineWidth = 0.09 * u;
+      for (let y = y1 + 2.6 * u, gap = 2.6 * u; y < h; y += gap, gap *= 1.12) {
+        ctx.beginPath();
+        ctx.moveTo(-0.1 * w, y);
+        ctx.lineTo(1.1 * w, y);
+        ctx.stroke();
+      }
+      for (let x = 0.5 * w; x < 1.2 * w; x += 6.5 * u) {
+        ctx.beginPath();
+        ctx.moveTo(x, y1);
+        ctx.lineTo(0.7 * w + (x - 0.7 * w) * 1.6, h);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.rect(-0.1 * w, y1, 1.2 * w, h - y1);
+      texture(ctx, 0.2, u / 7);
+      // Damp paving: a soft sky sheen fading towards us, and darker patches.
+      ctx.fillStyle = lin(ctx, 0, y1, 0, h, [
+        [0, "#c9d5ea", 0.22],
+        [0.5, "#c9d5ea", 0.06],
+        [1, "#000", 0.12],
+      ]);
+      ctx.fillRect(-0.1 * w, y1, 1.2 * w, h - y1);
+      for (let i = 0; i < 14; i++) {
+        ctx.save();
+        ctx.translate(
+          (0.62 + 0.4 * rnd()) * w,
+          y1 + (0.1 + 0.85 * rnd()) * (h - y1),
+        );
+        ctx.scale(1, 0.3);
+        ctx.fillStyle = rad(ctx, 0, 0, 0, (4 + 8 * rnd()) * u, [
+          [0, "#3d3a37", 0.12],
+          [1, "#3d3a37", 0],
+        ]);
+        ctx.fillRect(-14 * u, -14 * u, 28 * u, 28 * u);
+        ctx.restore();
+      }
+      haze(ctx, w, 0.25 * h, y0, 0.06);
+    };
+
+    // A train that glides slowly past on the near track now and then.
+    // QH.stationTrain() is called when the passing-train sound plays one pass: the train then glides by in
+    // step with it (loudest as its middle passes), and the scene's own silent passes pause for a while.
+    LIVE.stTrain = {
+      init(p, S, rnd) {
+        const st = {
+          x: null,
+          next: p.first || 9,
+          len: 2.2,
+          rnd,
+          quiet: 0,
+          cued: !1,
+          speed: 0.1,
+        };
+        QH.stationTrain = () => {
+          st.quiet = 400;
+          null === st.x && ((st.next = 0), (st.cued = !0));
+        };
+        return st;
+      },
+      draw(ctx, W, H, p, st, t, dt, S) {
+        if (S.thumb) return;
+        const f = frame(W, H),
+          { w, h, u } = f;
+        st.quiet = Math.max(0, st.quiet - dt);
+        if (null === st.x) {
+          st.next -= dt;
+          if (st.next > 0) return;
+          if (st.quiet > 0 && !st.cued) return void (st.next = 20);
+          st.x = 1.06;
+          // A cued pass is a little quicker so the sound peaks as the middle of the train goes by.
+          st.speed = st.cued ? 0.144 : p.speed || 0.1;
+          st.cued = !1;
+        }
+        // Slow, steady speed; a pass takes about half a minute.
+        st.x -= st.speed * Math.min(dt, 0.1);
+        const head = st.x,
+          tail = head + st.len;
+        if (tail < -0.06) {
+          st.x = null;
+          st.next = p.every
+            ? p.every[0] + st.rnd() * (p.every[1] - p.every[0])
+            : 90;
+          return;
+        }
+        ctx.save();
+        ctx.translate(f.ox, 0);
+        const top = 0.475 * h,
+          height = 0.17 * h,
+          bot = top + height,
+          x0 = Math.max(head, -0.12) * w,
+          x1 = Math.min(tail, 1.12) * w;
+        if (x1 > x0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x0, top - 1 * u, x1 - x0, height + 2 * u);
+          ctx.clip();
+          carriage(ctx, head * w, top, st.len * w, height, u, { lit: !0 });
+          // Gaps between carriages.
+          ctx.fillStyle = "#30343a";
+          for (let cx = head * w + 0.55 * w; cx < tail * w; cx += 0.55 * w)
+            ctx.fillRect(cx - 0.3 * u, top, 0.6 * u, height);
+          // Roof line and a pantograph on the first car.
+          ctx.fillStyle = "#2a2d31";
+          ctx.fillRect(x0, top - 0.7 * u, x1 - x0, 0.7 * u);
+          ctx.restore();
+          const nx = head * w;
+          if (head > -0.1) {
+            ctx.strokeStyle = rgba("#2a2d31", 0.85);
+            ctx.lineWidth = 0.25 * u;
+            ctx.beginPath();
+            ctx.moveTo(nx + 0.2 * w, top - 0.6 * u);
+            ctx.lineTo(nx + 0.215 * w, top - 4.5 * u);
+            ctx.lineTo(nx + 0.23 * w, top - 0.6 * u);
+            ctx.stroke();
+            // Rounded nose with a soft headlight.
+            ctx.fillStyle = lin(ctx, nx - 3 * u, 0, nx + 6 * u, 0, [
+              [0, "#b9bcb8"],
+              [1, "#e3e5e1"],
+            ]);
+            ctx.beginPath();
+            ctx.moveTo(nx + 6 * u, top);
+            ctx.bezierCurveTo(
+              nx + 1 * u,
+              top,
+              nx - 2.4 * u,
+              top + 3 * u,
+              nx - 2.8 * u,
+              bot,
+            );
+            ctx.lineTo(nx + 6 * u, bot);
+            ctx.fill();
+            rr(
+              ctx,
+              nx - 0.4 * u,
+              top + 0.16 * height,
+              5 * u,
+              0.3 * height,
+              1 * u,
+            );
+            ctx.fillStyle = "#2c333a";
+            ctx.fill();
+            ctx.globalCompositeOperation = "screen";
+            dot(
+              ctx,
+              glow("#fff4d6"),
+              nx - 1.4 * u,
+              bot - 0.2 * height,
+              2.6 * u,
+              0.55,
+            );
+            ctx.globalCompositeOperation = "source-over";
+          }
+        }
+        ctx.restore();
+      },
+    };
+
+    // The waiting room: base wall, floor tiles, glass with thin black frames and faint reflections.
+    BAKE.stRoom = (ctx, W, H) => {
+      const { w, h, u } = enter(ctx, W, H);
+      const by = G.baseY * h,
+        fy = G.floorY * h,
+        wallEnd = 0.666 * w;
+      // Glass: a cool sheen, reflections of the ceiling strip lights and a soft diagonal glare.
+      ctx.fillStyle = lin(ctx, 0, 0, 0, fy, [
+        [0, "#dfe8f5", 0.06],
+        [1, "#dfe8f5", 0.02],
+      ]);
+      ctx.fillRect(-0.1 * w, -0.1 * h, 1.2 * w, fy + 0.1 * h);
+      for (const [x, l] of [
+        [-0.01, 0.065],
+        [0.24, 0.05],
+        [0.287, 0.065],
+        [0.585, 0.09],
+      ]) {
+        ctx.fillStyle = rgba("#ffffff", 0.5);
+        ctx.fillRect(x * w, 0.087 * h, l * w, 0.4 * u);
+        ctx.globalCompositeOperation = "screen";
+        ctx.fillStyle = lin(ctx, 0, 0.087 * h - 0.6 * u, 0, 0.087 * h + 1 * u, [
+          [0, "#ffffff", 0],
+          [0.5, "#ffffff", 0.12],
+          [1, "#ffffff", 0],
+        ]);
+        ctx.fillRect(
+          x * w - 0.6 * u,
+          0.087 * h - 0.6 * u,
+          l * w + 1.2 * u,
+          1.6 * u,
+        );
+        ctx.globalCompositeOperation = "source-over";
+      }
+      ctx.fillStyle = lin(ctx, 0.05 * w, 0, 0.18 * w, 0, [
+        [0, "#ffffff", 0],
+        [0.5, "#ffffff", 0.06],
+        [1, "#ffffff", 0],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(0.11 * w, 0);
+      ctx.lineTo(0.19 * w, 0);
+      ctx.lineTo(0.08 * w, by);
+      ctx.lineTo(0.0, by);
+      ctx.fill();
+      // Base wall under the glass.
+      ctx.fillStyle = lin(ctx, 0, by, 0, fy, [
+        [0, "#2b2b2f"],
+        [1, "#1c1c1f"],
+      ]);
+      ctx.fillRect(-0.1 * w, by, wallEnd + 0.1 * w, fy - by);
+      ctx.beginPath();
+      ctx.rect(-0.1 * w, by, wallEnd + 0.1 * w, fy - by);
+      texture(ctx, 0.14, u / 7);
+      ctx.fillStyle = rgba("#ffffff", 0.08);
+      ctx.fillRect(-0.1 * w, by, wallEnd + 0.1 * w, 0.35 * u);
+      ctx.fillStyle = lin(ctx, wallEnd - 1 * u, 0, wallEnd, 0, [
+        [0, "#000", 0],
+        [1, "#000", 0.35],
+      ]);
+      ctx.fillRect(wallEnd - 1 * u, by, 1 * u, fy - by);
+      // Floor-level glass on the right: a slim dark kick rail.
+      ctx.fillStyle = "#26282b";
+      ctx.fillRect(wallEnd, fy - 1.6 * u, 1.1 * w - wallEnd, 1.6 * u);
+      // Floor tiles.
+      ctx.fillStyle = lin(ctx, 0, fy, 0, h, [
+        [0, "#463c33"],
+        [1, "#2c251f"],
+      ]);
+      ctx.fillRect(-0.1 * w, fy, 1.2 * w, 1.1 * h - fy);
+      ctx.strokeStyle = rgba("#000", 0.3);
+      ctx.lineWidth = 0.15 * u;
+      for (
+        let y = fy + 2.2 * u, gap = 2.2 * u;
+        y < 1.1 * h;
+        y += gap, gap *= 1.35
+      ) {
+        ctx.beginPath();
+        ctx.moveTo(-0.1 * w, y);
+        ctx.lineTo(1.1 * w, y);
+        ctx.stroke();
+      }
+      for (let i = -20; i < 50; i++) {
+        const x = 0.45 * w + i * 6 * u;
+        ctx.beginPath();
+        ctx.moveTo(x, fy);
+        ctx.lineTo(0.45 * w + (x - 0.45 * w) * 1.5, 1.1 * h);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.rect(-0.1 * w, fy, 1.2 * w, 1.1 * h);
+      texture(ctx, 0.18, u / 7);
+      ctx.fillStyle = lin(ctx, 0, fy, 0, h, [
+        [0, "#c4cede", 0.12],
+        [0.6, "#c4cede", 0],
+      ]);
+      ctx.fillRect(-0.1 * w, fy, 1.2 * w, h - fy);
+      // Thin black frames.
+      for (const x of G.mullions) {
+        ctx.fillStyle = lin(ctx, x * w - 0.3 * u, 0, x * w + 0.3 * u, 0, [
+          [0, "#2c2f33"],
+          [0.5, "#0b0c0e"],
+          [1, "#1b1d20"],
+        ]);
+        ctx.fillRect(
+          x * w - 0.3 * u,
+          -0.1 * h,
+          0.6 * u,
+          (x < 0.67 ? by : fy) + 0.1 * h,
+        );
+      }
+      // The corner: glass turns towards us, a slim post and a floor line in perspective.
+      ctx.fillStyle = "#151618";
+      ctx.fillRect(0.84 * w - 0.25 * u, -0.1 * h, 0.5 * u, fy + 0.1 * h);
+      ctx.fillStyle = lin(ctx, 0.84 * w, 0, 1.1 * w, 0, [
+        [0, "#dfe8f5", 0.08],
+        [1, "#dfe8f5", 0.03],
+      ]);
+      ctx.fillRect(0.84 * w, -0.1 * h, 0.26 * w, fy + 0.1 * h);
+      ctx.strokeStyle = rgba("#111214", 0.85);
+      ctx.lineWidth = 0.35 * u;
+      ctx.beginPath();
+      ctx.moveTo(0.84 * w, fy);
+      ctx.lineTo(1.02 * w, 1.1 * h);
+      ctx.stroke();
+      ctx.strokeStyle = rgba("#ffffff", 0.08);
+      ctx.lineWidth = 0.15 * u;
+      ctx.beginPath();
+      ctx.moveTo(0.784 * w, fy);
+      ctx.lineTo(0.84 * w, fy);
+      ctx.stroke();
+    };
+
+    // Three perforated metal benches, fixed to the base wall: curled back, fine holes, rounded seat lip.
+    BAKE.stBenches = (ctx, W, H) => {
+      const { w, h, u } = enter(ctx, W, H);
+      for (const bx of [-0.095, 0.075, 0.4]) {
+        const x = bx * w,
+          bw = 0.172 * w,
+          top = 0.585 * h,
+          seatY = 0.755 * h,
+          seatD = 0.088 * h,
+          inset = 0.9 * u;
+        // Soft shadow on the wall behind, and on the floor.
+        ctx.fillStyle = rgba("#000", 0.28);
+        rr(ctx, x + 2 * u, G.baseY * h, bw - 1 * u, seatY - G.baseY * h, 2 * u);
+        ctx.fill();
+        ctx.fillStyle = rad(
+          ctx,
+          x + bw / 2,
+          G.floorY * h + 1.5 * u,
+          0,
+          0.6 * bw,
+          [
+            [0, "#000", 0.35],
+            [1, "#000", 0],
+          ],
+        );
+        ctx.fillRect(x - 0.1 * bw, G.floorY * h - 1 * u, 1.2 * bw, 5 * u);
+        // A thin bracket down to the wall.
+        ctx.fillStyle = "#1b1c1f";
+        ctx.fillRect(
+          x + 0.45 * bw,
+          seatY + seatD,
+          1.2 * u,
+          G.floorY * h - seatY - seatD,
+        );
+        // Back shell, slightly waisted, with fine perforation.
+        const backPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(x + inset, top + 1.2 * u);
+          ctx.lineTo(x + bw - inset, top + 1.2 * u);
+          ctx.quadraticCurveTo(
+            x + bw - 0.2 * inset,
+            0.5 * (top + seatY),
+            x + bw - inset * 0.4,
+            seatY,
+          );
+          ctx.lineTo(x + inset * 0.4, seatY);
+          ctx.quadraticCurveTo(
+            x + 0.2 * inset,
+            0.5 * (top + seatY),
+            x + inset,
+            top + 1.2 * u,
+          );
+          ctx.closePath();
+        };
+        backPath();
+        ctx.fillStyle = lin(ctx, 0, top, 0, seatY, [
+          [0, "#c9cacc"],
+          [0.5, "#b2b4b7"],
+          [1, "#8f9194"],
+        ]);
+        ctx.fill();
+        ctx.save();
+        backPath();
+        ctx.clip();
+        const hole = 0.55 * u,
+          pitch = 1.08 * u;
+        for (let yy = top + 2.6 * u; yy < seatY - 1.4 * u; yy += pitch)
+          for (let xx = x + 2.4 * u; xx < x + bw - 2.4 * u; xx += pitch) {
+            ctx.fillStyle = rgba("#2e3034", 0.62);
+            ctx.fillRect(xx, yy, hole, hole);
+            ctx.fillStyle = rgba("#ffffff", 0.18);
+            ctx.fillRect(xx, yy + hole, hole, 0.12 * u);
+          }
+        ctx.fillStyle = lin(ctx, x, 0, x + bw, 0, [
+          [0, "#000", 0.12],
+          [0.18, "#ffffff", 0.2],
+          [0.45, "#ffffff", 0],
+          [1, "#000", 0.16],
+        ]);
+        ctx.fillRect(x, top, bw, seatY - top);
+        ctx.restore();
+        // Curled top lip.
+        ctx.fillStyle = lin(ctx, 0, top - 0.8 * u, 0, top + 2 * u, [
+          [0, "#f1ede4"],
+          [0.6, "#c4c4c2"],
+          [1, "#86888b"],
+        ]);
+        rr(ctx, x + 0.3 * u, top - 0.6 * u, bw - 0.6 * u, 2.4 * u, 1.2 * u);
+        ctx.fill();
+        ctx.fillStyle = rgba("#ffffff", 0.5);
+        ctx.fillRect(x + 1.2 * u, top - 0.3 * u, bw - 2.4 * u, 0.25 * u);
+        // Seat, seen slightly from above, with smaller holes in perspective.
+        const seatPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(x + inset * 0.4, seatY);
+          ctx.lineTo(x + bw - inset * 0.4, seatY);
+          ctx.quadraticCurveTo(
+            x + bw + 0.6 * u,
+            seatY + 0.4 * seatD,
+            x + bw + 2.2 * u,
+            seatY + seatD,
+          );
+          ctx.lineTo(x - 2.2 * u, seatY + seatD);
+          ctx.quadraticCurveTo(
+            x - 0.6 * u,
+            seatY + 0.4 * seatD,
+            x + inset * 0.4,
+            seatY,
+          );
+          ctx.closePath();
+        };
+        seatPath();
+        ctx.fillStyle = lin(ctx, 0, seatY, 0, seatY + seatD, [
+          [0, "#6f7174"],
+          [0.3, "#a9abae"],
+          [1, "#d9d9d6"],
+        ]);
+        ctx.fill();
+        // Curved join between back and seat.
+        ctx.fillStyle = lin(ctx, 0, seatY - 2.4 * u, 0, seatY + 1 * u, [
+          [0, "#000", 0],
+          [1, "#000", 0.28],
+        ]);
+        ctx.fillRect(
+          x + inset * 0.4,
+          seatY - 2.4 * u,
+          bw - inset * 0.8,
+          3.4 * u,
+        );
+        ctx.save();
+        seatPath();
+        ctx.clip();
+        for (
+          let r = 0, yy = seatY + 1 * u;
+          yy < seatY + seatD - 1 * u;
+          r++, yy += (0.75 + 0.12 * r) * u
+        ) {
+          const s = 0.4 + 0.05 * r;
+          for (let xx = x + 1.6 * u; xx < x + bw - 1.2 * u; xx += pitch) {
+            ctx.fillStyle = rgba("#2e3034", 0.5);
+            ctx.fillRect(xx, yy, s * u, 0.6 * s * u);
+          }
+        }
+        ctx.restore();
+        // Rounded front lip.
+        ctx.fillStyle = lin(
+          ctx,
+          0,
+          seatY + seatD - 0.4 * u,
+          0,
+          seatY + seatD + 1.8 * u,
+          [
+            [0, "#f4f1ea"],
+            [0.5, "#c3c3c1"],
+            [1, "#6d6f72"],
+          ],
+        );
+        rr(
+          ctx,
+          x - 2.4 * u,
+          seatY + seatD - 0.4 * u,
+          bw + 4.8 * u,
+          1.9 * u,
+          0.95 * u,
+        );
+        ctx.fill();
+      }
+    };
+  })(),
+  // == More scene layers (Earmuff 2.0): painters used by one new scene each.
+  (function () {
+    "use strict";
+    const QH = window.QH,
+      BAKE = QH.BAKE,
+      { lin, rad, rgba, texture } = QH,
+      TAU = QH.TAU;
+
+    // Snowy forest walk: a trodden path winding into the trees, with footprints. Light comes from p.light
+    // (1 = from the right), so the far edge of the path carries a blue shadow.
+    BAKE.trail = (ctx, W, H, p, S, rnd) => {
+      const u = S.U,
+        bez = (t, a, b, c, d) =>
+          (1 - t) ** 3 * a +
+          3 * (1 - t) ** 2 * t * b +
+          3 * (1 - t) * t * t * c +
+          t ** 3 * d,
+        // Centre line from the bottom edge to the vanishing point; t = 0 near, t = 1 far.
+        P = p.path || [
+          [0.56, 1.06],
+          [0.74, 0.88],
+          [0.38, 0.76],
+          [0.5, 0.665],
+        ],
+        at = (t) => [
+          bez(t, P[0][0], P[1][0], P[2][0], P[3][0]) * W,
+          bez(t, P[0][1], P[1][1], P[2][1], P[3][1]) * H,
+        ],
+        width = (t) =>
+          (p.w || 0.46) * Math.min(W, 1.6 * H) * Math.pow(1 - t, 1.35) +
+          0.4 * u,
+        N = 80,
+        left = [],
+        right = [];
+      for (let i = 0; i <= N; i++) {
+        const t = i / N,
+          [x, y] = at(t),
+          [x2, y2] = at(Math.min(1, t + 0.01)),
+          dx = x2 - x,
+          dy = y2 - y,
+          len = Math.hypot(dx, dy) || 1,
+          // Normal, flattened so the path lies on the ground.
+          nx = -dy / len,
+          ny = (dx / len) * 0.35,
+          half = width(t) / 2;
+        left.push([x - nx * half, y - ny * half]);
+        right.push([x + nx * half, y + ny * half]);
+      }
+      const outline = () => {
+        ctx.beginPath();
+        left.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        for (let i = right.length - 1; i >= 0; i--)
+          ctx.lineTo(right[i][0], right[i][1]);
+        ctx.closePath();
+      };
+      // Trodden snow: a little greyer and bluer than the fresh snow around it.
+      outline();
+      ctx.fillStyle = lin(ctx, 0, 0.66 * H, 0, H, [
+        [0, p.far || "#d6dcea"],
+        [1, p.near || "#bcc7db"],
+      ]);
+      ctx.fill();
+      texture(ctx, 0.12, u / 6);
+      // Blue shadow along the side away from the light, a lit rim on the sunny side.
+      ctx.save();
+      outline();
+      ctx.clip();
+      const shadowSide = (p.light || 1) > 0 ? left : right,
+        litSide = shadowSide === left ? right : left;
+      ctx.lineCap = "round";
+      for (let i = 0; i < N; i++) {
+        const t = i / N,
+          wdt = width(t);
+        ctx.strokeStyle = rgba("#7d8db2", 0.15);
+        ctx.lineWidth = 0.28 * wdt;
+        ctx.beginPath();
+        ctx.moveTo(shadowSide[i][0], shadowSide[i][1]);
+        ctx.lineTo(shadowSide[i + 1][0], shadowSide[i + 1][1]);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.strokeStyle = rgba("#ffffff", 0.55);
+      ctx.lineWidth = 0.35 * u;
+      ctx.beginPath();
+      litSide.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.stroke();
+      ctx.strokeStyle = rgba("#6f7fa6", 0.12);
+      ctx.lineWidth = 0.5 * u;
+      ctx.beginPath();
+      shadowSide.forEach(([x, y], i) =>
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y),
+      );
+      ctx.stroke();
+      // Footprints: pairs that shrink and close up with distance, a shade at the back of each one.
+      let t = 0.02,
+        side = 1;
+      while (t < 0.93) {
+        const [x, y] = at(t),
+          wdt = width(t),
+          s = wdt / (p.w || 0.46) / Math.min(W, 1.6 * H),
+          fx = x + side * 0.1 * wdt + (rnd() - 0.5) * 0.04 * wdt,
+          fw = Math.max(0.22 * u, 0.04 * wdt),
+          fh = fw * (0.75 + 0.5 * s);
+        ctx.save();
+        ctx.translate(fx, y);
+        ctx.rotate((rnd() - 0.5) * 0.3);
+        ctx.fillStyle = rad(ctx, 0, -0.2 * fh, 0, fw, [
+          [0, "#8390ad", 0.38],
+          [0.7, "#939fb9", 0.22],
+          [1, "#8d99b4", 0],
+        ]);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, fw * 0.55, fh, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = rgba("#ffffff", 0.35);
+        ctx.beginPath();
+        ctx.ellipse(0, fh * 0.55, fw * 0.45, fh * 0.25, 0, 0, Math.PI);
+        ctx.fill();
+        ctx.restore();
+        side = -side;
+        t += 0.009 + 0.032 * (1 - t) * (1 - t);
+      }
+      // A few lumps of snow along the edges, so it does not read as a cut-out.
+      for (let i = 10; i < N - 6; i += 3) {
+        for (const edge of [left, right]) {
+          if (rnd() < 0.45) continue;
+          const [x, y] = edge[i],
+            r =
+              Math.min(1.8 * u, Math.max(0.4 * u, 0.06 * width(i / N))) *
+              (0.6 + 0.6 * rnd());
+          ctx.fillStyle = rad(ctx, x, y - 0.3 * r, 0, r, [
+            [0, "#f6f8fc", 0.9],
+            [1, "#e3e9f3", 0],
+          ]);
+          ctx.beginPath();
+          ctx.ellipse(x, y, r, 0.45 * r, 0, 0, TAU);
+          ctx.fill();
+        }
+      }
+    };
+
+    // A soft blue shadow cast across the snow by a tree just outside the picture.
+    BAKE.snowShade = (ctx, W, H, p) => {
+      for (const s of p.list) {
+        ctx.save();
+        ctx.translate(s.x * W, s.y * H);
+        ctx.rotate(s.r || 0);
+        ctx.scale(1, s.sy || 0.18);
+        const R = s.w * W;
+        ctx.fillStyle = rad(ctx, 0, 0, 0, R, [
+          [0, p.col || "#6e7fa8", s.a || 0.22],
+          [1, p.col || "#6e7fa8", 0],
+        ]);
+        ctx.fillRect(-R, -R, 2 * R, 2 * R);
+        ctx.restore();
+      }
+    };
+  })(),
   // == Scenes: QH.GROUPS and QH.SCENES = [{id, name, group, accent, music, sounds:{id:level}, layers:[[layerName, opts]]}].
   (function () {
     "use strict";
@@ -7862,6 +9107,159 @@
           ],
         },
         {
+          id: "snow-walk",
+          name: "Snowy forest walk",
+          group: "Nature",
+          accent: "#f3c98f",
+          music: "snowfall",
+          sounds: { snowsteps: 0.32, wind: 0.2, trees: 0.1 },
+          layers: [
+            [
+              "sky",
+              {
+                stops: [
+                  [0, "#9aaccc"],
+                  [0.42, "#c8d1e2"],
+                  [0.6, "#eedcc6"],
+                  [1, "#ebe5df"],
+                ],
+              },
+            ],
+            [
+              "sun",
+              {
+                x: 0.7,
+                y: 0.45,
+                r: 4,
+                col: "#fff4de",
+                halo: "#ffd59c",
+                ha: 0.55,
+                edge: 0.5,
+              },
+            ],
+            [
+              "rays",
+              {
+                x: 0.7,
+                y: 0.45,
+                n: 10,
+                a0: -0.45,
+                spread: 0.07,
+                col: "#fff1d6",
+                i: 0.3,
+                d: 0.15,
+              },
+            ],
+            [
+              "trees",
+              {
+                kind: "pine",
+                y: 0.6,
+                h: [9, 18],
+                n: 140,
+                col: "#a9afc4",
+                snow: "#eef1f8",
+                lit: !1,
+                dark: !1,
+                d: 0.05,
+              },
+            ],
+            ["band", { y: 0.61, h: 0.07, col: "#e8e2dc", a: 0.75 }],
+            [
+              "trees",
+              {
+                kind: "pine",
+                y: 0.685,
+                h: [18, 34],
+                n: 70,
+                col: "#6f7d97",
+                lit: "#97a3ba",
+                snow: "#eef2f8",
+                avoid: [0.5, 0.05, 0.001],
+                d: 0.15,
+              },
+            ],
+            [
+              "fog",
+              {
+                bands: [
+                  { y: 0.64, h: 0.06, a: 0.5, sp: 0.004 },
+                  { y: 0.73, h: 0.05, a: 0.3, sp: 0.007 },
+                ],
+                col: "#f4f1ee",
+                d: 0.2,
+              },
+            ],
+            [
+              "ground",
+              {
+                y: 0.68,
+                wave: 0.03,
+                col: "#eef2f8",
+                col2: "#b7c3da",
+                tex: 0.07,
+                d: 0.3,
+              },
+            ],
+            [
+              "snowShade",
+              {
+                list: [
+                  { x: 0.16, y: 0.84, w: 0.34, r: -0.06, a: 0.2 },
+                  { x: 0.9, y: 0.95, w: 0.28, a: 0.18 },
+                ],
+                d: 0.3,
+              },
+            ],
+            ["trail", { light: 1, d: 0.35 }],
+            [
+              "trees",
+              {
+                kind: "pine",
+                y: 0.8,
+                h: [30, 48],
+                n: 12,
+                col: "#4b5975",
+                lit: "#6d7c98",
+                snow: "#eef2f8",
+                avoid: [0.5, 0.2, 0.001],
+                d: 0.45,
+              },
+            ],
+            [
+              "trees",
+              {
+                kind: "pine",
+                y: 1.12,
+                h: [58, 78],
+                n: 2,
+                x0: -0.04,
+                x1: 0.1,
+                col: "#1f2b3d",
+                lit: "#34435b",
+                snow: "#e8eef8",
+                d: 0.8,
+              },
+            ],
+            [
+              "trees",
+              {
+                kind: "pine",
+                y: 1.1,
+                h: [64, 90],
+                n: 3,
+                x0: 0.86,
+                x1: 1.04,
+                col: "#1f2b3d",
+                lit: "#34435b",
+                snow: "#e8eef8",
+                d: 0.8,
+              },
+            ],
+            ["snow", { n: 140, wind: 0.06, d: 0.7 }],
+          ],
+        },
+        {
           id: "sunset-beach",
           name: "Sunset beach",
           group: "Nature",
@@ -8689,6 +10087,54 @@
           },
         },
         {
+          id: "station",
+          name: "Train station",
+          group: "Indoors",
+          accent: "#ffd25e",
+          music: "lofi",
+          sounds: { passtrain: 0.42, rain: 0.14 },
+          modes: { passtrain: "t" },
+          layers: [
+            [
+              "sky",
+              {
+                stops: [
+                  [0, "#7f9acb"],
+                  [0.3, "#97afd9"],
+                  [0.5, "#b4c5e1"],
+                  [1, "#c4cfe0"],
+                ],
+                d: 0.05,
+              },
+            ],
+            ["stWires", { d: 0.12 }],
+            ["stBuilding", { d: 0.18 }],
+            [
+              "fog",
+              {
+                bands: [{ y: 0.43, h: 0.07, a: 0.32, sp: 0.004 }],
+                col: "#c9d4e6",
+                d: 0.2,
+              },
+            ],
+            ["stFarTrain", { d: 0.25 }],
+            ["stCanopy", { d: 0.3 }],
+            [
+              "fog",
+              {
+                bands: [{ y: 0.57, h: 0.05, a: 0.16, sp: 0.003 }],
+                col: "#c9d4e6",
+                d: 0.36,
+              },
+            ],
+            ["stNear", { d: 0.42 }],
+            ["stTrain", { d: 0.45, first: 8, every: [70, 150] }],
+            ["stRoom", { d: 0.8 }],
+            ["stBenches", { d: 1 }],
+            ["shadowCorners", { a: 0.32, d: 1 }],
+          ],
+        },
+        {
           id: "village",
           name: "Cozy village",
           group: "Playful",
@@ -8925,6 +10371,8 @@
           i: "house-chimney-window",
         },
         { id: "tent", n: "Rain on tent", c: "Rain", i: "tent" },
+        { id: "tinroof", n: "Rain on tin roof", c: "Rain", i: "house" },
+        { id: "umbrella", n: "Rain on umbrella", c: "Rain", i: "umbrella" },
         {
           id: "thunder",
           n: "Thunder",
@@ -8935,6 +10383,7 @@
           g: 1.1,
         },
         { id: "wind", n: "Wind", c: "Nature", i: "wind", g: 1.3 },
+        { id: "blizzard", n: "Blizzard", c: "Nature", i: "snowflake" },
         { id: "trees", n: "Rustling leaves", c: "Nature", i: "tree", g: 0.8 },
         {
           id: "birds",
@@ -8952,6 +10401,7 @@
           g: 1.5,
           nt: [5, 15],
         },
+        { id: "cicadas", n: "Summer cicadas", c: "Nature", i: "sun" },
         {
           id: "frogs",
           n: "Frogs",
@@ -8969,9 +10419,18 @@
           first: 1,
           g: 1.6,
         },
+        {
+          id: "snowsteps",
+          n: "Footsteps in snow",
+          c: "Nature",
+          i: "shoe-prints",
+          every: [10, 30],
+          first: 2,
+        },
         { id: "fire", n: "Crackling fire", c: "Nature", i: "fire", g: 1.4 },
         { id: "stream", n: "Stream", c: "Water", i: "water" },
         { id: "waterfall", n: "Waterfall", c: "Water", i: "mountain" },
+        { id: "hotspring", n: "Hot spring", c: "Water", i: "spa" },
         { id: "waves", n: "Ocean waves", c: "Water", i: "house-tsunami" },
         {
           id: "gulls",
@@ -9007,6 +10466,14 @@
           g: 1.1,
         },
         { id: "cafe", n: "Café chatter", c: "Indoors", i: "mug-saucer" },
+        {
+          id: "espresso",
+          n: "Espresso machine",
+          c: "Indoors",
+          i: "mug-hot",
+          every: [25, 70],
+          first: 3,
+        },
         { id: "library", n: "Library hush", c: "Indoors", i: "book", g: 0.8 },
         {
           id: "keyboard",
@@ -9025,6 +10492,7 @@
           first: 0.8,
           g: 1.9,
         },
+        { id: "pencil", n: "Pencil on paper", c: "Indoors", i: "pencil" },
         {
           id: "clock",
           n: "Ticking clock",
@@ -9059,7 +10527,17 @@
           first: 0.8,
         },
         { id: "vinyl", n: "Vinyl crackle", c: "Indoors", i: "record-vinyl" },
+        { id: "fan", n: "Box fan", c: "Indoors", i: "fan" },
+        { id: "dryer", n: "Dryer hum", c: "Indoors", i: "shirt" },
         { id: "train", n: "Night train", c: "Travel", i: "train", g: 0.75 },
+        {
+          id: "passtrain",
+          n: "Passing train",
+          c: "Travel",
+          i: "train-subway",
+          nt: [70, 150],
+          first: 4,
+        },
         { id: "plane", n: "Plane cabin", c: "Travel", i: "plane", g: 0.9 },
         { id: "city", n: "Distant city", c: "Travel", i: "city" },
         {
@@ -9364,7 +10842,13 @@
                                 window.QH.flash &&
                                 window.QH.flash(0.12 + 0.3 * (b.thunder || 0)),
                                 i.start(a + e, t[0], t[1]));
-                            } else i.start(a, t[0], t[1]);
+                            } else
+                              (i.start(a, t[0], t[1]),
+                                // The Train station scene shows a train gliding past with this sound.
+                                "passtrain" === e &&
+                                  window.QH &&
+                                  window.QH.stationTrain &&
+                                  window.QH.stationTrain());
                             (l.srcs.push(i),
                               (i.onended = () => {
                                 const e = l.srcs.indexOf(i);
@@ -9686,6 +11170,39 @@
             ],
           ],
         },
+        {
+          // Music box tines drifting over soft pads; no drums, no bass.
+          id: "snowfall",
+          n: "Snowfall",
+          d: "A music box and soft pads",
+          bpm: 64,
+          key: 62,
+          swing: 0.5,
+          lp: 5200,
+          kit: "",
+          keys: "pad",
+          comp: "musicbox",
+          bass: "drone",
+          mel: "musicbox",
+          melP: 0.32,
+          crackle: 0,
+          rev: 0.6,
+          mg: 1.35,
+          progs: [
+            [
+              [0, "add9"],
+              [9, "m7"],
+              [5, "maj7"],
+              [7, "sus"],
+            ],
+            [
+              [5, "maj9"],
+              [0, "add9"],
+              [2, "m7"],
+              [7, "sus"],
+            ],
+          ],
+        },
       ];
     let z = null;
     const O = {
@@ -9835,6 +11352,22 @@
                 l,
                 4 * d,
                 0.075,
+              ));
+          break;
+        case "musicbox":
+          (0 === a && f.forEach((e) => F("pad", e, l, 4.3 * d, 0.055)),
+            [0, 2, 3, 5, 6].includes(a) &&
+              Math.random() < (0 === a ? 0.9 : 0.42) &&
+              F(
+                "musicbox",
+                Math.min(
+                  84,
+                  f[(Math.random() * f.length) | 0] +
+                    (Math.random() < 0.6 ? 12 : 24),
+                ),
+                l,
+                1.2 * d,
+                0.07,
               ));
           break;
         case "pad":
@@ -10066,6 +11599,39 @@
             e.connect(i),
             B(i, a, 0.004, o, 1.1, 0, s + 0.6, 0.6),
             N(i, 0.55, !1));
+        } else if ("musicbox" === e) {
+          // A tine: pure fundamental with two short, slightly inharmonic overtones, a soft strike,
+          // and higher notes a little quieter.
+          o *= Math.max(0.55, 1.25 - (t - 60) / 40);
+          const strike = u.createBufferSource(),
+            sf = u.createBiquadFilter(),
+            sg = u.createGain();
+          ((strike.buffer = z),
+            (sf.type = "bandpass"),
+            (sf.frequency.value = Math.min(8e3, 4 * n)),
+            sg.gain.setValueAtTime(0.1 * o, a),
+            sg.gain.setTargetAtTime(0, a, 0.005),
+            strike.connect(sf),
+            sf.connect(sg),
+            sg.connect(i),
+            strike.start(a, Math.random()),
+            strike.stop(a + 0.04));
+          ([
+            [1, 1, 1.1],
+            [3.98, 0.26, 0.09],
+            [9.1, 0.07, 0.04],
+          ].forEach(([e, t, l]) => {
+            const o = D("sine", n * e, a, a + 3.2),
+              s = u.createGain();
+            (s.gain.setValueAtTime(t, a),
+              s.gain.setTargetAtTime(0, a, l),
+              o.connect(s),
+              s.connect(i));
+          }),
+            i.gain.setValueAtTime(0, a),
+            i.gain.linearRampToValueAtTime(o, a + 0.002),
+            i.gain.setTargetAtTime(0, a + 0.01, 0.8),
+            N(i, 0.5, !1));
         } else if ("pad" === e) {
           const e = u.createBiquadFilter();
           ((e.type = "lowpass"),
@@ -12519,7 +14085,7 @@
         ]
           .map((e) => "<kbd>" + e[0] + "</kbd><span>" + e[1] + "</span>")
           .join("") +
-        '</div></div><div class="sec"><h3>About this page</h3><div class="credits"><p><a href="#about" data-about>About Earmuff, every sound and scene, and common questions</a></p><p>Everything you see is painted live in your browser, and once a sound has played it keeps working offline.</p><p>Field recordings from the Moodist library (Pixabay Content License and CC0), plus stream and boat recordings by gluckose and Falcet on Freesound (CC0), via the Blanket project. Noise and music are generated.</p><p>Icons by Font Awesome (CC BY 4.0). Type set in Fraunces and Instrument Sans (SIL Open Font License).</p><p>The village and cave scenes are original pieces made in the spirit of cosy games, not copies of any game.</p><p><a href="https://buymeacoffee.com/JanBlomme" target="_blank" rel="noopener">Support Earmuff</a></p></div></div><div class="sec"><button class="btn ghost" id="resetAll">' +
+        '</div></div><div class="sec"><h3>About this page</h3><div class="credits"><p><a href="#about" data-about>About Earmuff, every sound and scene, and common questions</a></p><p>Everything you see is painted live in your browser, and once a sound has played it keeps working offline.</p><p>Field recordings from the Moodist library (Pixabay Content License and CC0), plus stream and boat recordings by gluckose and Falcet on Freesound (CC0), via the Blanket project. Footsteps in snow (MDRivet), rain on a tin roof (Simon Spiers), rain on an umbrella (BeeProductive), pencil on paper (moai15), espresso machine (timothyd4y), box fan (unfa), dryer (Dinsfire), summer cicadas (felix.blume), blizzard (cobratronik), hot spring (Nox_Sound) and passing train (Soundkrampf), all CC0 on Freesound. Noise and music are generated.</p><p>Icons by Font Awesome (CC BY 4.0). Type set in Fraunces and Instrument Sans (SIL Open Font License).</p><p>The village and cave scenes are original pieces made in the spirit of cosy games, not copies of any game.</p><p><a href="https://buymeacoffee.com/JanBlomme" target="_blank" rel="noopener">Support Earmuff</a></p></div></div><div class="sec"><button class="btn ghost" id="resetAll">' +
         o("rotate-left") +
         "Reset everything</button></div>";
       const r = (e, t) => {

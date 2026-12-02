@@ -9,8 +9,8 @@
 <a href="https://earmuff.xyz/"><img src="readme/listen-now.png" width="251" alt="Listen now at earmuff.xyz"></a>
 
 <p>
-  <img src="https://img.shields.io/badge/scenes-37-ffb86b?style=flat-square&labelColor=241d19" alt="37 scenes">
-  <img src="https://img.shields.io/badge/sounds-36-ffb86b?style=flat-square&labelColor=241d19" alt="36 sounds">
+  <img src="https://img.shields.io/badge/scenes-39-ffb86b?style=flat-square&labelColor=241d19" alt="37 scenes">
+  <img src="https://img.shields.io/badge/sounds-47-ffb86b?style=flat-square&labelColor=241d19" alt="36 sounds">
   <img src="https://img.shields.io/badge/ads-none-ffb86b?style=flat-square&labelColor=241d19" alt="No ads">
   <img src="https://img.shields.io/badge/sign--up-not%20needed-ffb86b?style=flat-square&labelColor=241d19" alt="No sign-up needed">
   <img src="https://img.shields.io/badge/works-offline%2A-ffb86b?style=flat-square&labelColor=241d19" alt="Works offline*">
@@ -37,7 +37,7 @@ It's late. Rain runs down the window, the lamp is on, and a cup is going cold be
 
 ## Find your spot
 
-Every scene is a small living place with its own sounds already playing. Sit by a campfire, ride a night train, or watch jellyfish drift past in the deep sea. There are 37 of them.
+Every scene is a small living place with its own sounds already playing. Sit by a campfire, ride a night train, or watch jellyfish drift past in the deep sea. There are 47 of them.
 
 <table>
   <tr>
@@ -55,6 +55,10 @@ Every scene is a small living place with its own sounds already playing. Sit by 
     <td width="33%"><a href="https://earmuff.xyz/koi-pond/"><img src="readme/scenes/koi-pond.jpg" alt="Koi pond scene: orange and white koi swimming between lily pads, seen from above"></a><br><sub><b>Koi pond</b> · koi, lily pads and a gentle stream</sub></td>
     <td width="33%"><a href="https://earmuff.xyz/pixel-sunset/"><img src="readme/scenes/pixel-sunset.jpg" alt="Pixel sunset scene: a big retro sun setting behind mountains over a glowing purple grid"></a><br><sub><b>Pixel sunset</b> · a retro sunset over a glowing grid</sub></td>
   </tr>
+  <tr>
+    <td width="33%"><a href="https://earmuff.xyz/train-station/"><img src="readme/scenes/train-station.jpg" alt="Train station scene: perforated metal benches in a glass waiting room at blue dusk, a teal shelter, a yellow bin and a pale train beyond the tracks"></a><br><sub><b>Train station</b> · a glass waiting room at dusk</sub></td>
+    <td width="33%"><a href="https://earmuff.xyz/snowy-forest-walk/"><img src="readme/scenes/snowy-forest-walk.jpg" alt="Snowy forest walk scene: a trodden path with footprints winding between snowy pines toward a low winter sun"></a><br><sub><b>Snowy forest walk</b> · footsteps on a path through snowy pines</sub></td>
+  </tr>
 </table>
 
 <p align="center"><sub>Also a rainy café window, a thunderstorm, a lighthouse, a waterfall, floating islands, a blocky cave and 22 more.</sub></p>
@@ -67,7 +71,7 @@ Earmuff has nowhere to wander off to. There's no sidebar, no autoplay, no commen
 
 ## What's playing
 
-**Real sounds, mixed your way.** There are 36 of them: rain on glass, distant thunder, café chatter, a crackling fire, wind in the pines, waves, a train on its tracks. Layer as many as you like and set each one as loud or as soft as you want. Brown, pink and white noise are there too.
+**Real sounds, mixed your way.** There are 47 of them: rain on glass, distant thunder, café chatter, a crackling fire, wind in the pines, waves, a train on its tracks. Layer as many as you like and set each one as loud or as soft as you want. Brown, pink and white noise are there too.
 
 **Lo-fi that never runs out.** The music is made live in your browser, so it keeps going for as long as you do. You can also play your own audio files.
 
@@ -109,6 +113,7 @@ With help from two AI assistants:
 Sounds, icons and type:
 
 - Field recordings from [Moodist](https://github.com/remvze/moodist) (Pixabay Content License and CC0) and [Blanket](https://github.com/rafaelmardojai/blanket) (CC0)
+- Footsteps in snow (MDRivet), rain on a tin roof (Simon Spiers), rain on an umbrella (BeeProductive), pencil on paper (moai15), espresso machine (timothyd4y), box fan (unfa), dryer (Dinsfire), summer cicadas (felix.blume), blizzard (cobratronik), hot spring (Nox_Sound) and passing train (Soundkrampf), all CC0 on [Freesound](https://freesound.org/)
 - Icons from [Font Awesome](https://fontawesome.com/) (CC BY 4.0)
 - Typefaces [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans) (SIL Open Font License)
 
