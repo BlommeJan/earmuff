@@ -82,8 +82,8 @@ When the number of scenes, sounds or music moods changes, update: `README.md`, t
 
 - **Step 0 (foundation): done, committed on `step-0-foundation` and merged into `dev`. Not on master (not deployed).** Readable source and build, page generator (output was byte-identical to the old pages before the cache fix), cache fix, tests, About link in brand amber.
 - **Group B (steps 1, 4, 5, 6): done. One commit per step on `step-1-sounds-panel`, `step-4-three-state-sounds`, `step-5-sleep-timer`, `step-6-honest-offline`, merged into `dev`. Not on master (not deployed).** The step 1 to 5 commits carry their code; all new tests are in the step 6 commit.
-  - Step 1: Sounds panel is grid first (volume, categories, tiles, one-line "Playing" strip with Edit levels, icon actions, one scrolling row of mixes).
-  - Step 4: three-state sounds (gulls, birds, frogs, crickets, chimes, cat, drips, boat, keyboard), 61 slices in `QH_AUDIO_META` `shots`. Slices to veto by ear: `tests/slices/index.html` (git-ignored, rebuild from the shots list if needed).
+  - Step 1: Sounds panel: volume, one-line "Playing" strip right under it (Edit levels folds the per-sound sliders open, closed by default), categories, tiles, icon actions, one scrolling row of mixes. Moved the strip under Volume on the user's request (branch `sounds-panel-tweaks`).
+  - Step 4: three-state sounds (now-and-then tiles: dashed outline, "~" and a light gray "now and then" label; gulls, birds, frogs, crickets, chimes, cat, drips, boat, keyboard), 61 slices in `QH_AUDIO_META` `shots`. Slices to veto by ear: `tests/slices/index.html` (git-ignored, rebuild from the shots list if needed).
   - Step 5: moon action in Sounds and Music sharing "Stop all sound after"; fades over the last minute; the main-screen sleep chip is no longer shown (time left only in panels).
   - Step 6: offline tiles dimmed with "Needs a connection"; Settings › Offline › Save all sounds for offline (real size from Content-Length). "Support Earmuff" link at the end of Settings › About and the README.
 - **Next: whatever the user picks** (remaining: steps 2, 3, 7, 8, 9, 10, 11).

@@ -70,6 +70,8 @@ for (const [w, h] of VIEWPORTS) {
       await page.screenshot({ path: join(SHOTS, `${w}x${h}-2-${p}.png`) });
       if (p === 'sounds') {
         if (await page.locator('#playStrip').count()) await page.locator('#playStrip').click();
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: join(SHOTS, `${w}x${h}-3-sounds-levels-open.png`) });
         await page.locator('#panelBody').evaluate((b) => (b.scrollTop = b.scrollHeight));
         await page.waitForTimeout(300);
         await page.screenshot({ path: join(SHOTS, `${w}x${h}-3-sounds-end.png`) });
@@ -95,7 +97,7 @@ for (const [w, h] of VIEWPORTS) {
     await page.click('[data-panel="sounds"]'); await page.waitForTimeout(600);
     const r = await page.evaluate(() => {
       const body = document.querySelector('#panelBody').getBoundingClientRect();
-      const ids = ['masterVol', 'catChips', 'tiles', 'playStrip', 'useScene', 'mixChips'].map((i) => document.getElementById(i));
+      const ids = ['masterVol', 'playStrip', 'catChips', 'tiles', 'useScene', 'mixChips'].map((i) => document.getElementById(i));
       const ordered = ids.every((el, i) => el && (!i || ids[i - 1].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
       const visible = [...document.querySelectorAll('#tiles .tile')].filter((t) => { const b = t.getBoundingClientRect(); return b.top >= body.top && b.bottom <= body.bottom; }).length;
       const tops = new Set([...document.querySelectorAll('#mixChips .pill')].map((p) => p.offsetTop));
@@ -105,7 +107,7 @@ for (const [w, h] of VIEWPORTS) {
     await page.click('#playStrip');
     const opened = await page.evaluate(() => !document.querySelector('#mixList').hidden && document.querySelectorAll('#mixList [data-lv]').length);
     await ctx.close();
-    assert(r.ordered, 'panel order is not volume, categories, grid, playing, actions, mixes');
+    assert(r.ordered, 'panel order is not volume, playing strip, categories, grid, actions, mixes');
     const need = w === 1440 ? 12 : 3;
     assert(r.visible >= need, `${r.visible} tiles visible on opening, want ${need}`);
     assert(r.mixRows === 1, `mixes wrap onto ${r.mixRows} rows`);
@@ -135,6 +137,7 @@ await check('three-state sounds cycle continuous, now and then, off; modes are s
   assert(await tile('birds').getAttribute('aria-label') === 'Forest birds', 'continuous label');
   await tile('birds').click();
   assert((await tile('birds').getAttribute('aria-label')) === 'Forest birds, now and then', 'now and then label');
+  assert(await page.locator('[data-tile=birds] .ntl').isVisible() && !(await page.locator('[data-tile=crickets] .ntl').isVisible()), 'visible "now and then" text');
   // the engine plays whole slices from the list (start, duration) instead of the loop
   await page.evaluate(() => { window._starts = []; const o = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (w, off, dur) { window._starts.push([off, dur]); return o.apply(this, arguments); }; });
   await tile('birds').click(); await tile('birds').click(); await tile('birds').click();

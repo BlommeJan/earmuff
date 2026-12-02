@@ -11038,12 +11038,13 @@
           1,
           "volume-high",
         ) +
-        // Grid first: categories, tiles, then a one-line playing strip, small actions and the mixes row.
-        '</div></div><div class="sec"><div class="chips row" id="catChips"></div><div class="tiles" id="tiles" style="margin-top:12px"></div></div><div class="sec"><button class="playing" id="playStrip" aria-expanded="' +
+        // Volume with the one-line playing strip under it (its per-sound levels fold open), then categories,
+        // the grid, small actions and the mixes row.
+        '</div><button class="playing" id="playStrip" aria-expanded="' +
         levelsOpen +
         '" aria-controls="mixList"><span class="pl-l">Playing:</span><span class="pl-n" id="playNames"></span><span class="pl-e">Edit levels ›</span></button><div class="card" id="mixList"' +
         (levelsOpen ? "" : " hidden") +
-        '></div><div class="acts"><button class="icon-btn" id="useScene" aria-label="Match the scene" title="Match the scene">' +
+        '></div></div><div class="sec"><div class="chips row" id="catChips"></div><div class="tiles" id="tiles" style="margin-top:12px"></div><div class="acts"><button class="icon-btn" id="useScene" aria-label="Match the scene" title="Match the scene">' +
         o("wand-magic-sparkles") +
         '</button><button class="icon-btn" id="surprise" aria-label="Surprise me" title="Surprise me">' +
         o("shuffle") +
@@ -11149,7 +11150,7 @@
       const l = t.active();
       ((a("#playNames").textContent = l.length
         ? l.map((e) => t.BY[e].n).join(" · ")
-        : "Nothing yet. Tap a sound above."),
+        : "Nothing yet. Tap a sound below."),
         a("#playStrip").classList.toggle("none", !l.length),
         l.length
           ? ((e.innerHTML = l
@@ -11203,7 +11204,7 @@
                 }),
             ))
           : (e.innerHTML =
-              '<div class="empty">Nothing playing yet. Tap any sound above to add it, or pick a mix.</div>'));
+              '<div class="empty">Nothing playing yet. Tap any sound below to add it, or pick a mix.</div>'));
     }
     function ye() {
       const e = a("#mixChips");
@@ -11283,7 +11284,7 @@
               o(e.i) +
               "<span>" +
               n(e.n) +
-              '</span><small class="net">Needs a connection</small><b class="ntb" aria-hidden="true">~</b><i class="lv"></i></button>',
+              '</span><small class="ntl">now and then</small><small class="net">Needs a connection</small><b class="ntb" aria-hidden="true">~</b><i class="lv"></i></button>',
           )
           .join("")),
         e.querySelectorAll("[data-tile]").forEach(
