@@ -1,14 +1,23 @@
 // Earmuff build. Run from the repo root: node tools/build.mjs
 // 1. Minifies src/earmuff.src.js into js/earmuff.js.
 // 2. Builds index.html, 404.html and every scene page (<slug>/index.html) from src/page.html and src/pages.json.
+// 3. Versions the js/css URLs in the pages and in sw.js by content hash, so a new page never runs old cached code.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { buildSync } from 'esbuild';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = root;
 buildSync({ entryPoints: [join(root, 'src/earmuff.src.js')], outfile: join(root, 'js/earmuff.js'), minify: true, legalComments: 'inline', logLevel: 'warning' });
+const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 10);
+const jsv = hash(readFileSync(join(root, 'js/earmuff.js'))), cssv = hash(readFileSync(join(root, 'css/earmuff.css')));
+const swPath = join(root, 'sw.js');
+writeFileSync(swPath, readFileSync(swPath, 'utf8')
+  .replace(/const V = 'qh-\w+'/, `const V = 'qh-${hash(jsv + cssv)}'`)
+  .replace(/"css\/earmuff\.css[^"]*"/, `"css/earmuff.css?v=${cssv}"`)
+  .replace(/"js\/earmuff\.js[^"]*"/, `"js/earmuff.js?v=${jsv}"`));
 const SITE = 'https://earmuff.xyz/';
 const tpl = readFileSync(join(root, 'src/page.html'), 'utf8');
 const data = JSON.parse(readFileSync(join(root, 'src/pages.json'), 'utf8'));
@@ -36,7 +45,7 @@ function write(file, html) {
   writeFileSync(join(out, file), html);
 }
 
-const home = { attrs: '', description: esc(data.home.description), title: esc(data.home.title), robots: 'index, follow, max-image-preview:large',
+const home = { jsv, cssv, attrs: '', description: esc(data.home.description), title: esc(data.home.title), robots: 'index, follow, max-image-preview:large',
   url: SITE, image: SITE + 'og/default.jpg', imageAlt: esc(data.home.imageAlt), ldPrefix: '', introText: data.home.introText, aboutEnd: '' };
 write('index.html', render({ ...home, base: '', about: homeAbout('') }));
 write('404.html', render({ ...home, base: '/', about: homeAbout('/'), title: esc(data.notFound.title + ' | Earmuff'),

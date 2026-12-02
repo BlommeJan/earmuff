@@ -16,7 +16,8 @@ Earmuff is a static site. Everything in the repo root is served as it is (Netlif
 | `src/page.html` | The one HTML template for `index.html`, `404.html` and every scene page. |
 | `src/pages.json` | Scene list (slug, id, group, name, line, title, description, about text, starting sounds), sound list for the About card, home and 404 text. |
 | `tools/build.mjs` | The build (see below). |
-| `tests/` | Playwright tests and a static server that applies `_headers` like Netlify. |
+| `tests/` | Playwright tests and a static server that applies `_headers` and `_redirects` like Netlify. |
+| `_redirects` | Answers 404 for `src/`, `tools/`, `tests/` and this file, so dev files are not part of the live site (same rule in `.htaccess`). |
 | `js/earmuff.js`, `*/index.html`, `index.html`, `404.html` | Build output. Committed, because the site is served as it is. |
 
 ## Build
@@ -76,7 +77,7 @@ When the number of scenes, sounds or music moods changes, update: `README.md`, t
 
 ## Status
 
-- **Step 0 (foundation): done, waiting for approval.** Readable source and build, page generator (output was byte-identical to the old pages before the cache fix), cache fix, tests, About link in brand amber.
+- **Step 0 (foundation): done, committed on `step-0-foundation` and merged into `dev`. Not on master (not deployed).** Readable source and build, page generator (output was byte-identical to the old pages before the cache fix), cache fix, tests, About link in brand amber.
 - **Next: Step 1**, Sounds panel grid first.
 
 Known, not fixed (outside step 0): the About card's "How to use it" still says the café scene is where you start, but new visitors now start on Mountain lake.
