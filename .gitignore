@@ -19,3 +19,7 @@ Desktop.ini
 # The finished video lives in readme/launch.mp4.
 brag-output/
 brag-output-*/
+
+# Dev tooling and test output
+node_modules/
+tests/screenshots/

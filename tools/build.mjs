@@ -1,0 +1,59 @@
+// Earmuff build. Run from the repo root: node tools/build.mjs
+// 1. Minifies src/earmuff.src.js into js/earmuff.js.
+// 2. Builds index.html, 404.html and every scene page (<slug>/index.html) from src/page.html and src/pages.json.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildSync } from 'esbuild';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const out = root;
+buildSync({ entryPoints: [join(root, 'src/earmuff.src.js')], outfile: join(root, 'js/earmuff.js'), minify: true, legalComments: 'inline', logLevel: 'warning' });
+const SITE = 'https://earmuff.xyz/';
+const tpl = readFileSync(join(root, 'src/page.html'), 'utf8');
+const data = JSON.parse(readFileSync(join(root, 'src/pages.json'), 'utf8'));
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const soundCount = data.soundGroups.reduce((n, g) => n + g.sounds.length, 0);
+const soundsList = '<ul>' + data.soundGroups.map((g) => `<li><strong>${g.name}:</strong> ${g.sounds.join(', ')}</li>`).join('') + '</ul>';
+// Scene links grouped; the current scene (if any) is plain text.
+const scenesList = (base, current) => '<ul>' + data.groups.map((g) => `<li><strong>${g}:</strong> ` +
+  data.scenes.filter((s) => s.group === g).map((s) => s.slug === current ? esc(s.name) : `<a href="${base}${s.slug}/">${esc(s.name)}</a>`).join(', ') + '</li>').join('') + '</ul>';
+const homeAbout = (base) => [data.home.aboutIntro,
+  `<h3>${soundCount} sounds you can mix</h3>${soundsList}`, data.home.music,
+  `<h3>${data.scenes.length} scenes</h3>${scenesList(base)}`].join('\n');
+
+function render(v) {
+  const html = tpl.replace(/\{\{(\w+)\}\}/g, (m, k) => {
+    if (!(k in v)) throw new Error('missing ' + k);
+    return v[k];
+  });
+  // Drop the line a blank aboutEnd leaves behind.
+  return html.replace('\n\n</article></div>', '\n</article></div>');
+}
+function write(file, html) {
+  mkdirSync(dirname(join(out, file)), { recursive: true });
+  writeFileSync(join(out, file), html);
+}
+
+const home = { attrs: '', description: esc(data.home.description), title: esc(data.home.title), robots: 'index, follow, max-image-preview:large',
+  url: SITE, image: SITE + 'og/default.jpg', imageAlt: esc(data.home.imageAlt), ldPrefix: '', introText: data.home.introText, aboutEnd: '' };
+write('index.html', render({ ...home, base: '', about: homeAbout('') }));
+write('404.html', render({ ...home, base: '/', about: homeAbout('/'), title: esc(data.notFound.title + ' | Earmuff'),
+  robots: 'noindex, follow', imageAlt: 'Earmuff', introText: data.notFound.introText }));
+
+for (const s of data.scenes) {
+  const url = SITE + s.slug + '/', image = SITE + 'og/' + s.slug + '.jpg';
+  const ld = [{ '@type': 'WebPage', '@id': url, url, name: s.title, description: s.description, inLanguage: 'en',
+    isPartOf: { '@id': SITE + '#site' }, about: { '@id': SITE + '#app' }, primaryImageOfPage: { '@type': 'ImageObject', url: image, width: 1200, height: 630 } },
+  { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Earmuff', item: SITE },
+    { '@type': 'ListItem', position: 2, name: s.name, item: url }] }];
+  write(s.slug + '/index.html', render({ ...home, base: '../', attrs: ` data-scene="${esc(s.id)}" data-line="${esc(s.line)}"`,
+    description: esc(s.description), title: esc(s.title + ' | Earmuff'), url, image, imageAlt: esc(`Earmuff: ${s.name}. ${s.line}.`),
+    ldPrefix: JSON.stringify(ld).slice(1, -1) + ',',
+    about: [`<h2>${esc(s.name)}</h2>`, `<p>${s.text}</p>`,
+      `<p>This scene starts with ${s.starts}. Open <em>Sounds</em> to change the mix, add lo-fi music, or switch on the Pomodoro focus timer.</p>`,
+      `<h3>More places to study</h3>${scenesList('../', s.slug)}`, `<h3>All sounds</h3>${soundsList}`].join('\n'),
+    aboutEnd: '<p><a href="../">Earmuff home</a></p>' }));
+}
+console.log(`built index.html, 404.html and ${data.scenes.length} scene pages`);

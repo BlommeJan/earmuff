@@ -1,0 +1,499 @@
+{
+ "groups": [
+  "Rain",
+  "Water",
+  "Nature",
+  "Sky",
+  "Indoors",
+  "Playful"
+ ],
+ "soundGroups": [
+  {
+   "name": "Rain",
+   "sounds": [
+    "light rain",
+    "heavy rain",
+    "rain on window",
+    "rain on tent",
+    "thunder"
+   ]
+  },
+  {
+   "name": "Nature",
+   "sounds": [
+    "wind",
+    "rustling leaves",
+    "forest birds",
+    "crickets",
+    "frogs",
+    "owl",
+    "crackling fire"
+   ]
+  },
+  {
+   "name": "Water",
+   "sounds": [
+    "stream",
+    "waterfall",
+    "ocean waves",
+    "seagulls",
+    "cave drips",
+    "underwater",
+    "bubbles",
+    "whale song"
+   ]
+  },
+  {
+   "name": "Indoors",
+   "sounds": [
+    "café chatter",
+    "library hush",
+    "keyboard",
+    "turning pages",
+    "ticking clock",
+    "purring cat",
+    "wind chimes",
+    "singing bowl",
+    "vinyl crackle"
+   ]
+  },
+  {
+   "name": "Travel",
+   "sounds": [
+    "night train",
+    "plane cabin",
+    "distant city",
+    "creaking boat"
+   ]
+  },
+  {
+   "name": "Noise",
+   "sounds": [
+    "brown noise",
+    "pink noise",
+    "white noise"
+   ]
+  }
+ ],
+ "home": {
+  "title": "Earmuff: Lo-fi, Rain Sounds and Ambient Noise for Studying",
+  "description": "Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 37 living scenes. Pomodoro timer included, no sign-up, works offline.",
+  "imageAlt": "Earmuff: a rainy café window at night with lo-fi and rain sounds",
+  "aboutIntro": "<h2>Lo-fi, rain and ambient sounds for studying</h2>\n<p>Earmuff is a free place to study, read and focus. Pick one of 37 living scenes, from a rainy café window to a night train or a campfire under the stars, then layer real ambient sounds the way you like them. Everything runs in your browser, with no account and no ads.</p>\n<h3>How to use it</h3>\n<ol><li>Press <em>Start listening</em>. The café scene starts with light rain, café chatter and lo-fi music.</li>\n<li>Open <em>Sounds</em> to add or remove sounds and set each volume. Save mixes you like.</li>\n<li>Open <em>Focus</em> for a Pomodoro timer with breaks and a short task list.</li>\n<li>Leave the screen alone and the controls fade away, so only the scene and the clock stay.</li></ol>",
+  "music": "<p>Music is written live in your browser in seven moods: lo-fi beats, rainy jazz, café piano, village days, quiet caves, deep focus, night drift. Or play your own songs from your device.</p>",
+  "introText": "A little warmth for your focus. Background sounds without the feed."
+ },
+ "notFound": {
+  "title": "Page not found",
+  "introText": "That page does not exist, but this one is calm. Pick a place and settle in."
+ },
+ "scenes": [
+  {
+   "slug": "forest-rain",
+   "id": "forest-rain",
+   "group": "Rain",
+   "name": "Forest rain",
+   "line": "Rain in the pines, mist and lo-fi",
+   "title": "Forest Rain Sounds for Studying and Sleep",
+   "description": "Study in a misty pine forest with soft rain, rustling leaves and dripping branches. Mix in lo-fi music or brown noise. Free, no sign-up.",
+   "text": "Tall pines, low mist and steady rain. A classic for long study sessions: the rain masks distractions without asking for attention.",
+   "starts": "light rain, rustling leaves, cave drips"
+  },
+  {
+   "slug": "rain-on-glass",
+   "id": "rain-glass",
+   "group": "Rain",
+   "name": "Rain on glass",
+   "line": "Raindrops on the glass and city lights",
+   "title": "Rain on Window Sounds with Lo-fi Music",
+   "description": "Raindrops running down a window over blurred city lights. Rain on glass sounds, soft rain and lo-fi jazz for studying or relaxing. Free.",
+   "text": "A rainy window at night, city lights out of focus behind the drops. Pair rain on window with a little light rain for the cosiest version.",
+   "starts": "rain on window, light rain, distant city"
+  },
+  {
+   "slug": "rainy-street",
+   "id": "rainy-street",
+   "group": "Rain",
+   "name": "Rainy street",
+   "line": "Neon, wet streets and lo-fi beats",
+   "title": "Rainy Neon Street Ambience for Focus",
+   "description": "A wet city street at night: neon signs, reflections and rain. Rain sounds and distant city ambience with lo-fi beats to study to.",
+   "text": "Neon reflections on a wet street and rain that never stops. Distant city sound underneath keeps it from feeling empty.",
+   "starts": "light rain, distant city, heavy rain"
+  },
+  {
+   "slug": "thunderstorm",
+   "id": "thunderstorm",
+   "group": "Rain",
+   "name": "Thunderstorm",
+   "line": "Heavy rain, thunder and wind",
+   "title": "Thunderstorm Sounds for Sleep and Deep Focus",
+   "description": "Heavy rain, rolling thunder and wind over a dark field, with lightning on screen. Real thunderstorm recordings for sleep or focus.",
+   "text": "A full storm with heavy rain, rolling thunder and wind. Lightning flashes in time with the thunder. Turn the thunder down for steadier focus.",
+   "starts": "heavy rain, thunder, wind"
+  },
+  {
+   "slug": "tent-at-night",
+   "id": "tent",
+   "group": "Rain",
+   "name": "Tent at night",
+   "line": "Rain on the tent, lantern on",
+   "title": "Rain on a Tent at Night Ambience",
+   "description": "Listen to rain on a tent from inside a cosy camp, lantern glowing, forest outside. Rain on tent sounds for sleeping, reading and studying.",
+   "text": "Inside a tent with the flap open to a dark forest. Rain taps on the fabric while a lantern keeps the inside warm.",
+   "starts": "rain on tent, wind, owl"
+  },
+  {
+   "slug": "aquarium",
+   "id": "aquarium",
+   "group": "Water",
+   "name": "Aquarium",
+   "line": "Bubbles, fish and a quiet room",
+   "title": "Aquarium Sounds and Fish Tank Ambience",
+   "description": "A glowing fish tank in a dark room: bubbles, water and slow fish. Calm aquarium sounds for studying, focus and winding down.",
+   "text": "A lit aquarium in a dark room with fish drifting between swaying plants. The bubbler and soft water sound make a gentle, steady bed.",
+   "starts": "bubbles, underwater, brown noise"
+  },
+  {
+   "slug": "coral-reef",
+   "id": "coral-reef",
+   "group": "Water",
+   "name": "Coral reef",
+   "line": "Sunlit reef, fish and bubbles",
+   "title": "Coral Reef Underwater Ambience",
+   "description": "Swim through a sunlit coral reef with tropical fish and light rays. Underwater sounds and bubbles for calm focus. Free study ambience.",
+   "text": "Sunlight pours through clear water onto a bright reef full of fish. Underwater sound and the odd bubble keep things calm.",
+   "starts": "underwater, bubbles"
+  },
+  {
+   "slug": "deep-sea",
+   "id": "deep-sea",
+   "group": "Water",
+   "name": "Deep sea",
+   "line": "Jellyfish, dark water and whale song",
+   "title": "Deep Sea Ambience with Whale Song",
+   "description": "Drift in the deep ocean with glowing jellyfish, marine snow and distant whale song. Deep, dark underwater sounds for sleep and focus.",
+   "text": "The deep ocean: glowing jellyfish, drifting particles and, now and then, a whale passing in the dark with its song.",
+   "starts": "underwater, whale song, brown noise"
+  },
+  {
+   "slug": "kelp-forest",
+   "id": "kelp-forest",
+   "group": "Water",
+   "name": "Kelp forest",
+   "line": "Swaying kelp and passing fish",
+   "title": "Kelp Forest Underwater Sounds",
+   "description": "Sway with a kelp forest as schools of fish pass through light beams. Calm underwater ambience for studying and reading.",
+   "text": "Tall kelp sways in green light while a school of silver fish passes through. A soft, slow underwater scene.",
+   "starts": "underwater, bubbles, whale song"
+  },
+  {
+   "slug": "koi-pond",
+   "id": "koi-pond",
+   "group": "Water",
+   "name": "Koi pond",
+   "line": "Koi, lily pads and a gentle stream",
+   "title": "Koi Pond Ambience with Water and Birds",
+   "description": "Watch koi glide between lily pads in a calm pond. Gentle stream, birdsong and wind chimes for focus and relaxing.",
+   "text": "Looking down into a koi pond: lily pads, drifting petals and fish that wander slowly. Stream and birdsong set the mood.",
+   "starts": "stream, forest birds, wind chimes"
+  },
+  {
+   "slug": "moonlit-ocean",
+   "id": "ocean-night",
+   "group": "Water",
+   "name": "Moonlit ocean",
+   "line": "Moonlit sea and slow waves",
+   "title": "Ocean Waves at Night for Sleep",
+   "description": "Moonlight on the sea and waves rolling onto the shore. Real ocean wave sounds for sleep, meditation and focus.",
+   "text": "A moonlit sea with waves rolling in and a glittering path of light on the water. Ocean waves are one of the best sounds for sleep.",
+   "starts": "ocean waves, wind"
+  },
+  {
+   "slug": "waterfall",
+   "id": "waterfall",
+   "group": "Water",
+   "name": "Waterfall",
+   "line": "A misty waterfall between cliffs",
+   "title": "Waterfall Sounds for Focus and Relaxation",
+   "description": "A waterfall falling between mossy cliffs into a misty pool. Waterfall and stream sounds with birdsong for studying and calm.",
+   "text": "A waterfall between mossy cliffs, mist rising from the pool. The steady roar works a lot like white noise, only warmer.",
+   "starts": "waterfall, forest birds, stream"
+  },
+  {
+   "slug": "mountain-lake",
+   "id": "mountain-lake",
+   "group": "Water",
+   "name": "Mountain lake",
+   "line": "Snowy peaks over a still lake",
+   "title": "Mountain Lake at Dawn Ambience",
+   "description": "Snowy peaks reflected in a still mountain lake at sunrise. Birdsong, wind and a gentle stream for slow mornings and focus.",
+   "text": "Snowy peaks reflected in a still lake at dawn, with mist on the water and birds overhead.",
+   "starts": "forest birds, wind, stream"
+  },
+  {
+   "slug": "lighthouse",
+   "id": "lighthouse",
+   "group": "Water",
+   "name": "Lighthouse",
+   "line": "A lighthouse beam over the waves",
+   "title": "Lighthouse by the Sea at Night",
+   "description": "A lighthouse sweeping its beam over a night sea. Ocean waves, wind and a creaking boat for sleep and late night study.",
+   "text": "A lighthouse on a dark headland, its beam sweeping across the sea. Waves and wind with a boat creaking somewhere out there.",
+   "starts": "ocean waves, wind, creaking boat"
+  },
+  {
+   "slug": "misty-pines",
+   "id": "misty-pines",
+   "group": "Nature",
+   "name": "Misty pines",
+   "line": "Fog drifting through the pines",
+   "title": "Misty Pine Forest Ambience",
+   "description": "Morning fog drifting through layers of pine trees. Wind, birdsong and rustling leaves for calm, focused work.",
+   "text": "Layers of pine trees fading into morning fog. Wind and birdsong for a quiet start to the day.",
+   "starts": "wind, forest birds, rustling leaves"
+  },
+  {
+   "slug": "autumn-woods",
+   "id": "autumn-woods",
+   "group": "Nature",
+   "name": "Autumn woods",
+   "line": "Falling leaves and golden light",
+   "title": "Autumn Forest Sounds for Studying",
+   "description": "Golden autumn woods with falling leaves and warm light. Rustling leaves, birds and wind with lo-fi for cosy study sessions.",
+   "text": "Warm autumn light through orange and red trees, leaves drifting down. Pair it with lo-fi for a cosy afternoon.",
+   "starts": "rustling leaves, forest birds, wind"
+  },
+  {
+   "slug": "firefly-meadow",
+   "id": "firefly-meadow",
+   "group": "Nature",
+   "name": "Firefly meadow",
+   "line": "Fireflies, crickets and starlight",
+   "title": "Summer Night Meadow with Crickets and Fireflies",
+   "description": "Fireflies over a summer meadow under the stars. Crickets, frogs and an owl now and then. Night sounds for sleep and calm.",
+   "text": "A summer night meadow full of fireflies, with crickets and frogs and an owl calling now and then.",
+   "starts": "crickets, frogs, owl"
+  },
+  {
+   "slug": "bamboo-grove",
+   "id": "bamboo",
+   "group": "Nature",
+   "name": "Bamboo grove",
+   "line": "Sunlight through bamboo",
+   "title": "Bamboo Forest Ambience for Focus",
+   "description": "Sunlight through a bamboo grove with drifting dust and soft wind. Rustling leaves, birds and a stream for deep focus.",
+   "text": "A bright bamboo grove with light beams and drifting dust. Rustling leaves and a nearby stream keep it peaceful.",
+   "starts": "rustling leaves, forest birds, stream"
+  },
+  {
+   "slug": "sakura-drift",
+   "id": "sakura",
+   "group": "Nature",
+   "name": "Sakura drift",
+   "line": "Cherry blossoms on the breeze",
+   "title": "Cherry Blossom Ambience with Stream Sounds",
+   "description": "Cherry blossom petals drifting past a pagoda and a distant mountain. Stream, birdsong and wind chimes for calm study.",
+   "text": "Pink cherry blossoms, a pagoda and a snowy mountain far away, with petals drifting past on the breeze.",
+   "starts": "forest birds, stream, wind, wind chimes"
+  },
+  {
+   "slug": "campfire",
+   "id": "campfire",
+   "group": "Nature",
+   "name": "Campfire",
+   "line": "A crackling fire under the stars",
+   "title": "Campfire Under the Stars Ambience",
+   "description": "A crackling campfire under the Milky Way, pines all around. Real fire sounds with crickets and an owl for cosy nights.",
+   "text": "A campfire in a forest clearing under the Milky Way. Real crackling fire with crickets and an owl in the dark.",
+   "starts": "crackling fire, crickets, owl"
+  },
+  {
+   "slug": "snowy-cabin",
+   "id": "snowy-cabin",
+   "group": "Nature",
+   "name": "Snowy cabin",
+   "line": "A warm cabin in the snow",
+   "title": "Snowy Cabin in the Woods Ambience",
+   "description": "A log cabin glowing in the snow, smoke from the chimney, flakes falling. Winter wind and a crackling fire for cosy study.",
+   "text": "A log cabin glowing in the snow on a winter night. Wind outside and a crackling fire make it feel warm.",
+   "starts": "wind, crackling fire, owl"
+  },
+  {
+   "slug": "sunset-beach",
+   "id": "sunset-beach",
+   "group": "Nature",
+   "name": "Sunset beach",
+   "line": "Palms, sunset and waves",
+   "title": "Sunset Beach Ambience with Waves",
+   "description": "Palm trees, a setting sun and waves washing onto the sand. Ocean waves and seagulls for relaxing and light focus.",
+   "text": "A beach at sunset framed by palms, waves washing onto the sand and gulls overhead.",
+   "starts": "ocean waves, seagulls, wind"
+  },
+  {
+   "slug": "northern-lights",
+   "id": "northern-lights",
+   "group": "Sky",
+   "name": "Northern lights",
+   "line": "The aurora over a frozen lake",
+   "title": "Northern Lights Ambience for Sleep",
+   "description": "The aurora dancing over snowy mountains and a frozen lake. Arctic wind and a singing bowl for sleep and meditation.",
+   "text": "Northern lights rippling above snowy peaks and their reflection in a still lake. Arctic wind and a singing bowl now and then.",
+   "starts": "wind, singing bowl"
+  },
+  {
+   "slug": "milky-way",
+   "id": "milky-way",
+   "group": "Sky",
+   "name": "Milky way",
+   "line": "The Milky Way and shooting stars",
+   "title": "Milky Way Night Sky Ambience",
+   "description": "The Milky Way rising over dark hills with shooting stars. Crickets and soft wind for stargazing, sleep and late night study.",
+   "text": "The Milky Way rising over dark hills, with the odd shooting star. Crickets and a soft wind keep you company.",
+   "starts": "crickets, wind, owl"
+  },
+  {
+   "slug": "desert-night",
+   "id": "desert-night",
+   "group": "Sky",
+   "name": "Desert night",
+   "line": "Moonlit dunes and desert wind",
+   "title": "Desert Night Ambience with Wind",
+   "description": "Moonlit sand dunes under a sky full of stars. Desert wind sounds for focus, sleep and calm.",
+   "text": "Moonlit dunes and a huge starry sky, with desert wind moving over the sand.",
+   "starts": "wind, crickets"
+  },
+  {
+   "slug": "mountain-sunrise",
+   "id": "mountain-sunrise",
+   "group": "Sky",
+   "name": "Mountain sunrise",
+   "line": "Sunrise over misty ridges",
+   "title": "Mountain Sunrise Ambience for Morning Focus",
+   "description": "Layer after layer of mountains in sunrise mist. Wind and birdsong with lo-fi beats for a calm start to the day.",
+   "text": "Layer after layer of ridges in pink morning mist as the sun comes up. Birds and wind for a calm start.",
+   "starts": "wind, forest birds"
+  },
+  {
+   "slug": "above-the-clouds",
+   "id": "above-clouds",
+   "group": "Sky",
+   "name": "Above the clouds",
+   "line": "A window seat above the clouds",
+   "title": "Airplane Cabin White Noise Above the Clouds",
+   "description": "Look out of a plane window over a sea of sunset clouds. Airplane cabin noise, one of the most popular sounds for sleep and focus.",
+   "text": "A window seat above a sea of sunset clouds. Airplane cabin noise is a famously good sound for focus and sleep.",
+   "starts": "plane cabin"
+  },
+  {
+   "slug": "fireplace",
+   "id": "fireplace",
+   "group": "Indoors",
+   "name": "Fireplace",
+   "line": "A crackling fire and a ticking clock",
+   "title": "Cozy Fireplace Ambience with Crackling Fire",
+   "description": "A crackling fireplace in a warm room with candles on the mantel and a ticking clock. Fireplace sounds for reading and study.",
+   "text": "A stone fireplace in a warm room, candles on the mantel and a clock ticking quietly. The coziest place to read.",
+   "starts": "crackling fire, ticking clock, wind"
+  },
+  {
+   "slug": "cafe-window",
+   "id": "cafe-window",
+   "group": "Indoors",
+   "name": "Café window",
+   "line": "Coffee, chatter and rain on the glass",
+   "title": "Café Ambience with Rain and Lo-fi for Studying",
+   "description": "A rainy café window at night: coffee, soft chatter and rain on the glass. Café sounds with lo-fi music, the classic study mix.",
+   "text": "A café table by a rainy window, coffee steaming, the city glowing outside. Light rain plus a little café chatter is the mix students recommend most.",
+   "starts": "café chatter, light rain, rain on window"
+  },
+  {
+   "slug": "night-desk",
+   "id": "night-desk",
+   "group": "Indoors",
+   "name": "Night desk",
+   "line": "A lamp, a notebook and the city",
+   "title": "Late Night Study Desk Ambience",
+   "description": "A desk lamp, a notebook and the city at night through the window. Turning pages, a ticking clock and brown noise for late study.",
+   "text": "A late night desk by the window: lamp on, notebook open, the city lit up outside. Built for late study sessions.",
+   "starts": "turning pages, ticking clock, distant city, brown noise"
+  },
+  {
+   "slug": "library-nook",
+   "id": "library",
+   "group": "Indoors",
+   "name": "Library nook",
+   "line": "Bookshelves, candlelight and rain",
+   "title": "Library Ambience with Rain and Turning Pages",
+   "description": "A library nook with bookshelves, candlelight and rain on an arched window. Library hush, turning pages and rain for studying.",
+   "text": "A reading nook between full bookshelves, rain on an arched window and a cat asleep on the sill. Library hush and turning pages.",
+   "starts": "light rain, turning pages, library hush, crackling fire"
+  },
+  {
+   "slug": "night-train",
+   "id": "train",
+   "group": "Indoors",
+   "name": "Night train",
+   "line": "The countryside passing in the dark",
+   "title": "Night Train Ambience for Sleep and Study",
+   "description": "Watch the countryside pass from a night train window. Rhythmic train sounds and lo-fi music for focus, travel or sleep.",
+   "text": "A window seat on a night train, hills and towns sliding past in the dark. The steady rhythm of the train is great for focus.",
+   "starts": "night train, light rain"
+  },
+  {
+   "slug": "cozy-village",
+   "id": "village",
+   "group": "Playful",
+   "name": "Cozy village",
+   "line": "Cozy cottages, flowers and birdsong",
+   "title": "Cozy Village Ambience with Birdsong",
+   "description": "A cute little village with houses, flowers and fluffy clouds. Birdsong, a stream and wind chimes with gentle music.",
+   "text": "A bright little village with round trees, colorful roofs and flowers everywhere. An original scene made in the spirit of cosy life games.",
+   "starts": "forest birds, stream, wind chimes"
+  },
+  {
+   "slug": "blocky-caves",
+   "id": "blocky-caves",
+   "group": "Playful",
+   "name": "Blocky caves",
+   "line": "Torch-lit caves and quiet piano",
+   "title": "Blocky Caves Ambience with Cave Drips",
+   "description": "A blocky world at night with glowing ores and torch-lit caves. Cave drips and quiet piano for calm, focused study.",
+   "text": "A blocky landscape at night with torch-lit caves and glowing ores. An original scene inspired by voxel building games, with quiet piano to match.",
+   "starts": "cave drips, wind"
+  },
+  {
+   "slug": "pixel-sunset",
+   "id": "synth-sunset",
+   "group": "Playful",
+   "name": "Pixel sunset",
+   "line": "A retro sunset over a glowing grid",
+   "title": "Synthwave Sunset with Rain and Lo-fi",
+   "description": "A retro synthwave sunset over a glowing grid. Soft rain and vinyl crackle with lo-fi beats for night coding and study.",
+   "text": "A striped retro sun setting over a neon grid. Soft rain and vinyl crackle fit it well, especially for late coding sessions.",
+   "starts": "light rain, vinyl crackle"
+  },
+  {
+   "slug": "floating-islands",
+   "id": "floating-islands",
+   "group": "Playful",
+   "name": "Floating islands",
+   "line": "Islands floating among the clouds",
+   "title": "Floating Islands Fantasy Ambience",
+   "description": "Floating islands with tiny houses and waterfalls drifting among the clouds. Wind, birds and wind chimes for dreamy focus.",
+   "text": "Little islands floating among the clouds, with tiny houses and waterfalls spilling into the sky.",
+   "starts": "wind, waterfall, forest birds, wind chimes"
+  },
+  {
+   "slug": "lantern-lake",
+   "id": "lantern-lake",
+   "group": "Playful",
+   "name": "Lantern lake",
+   "line": "Lanterns rising over the lake",
+   "title": "Lantern Festival Lake at Night",
+   "description": "Glowing lanterns rising over a quiet lake and a pagoda. Crickets, frogs and a gentle stream for sleep and calm.",
+   "text": "Paper lanterns rising slowly over a still lake, their light reflected in the water beside a pagoda.",
+   "starts": "crickets, stream, frogs, wind chimes"
+  }
+ ]
+}

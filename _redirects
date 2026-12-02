@@ -1,0 +1,5 @@
+# Dev files live in the repo but are not part of the site.
+/src/*         /404.html  404!
+/tools/*       /404.html  404!
+/tests/*       /404.html  404!
+/DEVELOPING.md /404.html  404!
