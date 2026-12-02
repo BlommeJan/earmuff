@@ -1,6 +1,7 @@
 // Earmuff browser tests. Drives the installed Google Chrome (no browser download).
 //   node run.mjs                       test the working tree, screenshots in screenshots/after
 //   node run.mjs --root DIR --label L  test another copy of the site (e.g. the deployed version)
+//   node run.mjs --grep panels         run only the checks whose name contains "panels"
 // The update test serves origin/master first, then the working tree on the same origin.
 import { chromium } from 'playwright';
 import { execSync } from 'node:child_process';
@@ -24,8 +25,9 @@ const scenes = JSON.parse(readFileSync(join(repo, 'src/pages.json'), 'utf8')).sc
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 mkdirSync(SHOTS, { recursive: true });
 
-const results = [];
+const results = [], GREP = arg('--grep', '');
 async function check(name, fn) {
+  if (!name.includes(GREP)) return;
   try { await fn(); results.push([true, name]); console.log('  ok  ', name); }
   catch (e) { results.push([false, name, e.message]); console.log('  FAIL', name, '\n       ', e.message.split('\n')[0]); }
 }
@@ -66,6 +68,12 @@ for (const [w, h] of VIEWPORTS) {
       await ((await btn.isVisible()) ? btn : page.locator('#scenePill')).click();
       await page.waitForTimeout(500);
       await page.screenshot({ path: join(SHOTS, `${w}x${h}-2-${p}.png`) });
+      if (p === 'sounds') {
+        if (await page.locator('#playStrip').count()) await page.locator('#playStrip').click();
+        await page.locator('#panelBody').evaluate((b) => (b.scrollTop = b.scrollHeight));
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: join(SHOTS, `${w}x${h}-3-sounds-end.png`) });
+      }
       if (p === 'settings') {
         await page.locator('#panelBody [data-about]').scrollIntoViewIfNeeded();
         await page.waitForTimeout(200);

@@ -10778,7 +10778,8 @@
       { n: "Under water", mix: { underwater: 0.5, bubbles: 0.2, whale: 0.22 } },
       { n: "Sleepy train", mix: { train: 0.5, rain: 0.2 } },
     ];
-    let ue = "All";
+    let ue = "All",
+      levelsOpen = !1;
     function me(e) {
       ((e.innerHTML =
         '<div class="sec"><div class="card">' +
@@ -10791,15 +10792,25 @@
           1,
           "volume-high",
         ) +
-        '</div></div><div class="sec"><h3>Playing now<span class="more" id="mixCount"></span></h3><div class="card" id="mixList"></div><div class="btns" style="margin-top:10px"><button class="btn" id="useScene">' +
+        // Grid first: categories, tiles, then a one-line playing strip, small actions and the mixes row.
+        '</div></div><div class="sec"><div class="chips row" id="catChips"></div><div class="tiles" id="tiles" style="margin-top:12px"></div></div><div class="sec"><button class="playing" id="playStrip" aria-expanded="' +
+        levelsOpen +
+        '" aria-controls="mixList"><span class="pl-l">Playing:</span><span class="pl-n" id="playNames"></span><span class="pl-e">Edit levels ›</span></button><div class="card" id="mixList"' +
+        (levelsOpen ? "" : " hidden") +
+        '></div><div class="acts"><button class="icon-btn" id="useScene" aria-label="Match the scene" title="Match the scene">' +
         o("wand-magic-sparkles") +
-        'Match the scene</button><button class="btn" id="surprise">' +
+        '</button><button class="icon-btn" id="surprise" aria-label="Surprise me" title="Surprise me">' +
         o("shuffle") +
-        'Surprise me</button><button class="btn" id="saveMix">' +
+        '</button><button class="icon-btn" id="saveMix" aria-label="Save this mix" title="Save this mix">' +
         o("floppy-disk") +
-        'Save this mix</button><button class="btn ghost" id="clearMix">' +
+        '</button><button class="icon-btn" id="clearMix" aria-label="Clear all" title="Clear all">' +
         o("stop") +
-        'Clear all</button></div><div id="saveForm" class="addtask" hidden><input id="mixName" maxlength="28" placeholder="Name this mix"><button class="btn primary" id="mixNameOk">Save</button></div></div><div class="sec"><h3>Mixes</h3><div class="chips scroll" id="mixChips"></div></div><div class="sec"><h3>Add sounds</h3><div class="chips scroll" id="catChips"></div><div class="tiles" id="tiles" style="margin-top:12px"></div></div>'),
+        '</button></div><div id="saveForm" class="addtask" hidden><input id="mixName" maxlength="28" placeholder="Name this mix"><button class="btn primary" id="mixNameOk">Save</button></div></div><div class="sec"><h3>Mixes</h3><div class="chips row" id="mixChips"></div></div>'),
+        (a("#playStrip").onclick = () => {
+          ((levelsOpen = !levelsOpen),
+            a("#playStrip").setAttribute("aria-expanded", String(levelsOpen)),
+            (a("#mixList").hidden = !levelsOpen));
+        }),
         (a("#masterVol").oninput = (e) => {
           ((h.master = e.target.value / 100), t.setMaster(h.master), m());
         }),
@@ -10880,9 +10891,10 @@
       const e = a("#mixList");
       if (!e) return;
       const l = t.active();
-      ((a("#mixCount").textContent = l.length
-        ? l.length + (1 === l.length ? " sound" : " sounds")
-        : ""),
+      ((a("#playNames").textContent = l.length
+        ? l.map((e) => t.BY[e].n).join(" · ")
+        : "Nothing yet. Tap a sound above."),
+        a("#playStrip").classList.toggle("none", !l.length),
         l.length
           ? ((e.innerHTML = l
               .map((e) => {
@@ -10935,7 +10947,7 @@
                 }),
             ))
           : (e.innerHTML =
-              '<div class="empty">Nothing playing yet. Tap any sound below to add it, or pick a mix.</div>'));
+              '<div class="empty">Nothing playing yet. Tap any sound above to add it, or pick a mix.</div>'));
     }
     function ye() {
       const e = a("#mixChips");
