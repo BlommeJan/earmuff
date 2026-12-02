@@ -312,6 +312,58 @@ await check('share: a link on a scene page, and a link opened while playing', as
   assert(!errors.length, errors.join('\n'));
 });
 
+await check('search: / opens it, grouped results, mood words, Enter applies, Esc closes, ? shows shortcuts', async () => {
+  const ctx = await browser.newContext({ serviceWorkers: 'block' });
+  const page = await ctx.newPage(); const errors = watch(page);
+  await page.goto(BASE + '/'); await start(page);
+  await page.keyboard.press('/'); await page.waitForTimeout(300);
+  assert(await page.evaluate(() => document.activeElement.id === 'q' && document.querySelector('#panelTitle').textContent === 'Search'), '/ did not open and focus search');
+  const groups = async (q) => { await page.fill('#q', q); await page.waitForTimeout(100); return page.evaluate(() => [...document.querySelectorAll('#qResults .sec')].map((s) => s.querySelector('h3').textContent + ':' + [...s.querySelectorAll('.qres b')].map((b) => b.textContent).join('|'))); };
+  const rain = await groups('rain');
+  assert(rain[0].startsWith('Sounds:') && rain[0].includes('Light rain') && rain[0].includes('Heavy rain') && rain.some((g) => g.startsWith('Scenes:') && g.includes('Forest rain')) && rain.some((g) => g.startsWith('Mixes:')), 'rain: ' + rain.join(' / '));
+  const cafe = await groups('cafe');
+  assert(cafe.some((g) => g.includes('Café chatter')) && cafe.some((g) => g.startsWith('Music:') && g.includes('Café piano')), 'cafe without accent: ' + cafe.join(' / '));
+  const study = await groups('study');
+  assert(study.some((g) => g.includes('Library hush')) && study.some((g) => g.includes('Deep focus')), 'mood word study: ' + study.join(' / '));
+  const sleep = await groups('sleep');
+  assert(sleep.some((g) => g.startsWith('Music:') && g.includes('Night drift')), 'mood word sleep: ' + sleep.join(' / '));
+  assert((await groups('zzqx')).length === 0 && (await page.textContent('#qStatus')).startsWith('Nothing found'), 'no-result message');
+  // Enter plays the first result and keeps the panel open
+  await page.fill('#q', 'owl'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  assert(await page.evaluate(() => window.AUDIO.getLevel('owl') > 0) && (await page.textContent('#qStatus')) === 'Owl is on', 'Enter on owl');
+  // arrows move through results, Enter on a result applies it
+  await page.fill('#q', 'night drift'); await page.waitForTimeout(100);
+  await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  assert(await page.evaluate(() => window.QHAPP.st.music.mood === 'sleep' && window.QHAPP.st.music.on), 'arrow + Enter on Night drift');
+  await page.fill('#q', 'campfire'); await page.click('#qResults [data-k="scene"]'); await page.waitForTimeout(300);
+  assert(await page.evaluate(() => window.QHAPP.scene.id === 'campfire'), 'scene from search');
+  await page.fill('#q', 'ocean calm'); await page.click('#qResults [data-k="mix"]'); await page.waitForTimeout(300);
+  assert(await page.evaluate(() => window.AUDIO.getLevel('waves') === 0.55), 'mix from search');
+  assert(await page.evaluate(() => document.querySelector('#q').getAttribute('aria-label') && document.querySelector('#qStatus').getAttribute('role') === 'status'), 'labels for screen readers');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  assert(await page.evaluate(() => !document.body.classList.contains('panel-open')), 'Esc did not close');
+  await page.keyboard.press('?'); await page.waitForTimeout(500);
+  const kbd = await page.evaluate(() => { const k = document.querySelector('#kbdSec'), b = document.querySelector('#panelBody').getBoundingClientRect(), r = k.getBoundingClientRect(); return { inView: r.top >= b.top - 2 && r.top < b.bottom, text: k.textContent }; });
+  assert(kbd.inView && kbd.text.includes('/Search') && kbd.text.includes('?This list'), '? shortcut list: ' + JSON.stringify(kbd));
+  await ctx.close();
+  assert(!errors.length, errors.join('\n'));
+});
+
+for (const [w, h] of VIEWPORTS) await check(`search screenshots at ${w}x${h}`, async () => {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' });
+  const page = await ctx.newPage(); const errors = watch(page);
+  await page.goto(BASE + '/'); await start(page);
+  await page.click('[data-panel="sounds"]'); await page.waitForTimeout(300);
+  await page.click('#searchBtn'); await page.waitForTimeout(400);
+  await page.screenshot({ path: join(SHOTS, `${w}x${h}-5-search-empty.png`) });
+  await page.fill('#q', 'rain'); await page.waitForTimeout(300);
+  await page.screenshot({ path: join(SHOTS, `${w}x${h}-5-search-rain.png`) });
+  await page.keyboard.press('Escape'); await page.keyboard.press('?'); await page.waitForTimeout(500);
+  await page.screenshot({ path: join(SHOTS, `${w}x${h}-5-shortcuts.png`) });
+  await ctx.close();
+  assert(!errors.length, errors.join('\n'));
+});
+
 await check('every sound tile switches on', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
   const page = await ctx.newPage(); const errors = watch(page);

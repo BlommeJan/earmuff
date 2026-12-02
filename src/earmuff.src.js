@@ -10880,6 +10880,7 @@
         t: "Settings",
         s: "Everything here is saved on this device.",
       },
+      search: { t: "Search", s: "Sounds, scenes, mixes and music." },
     };
     // Panels: openPanel(name) fills #panelBody for sounds, music, focus, scenes or settings.
     function oe(e) {
@@ -10917,7 +10918,14 @@
               " places to work in. Swipe the scene or use the arrow keys to move between them."
             : t.s));
       const l = a("#panelBody");
-      (({ sounds: me, scenes: ke, music: Se, focus: We, settings: Be })[ae](l),
+      (({
+        sounds: me,
+        scenes: ke,
+        music: Se,
+        focus: We,
+        settings: Be,
+        search: searchPanel,
+      })[ae](l),
         l.querySelectorAll("input[type=range]").forEach(ce));
     }
     function se(e, t) {
@@ -11143,6 +11151,246 @@
         X(),
         ae && re(ie));
     });
+    // Apply a built-in or saved mix: its modes, levels and (built-in only) music mood.
+    function mixApply(e) {
+      (t.setModes(e.modes),
+        t.setMix(e.mix),
+        e.music &&
+          ((h.music.on = !0),
+          (h.music.mood = e.music),
+          t.music.setMood(e.music),
+          t.music.start()),
+        $(),
+        X());
+    }
+    // Search (/): sounds, scenes, mixes and music moods by name and mood words.
+    // Typed words also match these neighbours, so "study" finds focus music and the library.
+    const searchAlso = {
+        study: "focus library cafe pages keyboard",
+        work: "focus keyboard brown",
+        concentrate: "focus brown",
+        relax: "unwind calm waves",
+        unwind: "calm fire waves",
+        chill: "lo-fi calm",
+        calm: "unwind waves stream",
+        cosy: "cozy",
+        cozy: "fire fireplace cabin cafe village",
+        warm: "fire fireplace cafe",
+        sleep: "night drift rain brown",
+        sleepy: "sleep",
+        bed: "sleep",
+        night: "drift moon owl crickets",
+        morning: "birds sunrise",
+        sea: "ocean waves gulls",
+        ocean: "sea waves",
+        beach: "waves gulls",
+        storm: "thunder heavy",
+        coffee: "cafe",
+        reading: "library pages",
+        nature: "forest birds stream",
+        water: "stream waves",
+      },
+      plain = (e) =>
+        String(e)
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+    function searchItems() {
+      const a = (e) => e.map((e) => t.BY[e] && t.BY[e].n).join(" ");
+      return [
+        ...t.SOUNDS.map((e) => ({
+          k: "sound",
+          id: e.id,
+          n: e.n,
+          d: e.c,
+          i: e.i,
+          w: e.n + " " + e.c,
+        })),
+        ...e.SCENES.map((e) => ({
+          k: "scene",
+          id: e.id,
+          n: e.name,
+          d: e.group,
+          i: "mountain-sun",
+          w: e.name + " " + e.group + " " + a(Object.keys(e.sounds)),
+        })),
+        ...he.map((e, t) => ({
+          k: "mix",
+          id: t,
+          n: e.n,
+          d: a(Object.keys(e.mix)),
+          i: "sliders",
+          w: e.n + " " + a(Object.keys(e.mix)),
+        })),
+        ...h.mixes.map((e, t) => ({
+          k: "mine",
+          id: t,
+          n: e.n,
+          d: "Your mix",
+          i: "bookmark",
+          w: e.n + " " + a(Object.keys(e.mix)),
+        })),
+        ...t.MOODS.map((e) => ({
+          k: "mood",
+          id: e.id,
+          n: e.n,
+          d: e.d,
+          i: "music",
+          w: e.n + " " + e.d + " " + e.id + " music",
+        })),
+      ];
+    }
+    function searchFind(query) {
+      const words = plain(query)
+          .split(/[^a-z0-9-]+/)
+          .filter(Boolean),
+        split = (e) => plain(e).split(/[^a-z0-9-]+/);
+      if (!words.length) return [];
+      return searchItems()
+        .map((item, order) => {
+          const name = plain(item.n),
+            nameWords = split(item.n),
+            allWords = split(item.w);
+          let score = 0;
+          for (const word of words) {
+            const tries = [word].concat(
+                (searchAlso[word] || "").split(" ").filter(Boolean),
+              ),
+              hit = tries.some((e) => name.startsWith(e))
+                ? 4
+                : tries.some((e) => nameWords.some((t) => t.startsWith(e)))
+                  ? 3
+                  : tries.some((e) => allWords.some((t) => t.startsWith(e)))
+                    ? 1
+                    : 0;
+            if (!hit) return null;
+            score += hit;
+          }
+          return { item, score, order };
+        })
+        .filter(Boolean)
+        .sort((e, t) => t.score - e.score || e.order - t.order)
+        .map((e) => e.item);
+    }
+    const searchGroups = [
+      ["sound", "Sounds"],
+      ["scene", "Scenes"],
+      ["mix", "Mixes"],
+      ["mood", "Music"],
+    ];
+    let searchQuery = "";
+    function searchPanel(e) {
+      ((e.innerHTML =
+        '<div class="sec"><label class="searchbox">' +
+        o("magnifying-glass") +
+        '<input id="q" type="search" enterkeyhint="go" autocomplete="off" spellcheck="false" placeholder="Rain, sleep, café…" aria-label="Search sounds, scenes, mixes and music" aria-controls="qResults" aria-describedby="qStatus"></label><p class="qstatus" id="qStatus" role="status" aria-live="polite"></p></div><div id="qResults"></div>'),
+        (a("#q").value = searchQuery),
+        (a("#q").oninput = () => {
+          ((searchQuery = a("#q").value), searchShow());
+        }),
+        (a("#q").onkeydown = (e) => {
+          const t = l("#qResults .qres");
+          ("Enter" === e.key && t[0] && (e.preventDefault(), searchApply(t[0])),
+            "ArrowDown" === e.key &&
+              t[0] &&
+              (e.preventDefault(), t[0].focus()));
+        }),
+        (a("#qResults").onkeydown = (e) => {
+          const t = l("#qResults .qres"),
+            o = t.indexOf(document.activeElement);
+          o < 0 ||
+            ("ArrowDown" === e.key
+              ? (e.preventDefault(), (t[o + 1] || t[o]).focus())
+              : "ArrowUp" === e.key &&
+                (e.preventDefault(), o ? t[o - 1].focus() : a("#q").focus()));
+        }),
+        (a("#qResults").onclick = (e) => {
+          const t = e.target.closest(".qres");
+          t && searchApply(t);
+        }),
+        searchShow(),
+        setTimeout(() => a("#q") && a("#q").focus(), 60));
+    }
+    function searchShow(e) {
+      const t = a("#qResults");
+      if (!t) return;
+      const l = searchFind(searchQuery);
+      // The group holding the best match comes first, so Enter (first result) plays the best match.
+      const rank = (e) => {
+        const t = l.findIndex(
+          (t) => t.k === e[0] || ("mix" === e[0] && "mine" === t.k),
+        );
+        return t < 0 ? 1e9 : t;
+      };
+      ((t.innerHTML = searchGroups
+        .slice()
+        .sort((e, t) => rank(e) - rank(t))
+        .map((e) => {
+          const t = l
+            .filter((t) => t.k === e[0] || ("mix" === e[0] && "mine" === t.k))
+            .slice(0, 6);
+          return t.length
+            ? '<div class="sec"><h3>' +
+                e[1] +
+                '</h3><div class="qlist">' +
+                t
+                  .map(
+                    (e) =>
+                      '<button class="qres" data-k="' +
+                      e.k +
+                      '" data-id="' +
+                      e.id +
+                      '">' +
+                      o(e.i) +
+                      "<span><b>" +
+                      n(e.n) +
+                      "</b><small>" +
+                      n(e.d) +
+                      "</small></span></button>",
+                  )
+                  .join("") +
+                "</div></div>"
+            : "";
+        })
+        .join("")),
+        (a("#qStatus").textContent =
+          e ||
+          (searchQuery.trim()
+            ? l.length
+              ? l.length +
+                (1 === l.length
+                  ? " result. Enter plays the first."
+                  : " results. Enter plays the first.")
+              : "Nothing found. Try rain, sleep, focus or café."
+            : "Try rain, sleep, focus or café.")));
+    }
+    function searchApply(e) {
+      const l = e.dataset.k,
+        o = e.dataset.id;
+      let n = "";
+      if ("sound" === l) {
+        const e = t.getLevel(o) > 0;
+        (e
+          ? t.setLevel(o, 0)
+          : (t.setLevel(o, (w.sounds && w.sounds[o]) || 0.45), $()),
+          X(),
+          (n = t.BY[o].n + (e ? " is off" : " is on")));
+      } else
+        "scene" === l
+          ? (q(o, { sounds: !0 }), (n = "Now in " + w.name.toLowerCase()))
+          : "mix" === l || "mine" === l
+            ? (mixApply(("mix" === l ? he : h.mixes)[+o]),
+              (n = ("mix" === l ? he : h.mixes)[+o].n + " is playing"))
+            : "mood" === l &&
+              ((h.music.mood = o),
+              (h.music.on = !0),
+              t.music.setMood(o),
+              t.music.start(),
+              $(),
+              m(),
+              (n = t.MOODS.find((e) => e.id === o).n + " is playing"));
+      searchShow(n);
+    }
     let ue = "All",
       levelsOpen = !1;
     function me(e) {
@@ -11363,16 +11611,7 @@
           (e) =>
             (e.onclick = () => {
               const a = he[+e.dataset.pre];
-              (t.setModes(a.modes),
-                t.setMix(a.mix),
-                a.music &&
-                  ((h.music.on = !0),
-                  (h.music.mood = a.music),
-                  t.music.setMood(a.music),
-                  t.music.start()),
-                $(),
-                X(),
-                y(a.n));
+              (mixApply(a), y(a.n));
             }),
         ),
         e.querySelectorAll("[data-my]").forEach(
@@ -11380,7 +11619,7 @@
             (e.onclick = (a) => {
               if (a.target.closest("[data-del]")) return;
               const l = h.mixes[+e.dataset.my];
-              (t.setModes(l.modes), t.setMix(l.mix), $(), X(), y(l.n));
+              (mixApply(l), y(l.n));
             }),
         ),
         e.querySelectorAll("[data-del]").forEach(
@@ -12245,7 +12484,7 @@
             o("mountain-sun") +
             "Back to scenes</button>"
           : "") +
-        '</div></div><div class="sec"><h3>Keyboard</h3><div class="kbd">' +
+        '</div></div><div class="sec" id="kbdSec"><h3>Keyboard</h3><div class="kbd">' +
         [
           ["Space", "Play or pause"],
           ["← →", "Previous or next scene"],
@@ -12256,6 +12495,8 @@
           ["H", "Hide everything"],
           ["F", "Full screen"],
           ["1 to 9", "Mixes"],
+          ["/", "Search"],
+          ["?", "This list"],
           ["Esc", "Close"],
         ]
           .map((e) => "<kbd>" + e[0] + "</kbd><span>" + e[1] + "</span>")
@@ -12437,11 +12678,26 @@
               else if ("escape" === a) ae ? ne() : V(!1);
               else if (/^[1-9]$/.test(a) && Y) {
                 const e = he[+a - 1];
-                e && (t.setModes(e.modes), t.setMix(e.mix), $(), X(), y(e.n));
+                e && (mixApply(e), y(e.n));
               }
             } else Q(-1);
           else Q(1);
         else (e.preventDefault(), Z());
+      }),
+      addEventListener("keydown", (e) => {
+        e.target.matches(
+          "input:not([type=range]):not([type=checkbox]),textarea",
+        ) ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.altKey ||
+          ("/" === e.key
+            ? (e.preventDefault(),
+              "search" === ae ? a("#q").focus() : oe("search"))
+            : "?" === e.key &&
+              (e.preventDefault(),
+              "settings" !== ae && oe("settings"),
+              a("#kbdSec").scrollIntoView({ block: "start" })));
       }),
       document.addEventListener("visibilitychange", () => {
         document.hidden || (D(), Le());
