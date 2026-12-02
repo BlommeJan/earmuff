@@ -97,19 +97,22 @@ for (const [w, h] of VIEWPORTS) {
     await page.click('[data-panel="sounds"]'); await page.waitForTimeout(600);
     const r = await page.evaluate(() => {
       const body = document.querySelector('#panelBody').getBoundingClientRect();
-      const ids = ['masterVol', 'playStrip', 'catChips', 'tiles', 'useScene', 'mixChips'].map((i) => document.getElementById(i));
+      const ids = ['masterVol', 'playStrip', 'mixChips', 'useScene', 'catChips', 'tiles'].map((i) => document.getElementById(i));
       const ordered = ids.every((el, i) => el && (!i || ids[i - 1].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
       const visible = [...document.querySelectorAll('#tiles .tile')].filter((t) => { const b = t.getBoundingClientRect(); return b.top >= body.top && b.bottom <= body.bottom; }).length;
+      const gridInView = document.querySelector('#tiles').getBoundingClientRect().top < body.bottom - 20;
       const tops = new Set([...document.querySelectorAll('#mixChips .pill')].map((p) => p.offsetTop));
       const strip = document.querySelector('#playStrip');
-      return { ordered, visible, mixRows: tops.size, stripH: strip.offsetHeight, names: document.querySelector('#playNames').textContent, levelsHidden: document.querySelector('#mixList').hidden };
+      return { ordered, visible, gridInView, mixRows: tops.size, stripH: strip.offsetHeight, names: document.querySelector('#playNames').textContent, levelsHidden: document.querySelector('#mixList').hidden };
     });
     await page.click('#playStrip');
     const opened = await page.evaluate(() => !document.querySelector('#mixList').hidden && document.querySelectorAll('#mixList [data-lv]').length);
     await ctx.close();
-    assert(r.ordered, 'panel order is not volume, playing strip, categories, grid, actions, mixes');
-    const need = w === 1440 ? 12 : 3;
-    assert(r.visible >= need, `${r.visible} tiles visible on opening, want ${need}`);
+    assert(r.ordered, 'panel order is not volume, playing strip, mixes, actions, categories, grid');
+    console.log(`        ${w}x${h}: ${r.visible} tiles visible on opening`);
+    // Laptop: at least three rows; phone: the first row; 1280x600: the grid starts in view.
+    const need = w === 1440 ? 9 : w === 390 ? 3 : 0;
+    assert(r.visible >= need && r.gridInView, `${r.visible} tiles visible on opening (want ${need}), grid in view: ${r.gridInView}`);
     assert(r.mixRows === 1, `mixes wrap onto ${r.mixRows} rows`);
     assert(r.stripH < 60 && r.names.includes(' · '), `playing strip: ${r.stripH}px "${r.names}"`);
     assert(r.levelsHidden && opened === 3, 'Edit levels does not open the per-sound sliders');

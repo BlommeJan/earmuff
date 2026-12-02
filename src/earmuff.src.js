@@ -11375,9 +11375,10 @@
           (searchQuery.trim()
             ? l.length
               ? l.length +
-                (1 === l.length
-                  ? " result. Enter plays the first."
-                  : " results. Enter plays the first.")
+                (1 === l.length ? " result. " : " results. ") +
+                (matchMedia("(pointer: coarse)").matches
+                  ? "Tap one to play it."
+                  : "Enter plays the first.")
               : "Nothing found. Try rain, sleep, focus or café."
             : "Try rain, sleep, focus or café.")));
     }
@@ -11422,13 +11423,13 @@
           1,
           "volume-high",
         ) +
-        // Volume with the one-line playing strip under it (its per-sound levels fold open), then categories,
-        // the grid, small actions and the mixes row.
+        // Volume with the one-line playing strip under it (its per-sound levels fold open), then the mixes row,
+        // the small actions, and the sound grid with its categories.
         '</div><button class="playing" id="playStrip" aria-expanded="' +
         levelsOpen +
         '" aria-controls="mixList"><span class="pl-l">Playing:</span><span class="pl-n" id="playNames"></span><span class="pl-e">Edit levels ›</span></button><div class="card" id="mixList"' +
         (levelsOpen ? "" : " hidden") +
-        '></div></div><div class="sec"><div class="chips row" id="catChips"></div><div class="tiles" id="tiles" style="margin-top:12px"></div><div class="acts"><button class="icon-btn" id="useScene" aria-label="Match the scene" title="Match the scene">' +
+        '></div></div><div class="sec"><h3>Mixes</h3><div class="chips row" id="mixChips"></div><div class="acts"><button class="icon-btn" id="useScene" aria-label="Match the scene" title="Match the scene">' +
         o("wand-magic-sparkles") +
         '</button><button class="icon-btn" id="surprise" aria-label="Surprise me" title="Surprise me">' +
         o("shuffle") +
@@ -11442,7 +11443,7 @@
         sleepHtml() +
         '<span class="more" id="shareMsg" role="status"></span></div>' +
         sleepOptsHtml() +
-        '<div id="shareBox" class="addtask" hidden><input id="shareUrl" readonly aria-label="Link to this mix"></div><div id="saveForm" class="addtask" hidden><input id="mixName" maxlength="28" placeholder="Name this mix"><button class="btn primary" id="mixNameOk">Save</button></div></div><div class="sec"><h3>Mixes</h3><div class="chips row" id="mixChips"></div></div>'),
+        '<div id="shareBox" class="addtask" hidden><input id="shareUrl" readonly aria-label="Link to this mix"></div><div id="saveForm" class="addtask" hidden><input id="mixName" maxlength="28" placeholder="Name this mix"><button class="btn primary" id="mixNameOk">Save</button></div></div><div class="sec"><div class="chips row" id="catChips"></div><div class="tiles" id="tiles" style="margin-top:12px"></div></div>'),
         (a("#playStrip").onclick = () => {
           ((levelsOpen = !levelsOpen),
             a("#playStrip").setAttribute("aria-expanded", String(levelsOpen)),
