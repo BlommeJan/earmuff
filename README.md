@@ -73,7 +73,7 @@ Earmuff has nowhere to wander off to. There's no sidebar, no autoplay, no commen
 
 **A gentle timer.** A Pomodoro timer and a small task list sit right beside the sounds. A soft chime tells you when it's time for a break.
 
-**Yours, and only yours.** There's no account and no ads, and nothing tracks what you listen to. Your mixes and settings stay in your browser. Once a sound has played, it keeps working offline, and you can add Earmuff to your home screen like an app.
+**Yours, and only yours.** There's no account and no ads, and nothing tracks what you listen to. Your mixes and settings stay in your browser. Once a sound has played, it keeps working offline (or save them all at once in Settings), and you can add Earmuff to your home screen like an app.
 
 <br>
 
@@ -86,7 +86,7 @@ Earmuff has nowhere to wander off to. There's no sidebar, no autoplay, no commen
 <br><br>
 
 <sub>Free · No account · No ads · Works offline*</sub><br>
-<sub>* After your first visit, for the sounds you have already played.</sub>
+<sub>* After your first visit, for the sounds you have already played. Settings › Save all sounds for offline saves the rest.</sub>
 
 </div>
 
@@ -126,3 +126,5 @@ Earmuff is licensed under the [GNU Affero General Public License v3.0](LICENSE).
 Copyright © 2026 Jan Blomme. Recordings, fonts and icons keep their own licenses, listed after the AGPL text in [LICENSE](LICENSE).
 
 </details>
+
+<p align="center"><sub><a href="https://buymeacoffee.com/JanBlomme">Support Earmuff</a></sub></p>

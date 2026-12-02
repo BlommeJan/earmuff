@@ -10830,7 +10830,11 @@
           (_.delete(e.id),
           J(e.id),
           y(
-            "Could not play " + t.BY[e.id].n.toLowerCase() + " on this browser",
+            navigator.onLine
+              ? "Could not play " +
+                  t.BY[e.id].n.toLowerCase() +
+                  " on this browser"
+              : t.BY[e.id].n + " needs a connection",
           )),
         ("play" !== e.type && "pause" !== e.type) ||
           (i.classList.toggle("playing", "play" === e.type),
@@ -11279,13 +11283,15 @@
               o(e.i) +
               "<span>" +
               n(e.n) +
-              '</span><b class="ntb" aria-hidden="true">~</b><i class="lv"></i></button>',
+              '</span><small class="net">Needs a connection</small><b class="ntb" aria-hidden="true">~</b><i class="lv"></i></button>',
           )
           .join("")),
         e.querySelectorAll("[data-tile]").forEach(
           (e) =>
             (e.onclick = () => {
               const a = e.dataset.tile;
+              if (e.classList.contains("nonet") && !(t.getLevel(a) > 0))
+                return void y(t.BY[a].n + " needs a connection");
               // Tap cycles: off -> on -> (three-state sounds only) now and then -> off.
               (t.getLevel(a) > 0
                 ? t.BY[a].nt && !t.getMode(a)
@@ -11295,8 +11301,44 @@
                 X());
             }),
         ),
-        be());
+        be(),
+        netShow());
     }
+    // Honest offline: while offline, sounds that were never saved on this device are dimmed.
+    let savedSounds = null;
+    function netCheck() {
+      return "caches" in window
+        ? caches
+            .open("qh-audio")
+            .then((e) => e.keys())
+            .then(
+              (e) =>
+                (savedSounds = new Set(
+                  e.map((e) =>
+                    new URL(e.url).pathname
+                      .split("/")
+                      .pop()
+                      .replace(".mp3", ""),
+                  ),
+                )),
+            )
+            .catch(() => (savedSounds = null))
+        : Promise.resolve((savedSounds = null));
+    }
+    function netShow() {
+      const e = !navigator.onLine;
+      l("[data-tile]").forEach((a) => {
+        const l = a.dataset.tile,
+          o = e && savedSounds && !t.BY[l].synth && !savedSounds.has(l);
+        (a.classList.toggle("nonet", !!o),
+          o
+            ? a.setAttribute("aria-disabled", "true")
+            : a.removeAttribute("aria-disabled"));
+      });
+    }
+    (addEventListener("online", netShow),
+      addEventListener("offline", () => netCheck().then(netShow)),
+      netCheck());
     function be() {
       (t.SOUNDS.forEach((e) => ve(e.id)),
         l("[data-snd]").forEach((e) =>
@@ -11899,6 +11941,80 @@
         ),
         sleepShow());
     }
+    // "Save all sounds for offline": puts every recording in the same cache the service worker plays from.
+    const offlineOk =
+        "caches" in window &&
+        "serviceWorker" in navigator &&
+        "file:" !== location.protocol,
+      offline = { text: "Checking what is saved…", canSave: !1, busy: !1 },
+      audioUrl = (e) =>
+        new URL((window.QH_AUDIO_BASE || "audio/") + e + ".mp3", location.href)
+          .href;
+    function offlineShow(e, t) {
+      ((offline.text = e), (offline.canSave = !!t));
+      const l = a("#offInfo"),
+        o = a("#offSave");
+      (l && (l.textContent = e), o && (o.hidden = !t));
+    }
+    const mb = (e) => (e / 1e6).toFixed(1).replace(/\.0$/, "") + " MB";
+    async function offlineMissing() {
+      await netCheck();
+      return Object.keys(window.QH_AUDIO_META).filter(
+        (e) => !(savedSounds && savedSounds.has(e)),
+      );
+    }
+    async function offlineCheck() {
+      const e = await offlineMissing(),
+        t = Object.keys(window.QH_AUDIO_META).length;
+      if (offline.busy) return;
+      if (!e.length)
+        return offlineShow(
+          "Done. All " + t + " sounds are saved on this device.",
+        );
+      if (!navigator.onLine)
+        return offlineShow(
+          "Needs a connection. " +
+            (t - e.length) +
+            " of " +
+            t +
+            " sounds saved.",
+        );
+      let a = 0;
+      for (const t of e)
+        try {
+          a += +(await fetch(audioUrl(t), { method: "HEAD" })).headers.get(
+            "content-length",
+          );
+        } catch (e) {}
+      offlineShow(
+        (e.length === t
+          ? t + " sounds"
+          : e.length + " of " + t + " sounds still to save") +
+          (a ? ", " + mb(a) : ""),
+        !0,
+      );
+    }
+    async function offlineSave() {
+      if (offline.busy) return;
+      const e = await offlineMissing(),
+        t = Object.keys(window.QH_AUDIO_META).length;
+      offline.busy = !0;
+      let a = t - e.length;
+      try {
+        const l = await caches.open("qh-audio");
+        for (const o of e)
+          (offlineShow("Saving " + (a + 1) + " of " + t + "…"),
+            await l.add(audioUrl(o)),
+            a++);
+        offlineShow("Done. All " + t + " sounds are saved on this device.");
+      } catch (e) {
+        offlineShow(
+          "Stopped: needs a connection. " + a + " of " + t + " sounds saved.",
+          !0,
+        );
+      }
+      ((offline.busy = !1), netCheck().then(netShow));
+    }
     function Be(e) {
       const l = h.set,
         n = (e, t, a) =>
@@ -11991,6 +12107,13 @@
           ],
           He.mins,
         ) +
+        (offlineOk
+          ? '<h3 style="margin-top:14px">Offline</h3><div class="card"><div class="row"><div class="lbl">Save all sounds for offline<small id="offInfo">' +
+            offline.text +
+            '</small></div><button class="btn" id="offSave"' +
+            (offline.canSave ? "" : " hidden") +
+            ">Save</button></div></div>"
+          : "") +
         '</div><div class="sec"><h3>Background</h3><div class="card"><div class="row"><div class="lbl">Use your own picture or video<small>Plays from this device, only for this visit</small></div></div></div><div class="btns" style="margin-top:10px"><button class="btn" id="bgPick">' +
         o("image") +
         "Choose a file</button>" +
@@ -12014,7 +12137,7 @@
         ]
           .map((e) => "<kbd>" + e[0] + "</kbd><span>" + e[1] + "</span>")
           .join("") +
-        '</div></div><div class="sec"><h3>About this page</h3><div class="credits"><p><a href="#about" data-about>About Earmuff, every sound and scene, and common questions</a></p><p>Everything you see is painted live in your browser, and once a sound has played it keeps working offline.</p><p>Field recordings from the Moodist library (Pixabay Content License and CC0), plus stream and boat recordings by gluckose and Falcet on Freesound (CC0), via the Blanket project. Noise and music are generated.</p><p>Icons by Font Awesome (CC BY 4.0). Type set in Fraunces and Instrument Sans (SIL Open Font License).</p><p>The village and cave scenes are original pieces made in the spirit of cosy games, not copies of any game.</p></div></div><div class="sec"><button class="btn ghost" id="resetAll">' +
+        '</div></div><div class="sec"><h3>About this page</h3><div class="credits"><p><a href="#about" data-about>About Earmuff, every sound and scene, and common questions</a></p><p>Everything you see is painted live in your browser, and once a sound has played it keeps working offline.</p><p>Field recordings from the Moodist library (Pixabay Content License and CC0), plus stream and boat recordings by gluckose and Falcet on Freesound (CC0), via the Blanket project. Noise and music are generated.</p><p>Icons by Font Awesome (CC BY 4.0). Type set in Fraunces and Instrument Sans (SIL Open Font License).</p><p>The village and cave scenes are original pieces made in the spirit of cosy games, not copies of any game.</p><p><a href="https://buymeacoffee.com/JanBlomme" target="_blank" rel="noopener">Support Earmuff</a></p></div></div><div class="sec"><button class="btn ghost" id="resetAll">' +
         o("rotate-left") +
         "Reset everything</button></div>";
       const r = (e, t) => {
@@ -12084,6 +12207,9 @@
                 re(() => Be(e)));
             }),
         ),
+        offlineOk &&
+          ((a("#offSave").onclick = offlineSave),
+          offline.busy || offlineCheck()),
         (a("#bgPick").onclick = () => a("#bgFile").click()),
         U &&
           (a("#bgClear").onclick = () => {

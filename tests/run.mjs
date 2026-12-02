@@ -87,6 +87,165 @@ for (const [w, h] of VIEWPORTS) {
   });
 }
 
+for (const [w, h] of VIEWPORTS) {
+  await check(`sounds panel is grid first at ${w}x${h}`, async () => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' });
+    const page = await ctx.newPage(); const errors = watch(page);
+    await page.goto(BASE + '/'); await start(page);
+    await page.click('[data-panel="sounds"]'); await page.waitForTimeout(600);
+    const r = await page.evaluate(() => {
+      const body = document.querySelector('#panelBody').getBoundingClientRect();
+      const ids = ['masterVol', 'catChips', 'tiles', 'playStrip', 'useScene', 'mixChips'].map((i) => document.getElementById(i));
+      const ordered = ids.every((el, i) => el && (!i || ids[i - 1].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+      const visible = [...document.querySelectorAll('#tiles .tile')].filter((t) => { const b = t.getBoundingClientRect(); return b.top >= body.top && b.bottom <= body.bottom; }).length;
+      const tops = new Set([...document.querySelectorAll('#mixChips .pill')].map((p) => p.offsetTop));
+      const strip = document.querySelector('#playStrip');
+      return { ordered, visible, mixRows: tops.size, stripH: strip.offsetHeight, names: document.querySelector('#playNames').textContent, levelsHidden: document.querySelector('#mixList').hidden };
+    });
+    await page.click('#playStrip');
+    const opened = await page.evaluate(() => !document.querySelector('#mixList').hidden && document.querySelectorAll('#mixList [data-lv]').length);
+    await ctx.close();
+    assert(r.ordered, 'panel order is not volume, categories, grid, playing, actions, mixes');
+    const need = w === 1440 ? 12 : 3;
+    assert(r.visible >= need, `${r.visible} tiles visible on opening, want ${need}`);
+    assert(r.mixRows === 1, `mixes wrap onto ${r.mixRows} rows`);
+    assert(r.stripH < 60 && r.names.includes(' · '), `playing strip: ${r.stripH}px "${r.names}"`);
+    assert(r.levelsHidden && opened === 3, 'Edit levels does not open the per-sound sliders');
+    assert(!errors.length, errors.join('\n'));
+  });
+}
+
+await check('three-state sounds cycle continuous, now and then, off; modes are saved', async () => {
+  const ctx = await browser.newContext({ serviceWorkers: 'block' });
+  const page = await ctx.newPage(); const errors = watch(page);
+  await page.goto(BASE + '/'); await start(page);
+  await page.click('[data-panel="sounds"]'); await page.waitForTimeout(300);
+  const tile = (id) => page.locator(`#panelBody [data-tile="${id}"]`);
+  const state = (id) => page.evaluate((id) => { const t = document.querySelector(`[data-tile="${id}"]`); return (t.getAttribute('aria-pressed') === 'true' ? 'on' : 'off') + (t.classList.contains('nt') ? '~' : '') + (window.AUDIO.getMode(id) === 't' ? 'T' : ''); }, id);
+  const seen = [await state('birds')];
+  for (let i = 0; i < 3; i++) { await tile('birds').click(); seen.push(await state('birds')); }
+  assert(seen.join() === 'on,on~T,off,on', 'birds cycle: ' + seen.join());
+  const owl = [];
+  for (let i = 0; i < 2; i++) { await tile('owl').click(); owl.push(await state('owl')); }
+  assert(owl.join() === 'on~,off', 'owl cycle: ' + owl.join());
+  for (const id of ['rain', 'heavyrain', 'waves', 'brown']) {
+    await tile(id).click(); if (await state(id) !== 'on') throw new Error(id + ' first tap: ' + await state(id));
+    await tile(id).click(); if (await state(id) !== 'off') throw new Error(id + ' should be two-state: ' + await state(id));
+  }
+  assert(await tile('birds').getAttribute('aria-label') === 'Forest birds', 'continuous label');
+  await tile('birds').click();
+  assert((await tile('birds').getAttribute('aria-label')) === 'Forest birds, now and then', 'now and then label');
+  // the engine plays whole slices from the list (start, duration) instead of the loop
+  await page.evaluate(() => { window._starts = []; const o = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (w, off, dur) { window._starts.push([off, dur]); return o.apply(this, arguments); }; });
+  await tile('birds').click(); await tile('birds').click(); await tile('birds').click();
+  await page.waitForFunction(() => window._starts.some((s) => s[1] !== undefined), null, { timeout: 8000 });
+  const sliced = await page.evaluate(() => window._starts.filter((s) => s[1] !== undefined).every((s) => window.QH_AUDIO_META.birds.shots.some((x) => x[0] === s[0] && x[1] === s[1])));
+  assert(sliced, 'now and then did not play listed slices: ' + JSON.stringify(await page.evaluate(() => window._starts)));
+  // saved mix keeps the mode
+  await page.click('#saveMix'); await page.fill('#mixName', 'Test nt'); await page.click('#mixNameOk');
+  await page.click('#clearMix'); await page.waitForTimeout(300);
+  await page.click('#mixChips [data-my]:last-child'); await page.waitForTimeout(300);
+  assert(await state('birds') === 'on~T', 'mix did not restore now and then: ' + await state('birds'));
+  await page.waitForTimeout(400);
+  await page.reload(); await start(page);
+  assert(await page.evaluate(() => window.AUDIO.getMode('birds')) === 't', 'mode lost after reload');
+  // an old save without modes: every sound plays its default (continuous) behaviour
+  await page.evaluate(() => localStorage.setItem('quiet-hours:v2', JSON.stringify({ scene: 'forest-rain', mix: { birds: 0.3, rain: 0.4 }, master: 0.7, mixes: [{ n: 'Old mix', mix: { gulls: 0.3 } }], visited: true })));
+  await page.reload(); await start(page);
+  const old = await page.evaluate(() => ({ b: window.AUDIO.getMode('birds'), lv: window.AUDIO.getLevel('rain'), scene: window.QHAPP.scene.id }));
+  assert(old.b === '' && old.lv === 0.4 && old.scene === 'forest-rain', 'old save: ' + JSON.stringify(old));
+  await page.click('[data-panel="sounds"]'); await page.waitForTimeout(300);
+  await page.click('#mixChips [data-my]'); await page.waitForTimeout(200);
+  assert(await state('gulls') === 'on', 'old mix should play continuous: ' + await state('gulls'));
+  await ctx.close();
+  assert(!errors.length, errors.join('\n'));
+});
+
+await check('sleep timer: moon in Sounds and Music, fades over the last minute, time left only in panels', async () => {
+  const ctx = await browser.newContext({ serviceWorkers: 'block' });
+  const page = await ctx.newPage(); const errors = watch(page);
+  await page.clock.install();
+  await page.goto(BASE + '/'); await start(page);
+  await page.evaluate(() => { window._m = []; const o = window.AUDIO.setMaster; window.AUDIO.setMaster = (v) => (window._m.push(+v.toFixed(3)), o(v)); });
+  await page.click('[data-panel="sounds"]'); await page.clock.runFor(500);
+  await page.click('#panelBody .sleepbtn');
+  await page.click('#sleepOpts [data-sleep="15"]');
+  assert((await page.textContent('#panelBody [data-sleep-left]')) === 'Stops in 15 min', 'sounds panel time left');
+  assert(!(await page.locator('#sleepChip').isVisible()), 'sleep chip shows on the main screen');
+  await page.click('[data-panel="music"]'); await page.clock.runFor(500);
+  assert((await page.textContent('#panelBody [data-sleep-left]')) === 'Stops in 15 min', 'music panel time left');
+  await page.click('[data-panel="settings"]'); await page.clock.runFor(500);
+  assert((await page.getAttribute('#panelBody [data-sleep="15"]', 'aria-pressed')) === 'true', 'settings does not show the same timer');
+  await page.keyboard.press('Escape');
+  await page.clock.runFor(13 * 60e3);
+  assert(await page.evaluate(() => window._m.length === 0), 'volume changed before the last minute');
+  await page.clock.runFor(2 * 60e3 + 5e3);
+  const r = await page.evaluate(() => ({ m: window._m, playing: window.AUDIO.isPlaying() }));
+  const fade = r.m.slice(0, -1);
+  assert(fade.length >= 50 && fade.every((v, i) => !i || v <= fade[i - 1]), 'no steady fade: ' + r.m.length + ' ' + r.m.slice(-6));
+  assert(!r.playing, 'still playing after the timer ended');
+  await ctx.close();
+  assert(!errors.length, errors.join('\n'));
+});
+
+await check('offline: unsaved sounds are dimmed and cannot switch on; Save all sounds works', async () => {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage(); const errors = watch(page, OFFLINE_NOISE);
+  await page.goto(BASE + '/'); await swReady(page); await page.reload(); await start(page);
+  await page.waitForFunction(async () => (await (await caches.open('qh-audio')).keys()).length >= 3, null, { timeout: 15000 });
+  await page.click('[data-panel="sounds"]'); await page.waitForTimeout(300);
+  assert(!(await page.locator('#panelBody .tile.nonet').count()), 'tiles dimmed while online');
+  await ctx.setOffline(true); await page.waitForTimeout(500);
+  const dim = await page.evaluate(() => ({ owl: document.querySelector('[data-tile=owl]').classList.contains('nonet'), birds: document.querySelector('[data-tile=birds]').classList.contains('nonet'), brown: document.querySelector('[data-tile=brown]').classList.contains('nonet'), label: getComputedStyle(document.querySelector('[data-tile=owl] .net')).display }));
+  assert(dim.owl && !dim.birds && !dim.brown && dim.label !== 'none', 'offline tiles: ' + JSON.stringify(dim));
+  await page.click('#panelBody [data-tile="owl"]', { force: true }); await page.waitForTimeout(300);
+  assert((await page.getAttribute('[data-tile=owl]', 'aria-pressed')) === 'false', 'unsaved sound switched on offline');
+  assert((await page.textContent('#toast')).includes('needs a connection'), 'no message for unsaved sound');
+  await ctx.setOffline(false); await page.waitForTimeout(300);
+  assert(!(await page.locator('#panelBody .tile.nonet').count()), 'tiles still dimmed after coming back online');
+  await page.click('[data-panel="settings"]');
+  await page.waitForFunction(() => /MB/.test(document.querySelector('#offInfo').textContent), null, { timeout: 10000 });
+  const size = await page.textContent('#offInfo');
+  const link = await page.evaluate(() => { const a = [...document.querySelectorAll('#panelBody a')].pop(); return [a.textContent, a.href, a.target, a.rel].join('|'); });
+  await page.click('#offSave');
+  await page.waitForFunction(() => /^Done/.test(document.querySelector('#offInfo').textContent), null, { timeout: 60000 });
+  await ctx.setOffline(true); await page.reload(); await start(page);
+  await page.click('[data-panel="sounds"]'); await page.waitForTimeout(500);
+  const left = await page.locator('#panelBody .tile.nonet').count();
+  await page.click('#panelBody [data-tile="owl"]'); await page.waitForTimeout(1500);
+  const owlOn = await page.getAttribute('[data-tile=owl]', 'aria-pressed');
+  await ctx.close();
+  console.log('        size shown:', size);
+  assert(link === 'Support Earmuff|https://buymeacoffee.com/JanBlomme|_blank|noopener', 'support link: ' + link);
+  assert(left === 0 && owlOn === 'true', `after Save all, offline: ${left} dimmed tiles, owl ${owlOn}`);
+  assert(!errors.length, errors.join('\n'));
+});
+
+if (ROOT === repo) for (const [w, h] of VIEWPORTS) await check(`screenshots of the new states at ${w}x${h}`, async () => {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+  const page = await ctx.newPage(); const errors = watch(page, OFFLINE_NOISE);
+  await page.goto(BASE + '/'); await swReady(page); await page.reload(); await start(page);
+  await page.waitForFunction(async () => (await (await caches.open('qh-audio')).keys()).length >= 3, null, { timeout: 15000 });
+  await page.click('[data-panel="sounds"]'); await page.waitForTimeout(300);
+  await page.click('#panelBody [data-tile="birds"]'); await page.waitForTimeout(300);
+  await page.screenshot({ path: join(SHOTS, `${w}x${h}-4-sounds-now-and-then.png`) });
+  await page.locator('#panelBody .sleepbtn').scrollIntoViewIfNeeded(); await page.click('#panelBody .sleepbtn');
+  await page.click('#sleepOpts [data-sleep="30"]'); await page.waitForTimeout(300);
+  await page.screenshot({ path: join(SHOTS, `${w}x${h}-4-sounds-sleep.png`) });
+  await page.click('[data-panel="music"]'); await page.waitForTimeout(500);
+  await page.screenshot({ path: join(SHOTS, `${w}x${h}-4-music-sleep.png`) });
+  await ctx.setOffline(true); await page.click('[data-panel="sounds"]'); await page.waitForTimeout(600);
+  await page.screenshot({ path: join(SHOTS, `${w}x${h}-4-sounds-offline.png`) });
+  await ctx.setOffline(false); await page.click('[data-panel="settings"]');
+  await page.waitForFunction(() => /MB/.test(document.querySelector('#offInfo').textContent), null, { timeout: 10000 });
+  await page.locator('#offSave').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+  await page.screenshot({ path: join(SHOTS, `${w}x${h}-4-settings-offline.png`) });
+  await page.locator('#panelBody .credits a[target]').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+  await page.screenshot({ path: join(SHOTS, `${w}x${h}-4-settings-support.png`) });
+  await ctx.close();
+  assert(!errors.length, errors.join('\n'));
+});
+
 await check('every sound tile switches on', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
   const page = await ctx.newPage(); const errors = watch(page);

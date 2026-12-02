@@ -6,3 +6,5 @@
 .tile .ntb{position:absolute;top:9px;right:11px;font:500 15px/1 var(--sans);color:rgba(var(--a-rgb),1);display:none}.tile.nt{border-style:dashed}.tile.nt .ntb{display:block}
 /* Sleep timer in panels */
 .sleepopts{margin-top:8px}.sleepbtn.on{color:rgba(var(--a-rgb),1)}
+/* Honest offline */
+.tile .net{display:none;color:var(--ink-3);font-size:11.5px;line-height:1.2;margin-top:2px}.tile.nonet{opacity:.5}.tile.nonet .net{display:block}.tile.nonet .i{color:var(--ink-3)}

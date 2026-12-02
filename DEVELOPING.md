@@ -68,7 +68,10 @@ Not covered: real iPhone Safari, and how anything sounds.
 
 1. Only CC0 or equivalent recordings. Credit them in Settings > About (in `src/earmuff.src.js`), `README.md` and `humans.txt`.
 2. Audio: `audio/<id>.mp3`, 32 kHz mono, matched in length, loop padding and loudness to the existing files. Add its entry to `window.QH_AUDIO_META` (top of the source): `mode: "loop"` with `pad`/`len`, or `mode: "shots"` with `segs`.
-3. Add it to the sounds list (section "Sounds list"): `{id, n, c, i, g}`; `every: [min, max]` makes it play now and then. A new icon must also go into the SVG sprite in `src/page.html`.
+3. Add it to the sounds list (section "Sounds list"): `{id, n, c, i, g}`. A new icon must also go into the SVG sprite in `src/page.html`.
+   - `every: [min, max]`: the sound only plays now and then (two-state: now and then, off). Its file is `mode: "shots"`.
+   - `nt: [min, max]`: a three-state sound (continuous, now and then, off). Its loop entry in `QH_AUDIO_META` also needs `shots: [[start, duration], ...]`, slices cut at quiet gaps. To make them: `afconvert -f WAVE -d LEI16 audio/<id>.mp3 <id>.wav`, then find quiet gaps in the RMS envelope (20 ms frames). Listen to every slice before shipping.
+   - Modes live in state as `modes: {id: "t"}` (only "now and then" is stored). Scenes and mixes may carry `modes` too; no `modes` means each sound's default (continuous).
 4. Add its name to `soundGroups` in `src/pages.json`, update the counts, build, test.
 
 ## Counts
@@ -78,6 +81,11 @@ When the number of scenes, sounds or music moods changes, update: `README.md`, t
 ## Status
 
 - **Step 0 (foundation): done, committed on `step-0-foundation` and merged into `dev`. Not on master (not deployed).** Readable source and build, page generator (output was byte-identical to the old pages before the cache fix), cache fix, tests, About link in brand amber.
-- **Next: Step 1**, Sounds panel grid first.
+- **Group B (steps 1, 4, 5, 6): done. One commit per step on `step-1-sounds-panel`, `step-4-three-state-sounds`, `step-5-sleep-timer`, `step-6-honest-offline`, merged into `dev`. Not on master (not deployed).** The step 1 to 5 commits carry their code; all new tests are in the step 6 commit.
+  - Step 1: Sounds panel is grid first (volume, categories, tiles, one-line "Playing" strip with Edit levels, icon actions, one scrolling row of mixes).
+  - Step 4: three-state sounds (gulls, birds, frogs, crickets, chimes, cat, drips, boat, keyboard), 61 slices in `QH_AUDIO_META` `shots`. Slices to veto by ear: `tests/slices/index.html` (git-ignored, rebuild from the shots list if needed).
+  - Step 5: moon action in Sounds and Music sharing "Stop all sound after"; fades over the last minute; the main-screen sleep chip is no longer shown (time left only in panels).
+  - Step 6: offline tiles dimmed with "Needs a connection"; Settings › Offline › Save all sounds for offline (real size from Content-Length). "Support Earmuff" link at the end of Settings › About and the README.
+- **Next: whatever the user picks** (remaining: steps 2, 3, 7, 8, 9, 10, 11).
 
 Known, not fixed (outside step 0): the About card's "How to use it" still says the café scene is where you start, but new visitors now start on Mountain lake.

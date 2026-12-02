@@ -39,10 +39,11 @@ export function serve(root, port) {
       statSync(file);
     }
     catch { status = 404; file = join(root, '404.html'); path = '/404.html'; }
-    const headers = { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' };
+    const body = readFileSync(file);
+    const headers = { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Content-Length': body.length };
     for (const r of rules) if (r.re.test(path)) Object.assign(headers, r.h);
     res.writeHead(status, headers);
-    res.end(req.method === 'HEAD' ? undefined : readFileSync(file));
+    res.end(req.method === 'HEAD' ? undefined : body);
   });
   return new Promise((ok) => server.listen(port, '127.0.0.1', () => ok(server)));
 }
