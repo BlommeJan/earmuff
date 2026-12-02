@@ -11284,7 +11284,7 @@
               o(e.i) +
               '<small class="ntl">now and then</small><span>' +
               n(e.n) +
-              '</span><small class="net">Needs a connection</small><b class="ntb" aria-hidden="true">~</b><i class="lv"></i></button>',
+              '</span><small class="net">Needs a connection</small><i class="lv"></i></button>',
           )
           .join("")),
         e.querySelectorAll("[data-tile]").forEach(
