@@ -7,27 +7,160 @@
   tent: { mode: "loop", pad: 0.25, len: 24, sr: 32e3, n: 784e3 },
   wind: { mode: "loop", pad: 0.25, len: 26, sr: 32e3, n: 848e3 },
   trees: { mode: "loop", pad: 0.25, len: 24, sr: 32e3, n: 784e3 },
-  birds: { mode: "loop", pad: 0.25, len: 32, sr: 32e3, n: 104e4 },
-  crickets: { mode: "loop", pad: 0.25, len: 26, sr: 32e3, n: 848e3 },
-  frogs: { mode: "loop", pad: 0.25, len: 28, sr: 32e3, n: 912e3 },
+  birds: {
+    mode: "loop",
+    pad: 0.25,
+    len: 32,
+    sr: 32e3,
+    n: 104e4,
+    shots: [
+      [0.44, 1.44],
+      [3.86, 1.18],
+      [5.66, 3.2],
+      [11.72, 1.1],
+      [13.34, 2.6],
+      [20.16, 4.2],
+      [26.22, 1.52],
+      [27.92, 3.82],
+    ],
+  },
+  crickets: {
+    mode: "loop",
+    pad: 0.25,
+    len: 26,
+    sr: 32e3,
+    n: 848e3,
+    shots: [
+      [6.78, 1.54],
+      [10.02, 1.1],
+      [12.0, 0.88],
+      [14.16, 1.62],
+      [15.82, 0.94],
+      [17.58, 0.9],
+      [18.88, 1.68],
+      [23.04, 0.86],
+    ],
+  },
+  frogs: {
+    mode: "loop",
+    pad: 0.25,
+    len: 28,
+    sr: 32e3,
+    n: 912e3,
+    shots: [
+      [0.92, 1.26],
+      [3.34, 1.22],
+      [4.6, 1.3],
+      [5.92, 1.72],
+      [7.78, 1.18],
+      [13.32, 1.18],
+      [23.44, 1.18],
+    ],
+  },
   stream: { mode: "loop", pad: 0.25, len: 24, sr: 32e3, n: 784e3 },
   waterfall: { mode: "loop", pad: 0.25, len: 18, sr: 32e3, n: 592e3 },
   waves: { mode: "loop", pad: 0.25, len: 30, sr: 32e3, n: 976e3 },
-  gulls: { mode: "loop", pad: 0.25, len: 28, sr: 32e3, n: 912e3 },
-  drips: { mode: "loop", pad: 0.25, len: 28, sr: 32e3, n: 912e3 },
+  gulls: {
+    mode: "loop",
+    pad: 0.25,
+    len: 28,
+    sr: 32e3,
+    n: 912e3,
+    shots: [
+      [2.18, 1.14],
+      [16.64, 1.22],
+      [17.96, 1.26],
+      [19.2, 2.02],
+      [21.66, 1.66],
+    ],
+  },
+  drips: {
+    mode: "loop",
+    pad: 0.25,
+    len: 28,
+    sr: 32e3,
+    n: 912e3,
+    shots: [
+      [3.6, 0.52],
+      [4.44, 0.84],
+      [6.14, 0.52],
+      [14.64, 0.54],
+      [15.48, 0.84],
+      [22.28, 0.84],
+      [24.9, 0.5],
+      [26.58, 0.54],
+    ],
+  },
   underwater: { mode: "loop", pad: 0.25, len: 24, sr: 32e3, n: 784e3 },
   bubbles: { mode: "loop", pad: 0.25, len: 5, sr: 32e3, n: 176e3 },
   fire: { mode: "loop", pad: 0.25, len: 28, sr: 32e3, n: 912e3 },
   cafe: { mode: "loop", pad: 0.25, len: 30, sr: 32e3, n: 976e3 },
   library: { mode: "loop", pad: 0.25, len: 28, sr: 32e3, n: 912e3 },
-  keyboard: { mode: "loop", pad: 0.25, len: 10, sr: 32e3, n: 336e3 },
-  cat: { mode: "loop", pad: 0.25, len: 20, sr: 32e3, n: 656e3 },
-  chimes: { mode: "loop", pad: 0.25, len: 28, sr: 32e3, n: 912e3 },
+  keyboard: {
+    mode: "loop",
+    pad: 0.25,
+    len: 10,
+    sr: 32e3,
+    n: 336e3,
+    shots: [
+      [1.12, 1.2],
+      [2.46, 1.14],
+      [3.8, 1.66],
+      [5.44, 0.92],
+      [6.54, 1.28],
+    ],
+  },
+  cat: {
+    mode: "loop",
+    pad: 0.25,
+    len: 20,
+    sr: 32e3,
+    n: 656e3,
+    shots: [
+      [0.6, 5.2],
+      [5.8, 3.8],
+      [9.6, 3.9],
+      [13.5, 5.18],
+    ],
+  },
+  chimes: {
+    mode: "loop",
+    pad: 0.25,
+    len: 28,
+    sr: 32e3,
+    n: 912e3,
+    shots: [
+      [3.08, 1.96],
+      [5.62, 1.6],
+      [9.8, 0.82],
+      [11.56, 1.04],
+      [15.4, 1.14],
+      [18.06, 1.32],
+      [19.62, 2.88],
+      [25.92, 1.8],
+    ],
+  },
   vinyl: { mode: "loop", pad: 0.25, len: 22, sr: 32e3, n: 72e4 },
   train: { mode: "loop", pad: 0.25, len: 30, sr: 32e3, n: 976e3 },
   plane: { mode: "loop", pad: 0.25, len: 24, sr: 32e3, n: 784e3 },
   city: { mode: "loop", pad: 0.25, len: 28, sr: 32e3, n: 912e3 },
-  boat: { mode: "loop", pad: 0.25, len: 30, sr: 32e3, n: 976e3 },
+  boat: {
+    mode: "loop",
+    pad: 0.25,
+    len: 30,
+    sr: 32e3,
+    n: 976e3,
+    shots: [
+      [5.16, 2.52],
+      [8.82, 1.88],
+      [11.0, 0.86],
+      [11.86, 3.82],
+      [15.66, 3.4],
+      [21.28, 3.2],
+      [25.42, 2.66],
+      [28.2, 1.3],
+    ],
+  },
   clock: { mode: "loop", pad: 0.25, len: 8, sr: 32e3, n: 272e3 },
   thunder: {
     mode: "shots",
@@ -8803,9 +8936,30 @@
         },
         { id: "wind", n: "Wind", c: "Nature", i: "wind", g: 1.3 },
         { id: "trees", n: "Rustling leaves", c: "Nature", i: "tree", g: 0.8 },
-        { id: "birds", n: "Forest birds", c: "Nature", i: "dove", g: 1.7 },
-        { id: "crickets", n: "Crickets", c: "Nature", i: "bug", g: 1.5 },
-        { id: "frogs", n: "Frogs", c: "Nature", i: "frog", g: 2.2 },
+        {
+          id: "birds",
+          n: "Forest birds",
+          c: "Nature",
+          i: "dove",
+          g: 1.7,
+          nt: [4, 14],
+        },
+        {
+          id: "crickets",
+          n: "Crickets",
+          c: "Nature",
+          i: "bug",
+          g: 1.5,
+          nt: [5, 15],
+        },
+        {
+          id: "frogs",
+          n: "Frogs",
+          c: "Nature",
+          i: "frog",
+          g: 2.2,
+          nt: [5, 16],
+        },
         {
           id: "owl",
           n: "Owl",
@@ -8819,8 +8973,22 @@
         { id: "stream", n: "Stream", c: "Water", i: "water" },
         { id: "waterfall", n: "Waterfall", c: "Water", i: "mountain" },
         { id: "waves", n: "Ocean waves", c: "Water", i: "house-tsunami" },
-        { id: "gulls", n: "Seagulls", c: "Water", i: "kiwi-bird", g: 1.4 },
-        { id: "drips", n: "Cave drips", c: "Water", i: "droplet", g: 1.3 },
+        {
+          id: "gulls",
+          n: "Seagulls",
+          c: "Water",
+          i: "kiwi-bird",
+          g: 1.4,
+          nt: [8, 24],
+        },
+        {
+          id: "drips",
+          n: "Cave drips",
+          c: "Water",
+          i: "droplet",
+          g: 1.3,
+          nt: [2, 8],
+        },
         {
           id: "underwater",
           n: "Underwater",
@@ -8840,7 +9008,14 @@
         },
         { id: "cafe", n: "Café chatter", c: "Indoors", i: "mug-saucer" },
         { id: "library", n: "Library hush", c: "Indoors", i: "book", g: 0.8 },
-        { id: "keyboard", n: "Keyboard", c: "Indoors", i: "keyboard", w: 0 },
+        {
+          id: "keyboard",
+          n: "Keyboard",
+          c: "Indoors",
+          i: "keyboard",
+          w: 0,
+          nt: [10, 30],
+        },
         {
           id: "pages",
           n: "Turning pages",
@@ -8858,8 +9033,23 @@
           w: 0,
           g: 1.4,
         },
-        { id: "cat", n: "Purring cat", c: "Indoors", i: "cat", w: 0.3, g: 1.3 },
-        { id: "chimes", n: "Wind chimes", c: "Indoors", i: "bell", g: 1.7 },
+        {
+          id: "cat",
+          n: "Purring cat",
+          c: "Indoors",
+          i: "cat",
+          w: 0.3,
+          g: 1.3,
+          nt: [12, 35],
+        },
+        {
+          id: "chimes",
+          n: "Wind chimes",
+          c: "Indoors",
+          i: "bell",
+          g: 1.7,
+          nt: [10, 28],
+        },
         {
           id: "bowl",
           n: "Singing bowl",
@@ -8872,7 +9062,13 @@
         { id: "train", n: "Night train", c: "Travel", i: "train", g: 0.75 },
         { id: "plane", n: "Plane cabin", c: "Travel", i: "plane", g: 0.9 },
         { id: "city", n: "Distant city", c: "Travel", i: "city" },
-        { id: "boat", n: "Creaking boat", c: "Travel", i: "sailboat" },
+        {
+          id: "boat",
+          n: "Creaking boat",
+          c: "Travel",
+          i: "sailboat",
+          nt: [6, 18],
+        },
         {
           id: "brown",
           n: "Brown noise",
@@ -8902,7 +9098,9 @@
     e.forEach((e) => {
       t[e.id] = e;
     });
-    const a = window.QH_AUDIO_META || {};
+    const a = window.QH_AUDIO_META || {},
+      // Three-state sounds (those with nt) currently set to "now and then".
+      nowThen = {};
     let l,
       o,
       n,
@@ -9111,16 +9309,21 @@
           .then((n) => {
             o.alive &&
               (x({ type: "ready", id: e }),
-              l.every
+              l.every || nowThen[e]
                 ? (function (e, l, o) {
-                    const n = a[e] || { segs: [[0, o.duration]] },
+                    const n = (a[e] &&
+                        (a[e].segs
+                          ? a[e]
+                          : a[e].shots && { segs: a[e].shots })) || {
+                        segs: [[0, o.duration]],
+                      },
                       i = t[e],
+                      ev = i.every || i.nt,
                       s = (t) => {
                         if (!l.alive) return;
                         const a = t
-                          ? i.first
-                          : i.every[0] +
-                            Math.random() * (i.every[1] - i.every[0]);
+                          ? i.first || 0.6
+                          : ev[0] + Math.random() * (ev[1] - ev[0]);
                         l.timer = setTimeout(() => {
                           ((() => {
                             if (!l.alive) return;
@@ -9136,9 +9339,22 @@
                                 i.connect(e),
                                 (s = e));
                             }
-                            const r = u.createGain();
+                            const r = u.createGain(),
+                              shotLevel = 0.75 + 0.25 * Math.random();
                             if (
-                              ((r.gain.value = 0.75 + 0.25 * Math.random()),
+                              ((r.gain.value = shotLevel),
+                              // Slices cut from loop recordings get short fades so they never click.
+                              i.every ||
+                                (r.gain.setValueAtTime(0, a),
+                                r.gain.linearRampToValueAtTime(
+                                  shotLevel,
+                                  a + 0.04,
+                                ),
+                                r.gain.setValueAtTime(
+                                  shotLevel,
+                                  a + t[1] - 0.08,
+                                ),
+                                r.gain.linearRampToValueAtTime(0, a + t[1])),
                               s.connect(r),
                               r.connect(l.g),
                               "thunder" === e)
@@ -9202,7 +9418,11 @@
     }
     function A(e) {
       const a = t[e];
-      return S(b[e] || 0) * (a.g || 1) * (a.every || 0 === a.w ? 1 : 0.72);
+      return (
+        S(b[e] || 0) *
+        (a.g || 1) *
+        (a.every || nowThen[e] || 0 === a.w ? 1 : 0.72)
+      );
     }
     function U(e, t) {
       const a = v[e];
@@ -9229,6 +9449,7 @@
       t[e] &&
         ((a = Math.max(0, Math.min(1, a))),
         (b[e] = a),
+        a || delete nowThen[e],
         u &&
           (a > 0 && m
             ? v[e]
@@ -10037,6 +10258,22 @@
       getLevel: (e) => b[e] || 0,
       levels: () => Object.assign({}, b),
       active: () => Object.keys(b).filter((e) => b[e] > 0),
+      // Modes: "t" = now and then, anything else = continuous. Only sounds with nt can change.
+      getMode: (e) => (nowThen[e] ? "t" : ""),
+      setMode(e, a) {
+        if (!t[e] || !t[e].nt || !!nowThen[e] === ("t" === a)) return;
+        "t" === a ? (nowThen[e] = 1) : delete nowThen[e];
+        v[e] && (U(e), R(e));
+      },
+      modes() {
+        const e = {};
+        for (const t in nowThen) e[t] = "t";
+        return e;
+      },
+      setModes(e) {
+        e = e || {};
+        for (const a of this.SOUNDS) a.nt && this.setMode(a.id, e[a.id]);
+      },
       setMix(e, t) {
         for (const a in b) a in e || t || E(a, 0);
         for (const t in e) E(t, e[t]);
@@ -10322,7 +10559,10 @@
           o && (o.content = "#14110f");
         })(i.accent),
         (a("#sceneName").textContent = i.name),
-        n.sounds && h.follow && Y && (t.setMix(i.sounds), X()),
+        n.sounds &&
+          h.follow &&
+          Y &&
+          (t.setModes(i.modes), t.setMix(i.sounds), X()),
         l(".scard").forEach((e) =>
           e.classList.toggle("cur", e.dataset.id === i.id),
         ),
@@ -10522,6 +10762,7 @@
     }
     function X() {
       ((h.mix = {}),
+        (h.modes = t.modes()),
         t.active().forEach((e) => {
           h.mix[e] = +t.getLevel(e).toFixed(3);
         }));
@@ -10548,6 +10789,7 @@
         t.music.setMood(h.music.mood),
         t.music.setVolume(h.music.vol),
         h.music.on && t.music.start(),
+        t.setModes(h.modes),
         t.setMix(h.mix),
         t.play(),
         a("#intro").classList.add("gone"),
@@ -10815,7 +11057,8 @@
           ((h.master = e.target.value / 100), t.setMaster(h.master), m());
         }),
         (a("#useScene").onclick = () => {
-          (t.setMix(w.sounds),
+          (t.setModes(w.modes),
+            t.setMix(w.sounds),
             $(),
             X(),
             y("Sounds of " + w.name.toLowerCase()));
@@ -10829,7 +11072,7 @@
               0.2 +
               0.35 * Math.random()
             ).toFixed(2);
-          (t.setMix(a), $(), X());
+          (t.setModes({}), t.setMix(a), $(), X());
         }),
         (a("#saveMix").onclick = () => {
           if (!t.active().length)
@@ -10840,7 +11083,11 @@
       const l = () => {
         const e =
           a("#mixName").value.trim() || "My mix " + (h.mixes.length + 1);
-        (h.mixes.push({ n: e, mix: Object.assign({}, h.mix) }),
+        (h.mixes.push({
+          n: e,
+          mix: Object.assign({}, h.mix),
+          modes: t.modes(),
+        }),
           m(),
           (a("#saveForm").hidden = !0),
           (a("#mixName").value = ""),
@@ -10909,7 +11156,7 @@
                   o(a.i) +
                   '</div><div class="nm">' +
                   n(a.n) +
-                  (a.every ? "<em>now and then</em>" : "") +
+                  (a.every || t.getMode(e) ? "<em>now and then</em>" : "") +
                   '</div><input type="range" min="0" max="100" value="' +
                   l +
                   '" aria-label="' +
@@ -10984,7 +11231,8 @@
           (e) =>
             (e.onclick = () => {
               const a = he[+e.dataset.pre];
-              (t.setMix(a.mix),
+              (t.setModes(a.modes),
+                t.setMix(a.mix),
                 a.music &&
                   ((h.music.on = !0),
                   (h.music.mood = a.music),
@@ -11000,7 +11248,7 @@
             (e.onclick = (a) => {
               if (a.target.closest("[data-del]")) return;
               const l = h.mixes[+e.dataset.my];
-              (t.setMix(l.mix), $(), X(), y(l.n));
+              (t.setModes(l.modes), t.setMix(l.mix), $(), X(), y(l.n));
             }),
         ),
         e.querySelectorAll("[data-del]").forEach(
@@ -11026,15 +11274,18 @@
               o(e.i) +
               "<span>" +
               n(e.n) +
-              '</span><i class="lv"></i></button>',
+              '</span><b class="ntb" aria-hidden="true">~</b><i class="lv"></i></button>',
           )
           .join("")),
         e.querySelectorAll("[data-tile]").forEach(
           (e) =>
             (e.onclick = () => {
               const a = e.dataset.tile;
+              // Tap cycles: off -> on -> (three-state sounds only) now and then -> off.
               (t.getLevel(a) > 0
-                ? t.setLevel(a, 0)
+                ? t.BY[a].nt && !t.getMode(a)
+                  ? t.setMode(a, "t")
+                  : t.setLevel(a, 0)
                 : (t.setLevel(a, (w.sounds && w.sounds[a]) || 0.45), $()),
                 X());
             }),
@@ -11050,9 +11301,12 @@
     function ve(e) {
       const a = document.querySelector('[data-tile="' + e + '"]');
       if (!a) return;
-      const l = t.getLevel(e);
+      const l = t.getLevel(e),
+        nt = l > 0 && !(!t.BY[e].every && !t.getMode(e));
       (a.classList.toggle("on", l > 0),
+        a.classList.toggle("nt", nt),
         a.setAttribute("aria-pressed", String(l > 0)),
+        a.setAttribute("aria-label", t.BY[e].n + (nt ? ", now and then" : "")),
         (a.querySelector(".lv").style.width = 100 * l + "%"));
     }
     let we = "All";
@@ -11864,7 +12118,7 @@
               else if ("escape" === a) ae ? ne() : V(!1);
               else if (/^[1-9]$/.test(a) && Y) {
                 const e = he[+a - 1];
-                e && (t.setMix(e.mix), $(), X(), y(e.n));
+                e && (t.setModes(e.modes), t.setMix(e.mix), $(), X(), y(e.n));
               }
             } else Q(-1);
           else Q(1);
@@ -11878,7 +12132,10 @@
         new URLSearchParams(location.search).get("scene"),
       Qe = Ge && e.SCENES.find((e) => e.id === Ge);
     if (
-      (Qe && ((h.scene = Qe.id), (h.mix = Object.assign({}, Qe.sounds))),
+      (Qe &&
+        ((h.scene = Qe.id),
+        (h.mix = Object.assign({}, Qe.sounds)),
+        (h.modes = Object.assign({}, Qe.modes))),
       I(),
       q(h.scene, { instant: !0 }),
       K(),
