@@ -10,6 +10,7 @@
   "license": "AGPL-3.0-only",
   "type": "commonjs",
   "devDependencies": {
+    "@fortawesome/fontawesome-free": "^7.3.1",
     "esbuild": "^0.28.2",
     "prettier": "^3.10.1"
   },

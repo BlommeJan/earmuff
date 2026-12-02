@@ -11024,6 +11024,125 @@
       { n: "Under water", mix: { underwater: 0.5, bubbles: 0.2, whale: 0.22 } },
       { n: "Sleepy train", mix: { train: 0.5, rain: 0.2 } },
     ];
+    // Share a mix as a link: #scene=<id>&sounds=<id>.<level 0-100>[t],...&music=<mood>.<volume>|off
+    // ("t" = now and then). Incoming links are untrusted: unknown ids are ignored, numbers are clamped.
+    function shareUrl() {
+      const e = t
+        .active()
+        .map(
+          (e) =>
+            e +
+            "." +
+            Math.round(100 * t.getLevel(e)) +
+            (t.getMode(e) ? "t" : ""),
+        )
+        .join(",");
+      return (
+        new URL((window.QH_AUDIO_BASE || "audio/") + "..", location.href).href +
+        "#scene=" +
+        w.id +
+        "&sounds=" +
+        e +
+        "&music=" +
+        (h.music.on
+          ? h.music.mood + "." + Math.round(100 * h.music.vol)
+          : "off")
+      );
+    }
+    function shareCopy() {
+      const e = shareUrl(),
+        t = a("#shareMsg"),
+        l = () => {
+          ((a("#shareUrl").value = e),
+            (a("#shareBox").hidden = !1),
+            a("#shareUrl").select(),
+            (t.textContent = "Copy this link"));
+        };
+      navigator.clipboard && navigator.clipboard.writeText
+        ? navigator.clipboard.writeText(e).then(() => {
+            ((a("#shareBox").hidden = !0), (t.textContent = "Link copied"));
+          }, l)
+        : l();
+      (clearTimeout(t._t),
+        (t._t = setTimeout(() => (t.textContent = ""), 4e3)));
+    }
+    function shareParse(a) {
+      if (!/^#?[a-z]+=/.test(a || "")) return null;
+      const l = new URLSearchParams(String(a).slice(0, 2e3).replace(/^#/, "")),
+        o = {},
+        n = l.get("scene");
+      if (n && e.SCENES.some((e) => e.id === n)) o.scene = n;
+      if (l.has("sounds")) {
+        ((o.mix = {}), (o.modes = {}));
+        for (const e of l.get("sounds").split(",").slice(0, 60)) {
+          const a = /^([a-z]+)\.(\d{1,3})(t?)$/.exec(e);
+          if (!a || !t.BY[a[1]] || !+a[2]) continue;
+          ((o.mix[a[1]] = Math.min(100, +a[2]) / 100),
+            a[3] && t.BY[a[1]].nt && (o.modes[a[1]] = "t"));
+        }
+      }
+      o.mix && !Object.keys(o.mix).length && (delete o.mix, delete o.modes);
+      const i = l.get("music");
+      if ("off" === i) o.music = { on: !1 };
+      else if (i) {
+        const e = /^([a-z]+)(?:\.(\d{1,3}))?$/.exec(i);
+        e &&
+          t.MOODS.some((t) => t.id === e[1]) &&
+          (o.music = {
+            on: !0,
+            mood: e[1],
+            vol: null == e[2] ? h.music.vol : Math.min(100, +e[2]) / 100,
+          });
+      }
+      return o.scene || o.mix || o.music ? o : null;
+    }
+    // Put a shared mix into the saved state (saved mixes are never touched), then drop the hash.
+    function shareTake(a) {
+      (a.scene && (h.scene = a.scene),
+        a.mix
+          ? ((h.mix = a.mix), (h.modes = a.modes))
+          : a.scene &&
+            ((h.mix = Object.assign(
+              {},
+              e.SCENES.find((e) => e.id === a.scene).sounds,
+            )),
+            (h.modes = Object.assign(
+              {},
+              e.SCENES.find((e) => e.id === a.scene).modes,
+            ))),
+        a.music && Object.assign(h.music, a.music),
+        m(),
+        history.replaceState(null, "", location.pathname + location.search));
+    }
+    function shareIntro() {
+      ((a("#introText").textContent =
+        "A mix shared with you is ready: " +
+        (Object.keys(h.mix)
+          .slice(0, 3)
+          .map((e) => t.BY[e].n.toLowerCase())
+          .join(", ") || "quiet") +
+        ", in " +
+        w.name.toLowerCase() +
+        "."),
+        (a("#startBtn span").textContent = "Start listening"));
+    }
+    // A link opened while Earmuff is already open in this tab.
+    addEventListener("hashchange", () => {
+      const e = shareParse(location.hash);
+      e &&
+        (shareTake(e),
+        q(h.scene),
+        t.music.setMood(h.music.mood),
+        t.music.setVolume(h.music.vol),
+        Y &&
+          (t.setModes(h.modes),
+          t.setMix(h.mix),
+          h.music.on ? t.music.start() : t.music.stop(),
+          $()),
+        Y || shareIntro(),
+        X(),
+        ae && re(ie));
+    });
     let ue = "All",
       levelsOpen = !1;
     function me(e) {
@@ -11050,13 +11169,15 @@
         o("shuffle") +
         '</button><button class="icon-btn" id="saveMix" aria-label="Save this mix" title="Save this mix">' +
         o("floppy-disk") +
+        '</button><button class="icon-btn" id="shareMix" aria-label="Copy a link to this mix" title="Copy a link to this mix">' +
+        o("link") +
         '</button><button class="icon-btn" id="clearMix" aria-label="Clear all" title="Clear all">' +
         o("stop") +
         "</button>" +
         sleepHtml() +
-        "</div>" +
+        '<span class="more" id="shareMsg" role="status"></span></div>' +
         sleepOptsHtml() +
-        '<div id="saveForm" class="addtask" hidden><input id="mixName" maxlength="28" placeholder="Name this mix"><button class="btn primary" id="mixNameOk">Save</button></div></div><div class="sec"><h3>Mixes</h3><div class="chips row" id="mixChips"></div></div>'),
+        '<div id="shareBox" class="addtask" hidden><input id="shareUrl" readonly aria-label="Link to this mix"></div><div id="saveForm" class="addtask" hidden><input id="mixName" maxlength="28" placeholder="Name this mix"><button class="btn primary" id="mixNameOk">Save</button></div></div><div class="sec"><h3>Mixes</h3><div class="chips row" id="mixChips"></div></div>'),
         (a("#playStrip").onclick = () => {
           ((levelsOpen = !levelsOpen),
             a("#playStrip").setAttribute("aria-expanded", String(levelsOpen)),
@@ -11104,6 +11225,7 @@
           y("Saved " + e));
       };
       (sleepBind(e),
+        (a("#shareMix").onclick = shareCopy),
         (a("#mixNameOk").onclick = l),
         (a("#mixName").onkeydown = (e) => {
           "Enter" === e.key && l();
@@ -12324,7 +12446,8 @@
       document.addEventListener("visibilitychange", () => {
         document.hidden || (D(), Le());
       }));
-    const Ge =
+    const sharedOnLoad = shareParse(location.hash),
+      Ge =
         document.documentElement.dataset.scene ||
         new URLSearchParams(location.search).get("scene"),
       Qe = Ge && e.SCENES.find((e) => e.id === Ge);
@@ -12333,6 +12456,7 @@
         ((h.scene = Qe.id),
         (h.mix = Object.assign({}, Qe.sounds)),
         (h.modes = Object.assign({}, Qe.modes))),
+      sharedOnLoad && shareTake(sharedOnLoad),
       I(),
       q(h.scene, { instant: !0 }),
       K(),
@@ -12365,6 +12489,7 @@
         ((a("#introText").textContent =
           "Welcome back. " + w.name + " and your last mix are ready."),
         (a("#startBtn span").textContent = "Resume"));
+    sharedOnLoad && shareIntro();
     const Ke = a("#about");
     if (Ke) {
       const e = (e) => {

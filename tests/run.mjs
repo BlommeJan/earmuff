@@ -249,6 +249,69 @@ if (ROOT === repo) for (const [w, h] of VIEWPORTS) await check(`screenshots of t
   assert(!errors.length, errors.join('\n'));
 });
 
+await check('share: Copy link puts scene, sounds, levels, modes and music in the URL', async () => {
+  const ctx = await browser.newContext({ serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] });
+  const page = await ctx.newPage(); const errors = watch(page);
+  await page.goto(BASE + '/'); await start(page);
+  await page.click('[data-panel="sounds"]'); await page.waitForTimeout(300);
+  await page.click('#panelBody [data-tile="birds"]');
+  await page.click('#shareMix'); await page.waitForTimeout(300);
+  const url = await page.evaluate(() => navigator.clipboard.readText());
+  const msg = await page.textContent('#shareMsg');
+  await ctx.close();
+  assert(url === BASE + '/#scene=mountain-lake&sounds=birds.32t,wind.14,stream.14&music=lofi.45', 'link: ' + url);
+  assert(msg === 'Link copied', 'feedback: ' + msg);
+  assert(!errors.length, errors.join('\n'));
+});
+
+await check('share: opening a link restores the mix quietly, ignores junk and keeps saved mixes', async () => {
+  const ctx = await browser.newContext({ serviceWorkers: 'block' });
+  const page = await ctx.newPage(); const errors = watch(page);
+  page.on('dialog', (d) => { errors.push('dialog: ' + d.message()); d.dismiss(); });
+  await page.goto(BASE + '/');
+  await page.evaluate(() => localStorage.setItem('quiet-hours:v2', JSON.stringify({ scene: 'fireplace', mix: { fire: 0.5 }, mixes: [{ n: 'Mine', mix: { cafe: 0.3 } }], visited: true })));
+  await page.goto('about:blank');
+  await page.goto(BASE + '/#scene=forest-rain&sounds=rain.40,birds.25t,rain2.50,owl.900,wind.abc,waves.0,keyboard.20x&music=jazz.30');
+  const intro = await page.textContent('#introText');
+  const hash = await page.evaluate(() => location.hash);
+  await start(page); await page.waitForTimeout(300);
+  const r = await page.evaluate(() => ({ scene: window.QHAPP.scene.id, lv: window.AUDIO.levels(), birds: window.AUDIO.getMode('birds'), music: window.QHAPP.st.music, mixes: window.QHAPP.st.mixes.map((m) => m.n) }));
+  assert(intro.startsWith('A mix shared with you is ready: light rain, forest birds, owl, in forest rain.'), 'intro: ' + intro);
+  assert(hash === '', 'hash left in the address bar: ' + hash);
+  assert(r.scene === 'forest-rain', 'scene ' + r.scene);
+  assert(JSON.stringify(Object.keys(r.lv).filter((k) => r.lv[k] > 0).sort()) === '["birds","owl","rain"]', 'sounds ' + JSON.stringify(r.lv));
+  assert(r.lv.rain === 0.4 && r.lv.birds === 0.25 && r.lv.owl === 1 && r.birds === 't', 'levels/modes ' + JSON.stringify(r.lv) + r.birds);
+  assert(r.music.on && r.music.mood === 'jazz' && r.music.vol === 0.3, 'music ' + JSON.stringify(r.music));
+  assert(r.mixes.join() === 'Mine', 'saved mixes changed: ' + r.mixes);
+  // hostile values do nothing
+  await page.goto('about:blank');
+  await page.goto(BASE + '/#scene=%3Cscript%3E&sounds=rain.50%22%3E%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E&music=evil.99');
+  await page.waitForTimeout(300);
+  const bad = await page.evaluate(() => ({ imgs: document.querySelectorAll('img[src="x"]').length, scene: window.QHAPP.scene.id, intro: document.querySelector('#introText').textContent }));
+  assert(!bad.imgs && bad.scene === 'forest-rain' && !bad.intro.startsWith('A mix shared'), 'hostile link: ' + JSON.stringify(bad));
+  // #about still opens About
+  await page.goto('about:blank');
+  await page.goto(BASE + '/#about'); await page.waitForTimeout(300);
+  assert(await page.evaluate(() => document.querySelector('#about').classList.contains('on')), '#about did not open');
+  await ctx.close();
+  assert(!errors.length, errors.join('\n'));
+});
+
+await check('share: a link on a scene page, and a link opened while playing', async () => {
+  const ctx = await browser.newContext({ serviceWorkers: 'block' });
+  const page = await ctx.newPage(); const errors = watch(page);
+  await page.goto(BASE + '/night-train/#sounds=rain.30');
+  await start(page); await page.waitForTimeout(300);
+  let r = await page.evaluate(() => ({ scene: window.QHAPP.scene.id, lv: window.AUDIO.active() }));
+  assert(r.scene === 'train' && r.lv.join() === 'rain', 'scene page link: ' + JSON.stringify(r));
+  await page.evaluate(() => (location.hash = '#scene=campfire&sounds=fire.50,crickets.20t&music=off'));
+  await page.waitForTimeout(1500);
+  r = await page.evaluate(() => ({ scene: window.QHAPP.scene.id, lv: window.AUDIO.levels(), cr: window.AUDIO.getMode('crickets'), playing: window.AUDIO.isPlaying(), music: window.AUDIO.music.on, hash: location.hash }));
+  await ctx.close();
+  assert(r.scene === 'campfire' && r.lv.fire === 0.5 && r.cr === 't' && r.playing && !r.music && r.hash === '', 'live link: ' + JSON.stringify(r));
+  assert(!errors.length, errors.join('\n'));
+});
+
 await check('every sound tile switches on', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
   const page = await ctx.newPage(); const errors = watch(page);
