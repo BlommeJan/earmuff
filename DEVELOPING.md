@@ -129,4 +129,4 @@ When the number of scenes, sounds or music moods changes, update: `README.md`, t
   - Sounds panel: the grid is split into labelled groups (`SOUND_GROUPS` in the source: Rain; Wind and fire; Wildlife; Rivers and sea; Under water; Café and study; Exam room; At home; Travel; Noise). A category chip shows only its groups. The panel test now counts rows of tiles in view, not tiles, because a group's last row can be short. Not committed, waiting for approval.
   - `tests/screenshots/listen/index.html`: a page to hear every sound and music mood and see every scene, split into v1 (master) and v2 (dev).
 
-Known, not fixed (outside step 0): the About card's "How to use it" still says the café scene is where you start, but new visitors now start on Mountain lake.
+The About card's "How to use it" now says new visitors start on Mountain lake (fixed 2026-12-04).
