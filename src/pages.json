@@ -88,9 +88,9 @@
  ],
  "home": {
   "title": "Earmuff: Lo-fi, Rain Sounds and Ambient Noise for Studying",
-  "description": "Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 40 living scenes. Pomodoro timer included, no sign-up, works offline.",
+  "description": "Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 41 living scenes. Pomodoro timer included, no sign-up, works offline.",
   "imageAlt": "Earmuff: a rainy café window at night with lo-fi and rain sounds",
-  "aboutIntro": "<h2>Lo-fi, rain and ambient sounds for studying</h2>\n<p>Earmuff is a free place to study, read and focus. Pick one of 40 living scenes, from a rainy café window to a night train or a campfire under the stars, then layer real ambient sounds the way you like them. Everything runs in your browser, with no account and no ads.</p>\n<h3>How to use it</h3>\n<ol><li>Press <em>Start listening</em>. The café scene starts with light rain, café chatter and lo-fi music.</li>\n<li>Open <em>Sounds</em> to add or remove sounds and set each volume. Save mixes you like.</li>\n<li>Open <em>Focus</em> for a Pomodoro timer with breaks and a short task list.</li>\n<li>Leave the screen alone and the controls fade away, so only the scene and the clock stay.</li></ol>",
+  "aboutIntro": "<h2>Lo-fi, rain and ambient sounds for studying</h2>\n<p>Earmuff is a free place to study, read and focus. Pick one of 41 living scenes, from a rainy café window to a night train or a campfire under the stars, then layer real ambient sounds the way you like them. Everything runs in your browser, with no account and no ads.</p>\n<h3>How to use it</h3>\n<ol><li>Press <em>Start listening</em>. The café scene starts with light rain, café chatter and lo-fi music.</li>\n<li>Open <em>Sounds</em> to add or remove sounds and set each volume. Save mixes you like.</li>\n<li>Open <em>Focus</em> for a Pomodoro timer with breaks and a short task list.</li>\n<li>Leave the screen alone and the controls fade away, so only the scene and the clock stay.</li></ol>",
   "music": "<p>Music is written live in your browser in eight moods: lo-fi beats, rainy jazz, café piano, village days, quiet caves, deep focus, night drift, snowfall. Or play your own songs from your device.</p>",
   "introText": "A little warmth for your focus. Background sounds without the feed."
  },
@@ -483,6 +483,17 @@
    "description": "Wait by the glass of a quiet station at blue dusk while a train glides past now and then. Soft rain and lo-fi music for calm focus.",
    "text": "A glass waiting room on a quiet platform at blue dusk, with a train gliding past now and then.",
    "starts": "passing train, light rain"
+  },
+  {
+   "slug": "mountain-hut",
+   "id": "hut",
+   "group": "Indoors",
+   "name": "Mountain hut",
+   "line": "Firelight inside, pink peaks outside",
+   "title": "Mountain Hut by the Fire Ambience",
+   "description": "Sit in a log hut high in the mountains as the peaks turn pink at dusk. A crackling fire, wind outside and a soft music box for calm focus.",
+   "text": "A log hut at dusk with a crackling fire just out of view, snow drifting past the window and the last light on the peaks.",
+   "starts": "crackling fire, wind, ticking clock"
   },
   {
    "slug": "cozy-village",

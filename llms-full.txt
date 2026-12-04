@@ -1,6 +1,6 @@
 # Earmuff: full description
 
-Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 40 living scenes. Pomodoro timer included, no sign-up, works offline.
+Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 41 living scenes. Pomodoro timer included, no sign-up, works offline.
 
 Website: https://earmuff.xyz/
 
@@ -246,6 +246,12 @@ A window seat on a night train, hills and towns sliding past in the dark. The st
 URL: https://earmuff.xyz/train-station/
 
 A glass waiting room on a quiet platform at blue dusk, with a train gliding past now and then. Starts with: passing train, light rain.
+
+### Mountain hut (Indoors)
+
+URL: https://earmuff.xyz/mountain-hut/
+
+A log hut at dusk with a crackling fire just out of view, snow drifting past the window and the last light on the peaks. Starts with: crackling fire, wind, ticking clock.
 
 ### Cozy village (Playful)
 

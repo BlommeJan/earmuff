@@ -11240,6 +11240,131 @@
           ],
         },
         {
+          id: "hut",
+          name: "Mountain hut",
+          group: "Indoors",
+          accent: "#ff9e5e",
+          music: "snowfall",
+          sounds: { fire: 0.34, wind: 0.2, clock: 0.1 },
+          layers: [
+            ["wall", { col: "#2c1a0f", top: "#120a05", bottom: "#1a0f08", logs: 5.5, tex: 0.12 }],
+            [
+              "view",
+              {
+                blur: 0.3,
+                layers: [
+                  [
+                    "sky",
+                    {
+                      stops: [
+                        [0, "#232a52"],
+                        [0.35, "#4d4a7a"],
+                        [0.62, "#b8788a"],
+                        [0.8, "#f0a07e"],
+                        [1, "#f6c08e"],
+                      ],
+                    },
+                  ],
+                  ["stars", { n: 90, y1: 0.3, a: 0.8 }],
+                  [
+                    "mountains",
+                    {
+                      y: 0.4,
+                      h: 0.34,
+                      col: "#7a6a92",
+                      top: "#f4c2b0",
+                      snow: 0.45,
+                      snowCol: "#ffd9c8",
+                      lit: "#ffb8a0",
+                      sharp: 0.8,
+                      haze: "#c48a98",
+                      mist: 0.3,
+                      mistCol: "#d59a98",
+                    },
+                  ],
+                  [
+                    "mountains",
+                    {
+                      y: 0.66,
+                      h: 0.1,
+                      col: "#3d3a5e",
+                      top: "#5a5280",
+                      sharp: 0.5,
+                      snow: 0.25,
+                      snowCol: "#a99ac0",
+                      mist: 0.35,
+                      mistCol: "#6b6290",
+                    },
+                  ],
+                  [
+                    "trees",
+                    {
+                      kind: "pine",
+                      y: 0.9,
+                      h: [7, 15],
+                      n: 34,
+                      col: "#1e1f36",
+                      snow: "#8d8fb6",
+                      lit: !1,
+                      dark: !1,
+                    },
+                  ],
+                  ["ground", { y: 0.86, col: "#5f6494", col2: "#2c2e4c", tex: 0.05 }],
+                ],
+              },
+            ],
+            ["snow", { n: 60, wind: 0.08, size: 0.7, speed: 0.6, clip: "win" }],
+            [
+              "frame",
+              { col: "#4a2e1c", t: 2, bars: [2, 2], curtains: "#7d3328" },
+            ],
+            ["desk", { col: "#5a3420" }],
+            ["pool", { list: [{ x: 0.12, y: 0.04, r: 0.35, col: "#ff9a4a", a: 0.28 }] }],
+            [
+              "props",
+              {
+                list: [
+                  { k: "candle", x: 0.16 },
+                  { k: "books", x: 0.06, n: 3 },
+                  { k: "plant", x: 0.88, y: "sill", s: 0.5, n: 6 },
+                  { k: "mug", x: 0.58, col: "#c84b3a" },
+                  { k: "notebook", x: 0.36 },
+                ],
+              },
+            ],
+            [
+              "lights",
+              {
+                list: (e) =>
+                  (e.store.candles || []).map((e) => ({
+                    x: e.x,
+                    y: e.y,
+                    r: 0.3,
+                    col: "#ffb45a",
+                    a: 0.55,
+                    f: 0.8,
+                  })),
+              },
+            ],
+            [
+              "lights",
+              {
+                list: [
+                  { x: -0.08, y: 0.78, r: 0.7, col: "#ff7a30", a: 0.75, f: 0.6 },
+                  { x: -0.03, y: 0.9, r: 0.35, col: "#ffb35e", a: 0.6, f: 0.9 },
+                  { x: 1.05, y: 0.3, r: 0.4, col: "#ff9a50", a: 0.18, f: 0.4 },
+                ],
+              },
+            ],
+            [
+              "smoke",
+              { from: "mug", rate: 3, life: 4, rise: 10, size: 1.2, a: 0.12 },
+            ],
+            ["shadowCorners", { a: 0.42 }],
+          ],
+          room: { win: { w: 0.56, h: 0.52, y: 0.1 } },
+        },
+        {
           id: "village",
           name: "Cozy village",
           group: "Playful",
