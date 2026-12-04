@@ -88,9 +88,9 @@
  ],
  "home": {
   "title": "Earmuff: Lo-fi, Rain Sounds and Ambient Noise for Studying",
-  "description": "Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 39 living scenes. Pomodoro timer included, no sign-up, works offline.",
+  "description": "Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 40 living scenes. Pomodoro timer included, no sign-up, works offline.",
   "imageAlt": "Earmuff: a rainy café window at night with lo-fi and rain sounds",
-  "aboutIntro": "<h2>Lo-fi, rain and ambient sounds for studying</h2>\n<p>Earmuff is a free place to study, read and focus. Pick one of 39 living scenes, from a rainy café window to a night train or a campfire under the stars, then layer real ambient sounds the way you like them. Everything runs in your browser, with no account and no ads.</p>\n<h3>How to use it</h3>\n<ol><li>Press <em>Start listening</em>. The café scene starts with light rain, café chatter and lo-fi music.</li>\n<li>Open <em>Sounds</em> to add or remove sounds and set each volume. Save mixes you like.</li>\n<li>Open <em>Focus</em> for a Pomodoro timer with breaks and a short task list.</li>\n<li>Leave the screen alone and the controls fade away, so only the scene and the clock stay.</li></ol>",
+  "aboutIntro": "<h2>Lo-fi, rain and ambient sounds for studying</h2>\n<p>Earmuff is a free place to study, read and focus. Pick one of 40 living scenes, from a rainy café window to a night train or a campfire under the stars, then layer real ambient sounds the way you like them. Everything runs in your browser, with no account and no ads.</p>\n<h3>How to use it</h3>\n<ol><li>Press <em>Start listening</em>. The café scene starts with light rain, café chatter and lo-fi music.</li>\n<li>Open <em>Sounds</em> to add or remove sounds and set each volume. Save mixes you like.</li>\n<li>Open <em>Focus</em> for a Pomodoro timer with breaks and a short task list.</li>\n<li>Leave the screen alone and the controls fade away, so only the scene and the clock stay.</li></ol>",
   "music": "<p>Music is written live in your browser in eight moods: lo-fi beats, rainy jazz, café piano, village days, quiet caves, deep focus, night drift, snowfall. Or play your own songs from your device.</p>",
   "introText": "A little warmth for your focus. Background sounds without the feed."
  },
@@ -153,6 +153,17 @@
    "description": "Listen to rain on a tent from inside a cosy camp, lantern glowing, forest outside. Rain on tent sounds for sleeping, reading and studying.",
    "text": "Inside a tent with the flap open to a dark forest. Rain taps on the fabric while a lantern keeps the inside warm.",
    "starts": "rain on tent, wind, owl"
+  },
+  {
+   "slug": "greenhouse-in-the-rain",
+   "id": "greenhouse",
+   "group": "Rain",
+   "name": "Greenhouse in the rain",
+   "line": "Rain on the glass, a lamp among the plants",
+   "title": "Greenhouse in the Rain Ambience",
+   "description": "Sit in a warm greenhouse while rain runs down the glass. Steady rain, soft drips and lo-fi music among the plants for calm focus.",
+   "text": "A glass greenhouse at dusk with rain running down the panes, a warm lamp over the potting bench and plants all around.",
+   "starts": "rain, rain on a window, dripping water"
   },
   {
    "slug": "aquarium",

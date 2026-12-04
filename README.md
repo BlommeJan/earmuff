@@ -9,7 +9,7 @@
 <a href="https://earmuff.xyz/"><img src="readme/listen-now.png" width="251" alt="Listen now at earmuff.xyz"></a>
 
 <p>
-  <img src="https://img.shields.io/badge/scenes-39-ffb86b?style=flat-square&labelColor=241d19" alt="37 scenes">
+  <img src="https://img.shields.io/badge/scenes-40-ffb86b?style=flat-square&labelColor=241d19" alt="37 scenes">
   <img src="https://img.shields.io/badge/sounds-47-ffb86b?style=flat-square&labelColor=241d19" alt="36 sounds">
   <img src="https://img.shields.io/badge/ads-none-ffb86b?style=flat-square&labelColor=241d19" alt="No ads">
   <img src="https://img.shields.io/badge/sign--up-not%20needed-ffb86b?style=flat-square&labelColor=241d19" alt="No sign-up needed">

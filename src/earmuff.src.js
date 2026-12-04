@@ -7871,6 +7871,754 @@
       }
     };
   })(),
+  // == Round 2 scene layers: one painter per object or plane, for the scenes added after the train station
+  // (greenhouse, mountain hut, harbour, attic, autumn porch, hot spring, rooftop). Front-on scenes use a
+  // virtual landscape frame (at least 1.5 x the height wide) so phones show its middle.
+  (function () {
+    "use strict";
+    const QH = window.QH,
+      BAKE = QH.BAKE,
+      LIVE = QH.LIVE,
+      { lin, rad, rgba, texture, glow, dot, mix, shade } = QH,
+      TAU = QH.TAU,
+      rr = (ctx, ...a) => {
+        ctx.beginPath();
+        QH.roundRect(ctx, ...a);
+      };
+    function frame(W, H) {
+      const w = Math.max(W, 1.5 * H);
+      return { w, h: H, u: H / 100, ox: (W - w) * 0.5 };
+    }
+    function enter(ctx, W, H) {
+      const f = frame(W, H);
+      ctx.translate(f.ox, 0);
+      return f;
+    }
+    // QH.dot leaves globalAlpha changed, so it is wrapped in save/restore.
+    function glowAt(ctx, col, x, y, r, a) {
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      dot(ctx, glow(col), x, y, r, a);
+      ctx.restore();
+    }
+    function pool(ctx, x, y, r, sy, col, a) {
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.translate(x, y);
+      ctx.scale(1, sy);
+      ctx.fillStyle = rad(ctx, 0, 0, 0, r, [
+        [0, col, a],
+        [0.5, col, a * 0.45],
+        [1, col, 0],
+      ]);
+      ctx.fillRect(-r, -r, 2 * r, 2 * r);
+      ctx.restore();
+    }
+    QH.R2 = { frame, enter, glowAt, pool, rr };
+
+    // A leaf from (x, y) along angle a: length len, width wd. o.lx, o.ly: where the light is (canvas
+    // coordinates), so the side facing it is lit. o.vein draws a midrib, o.cuts gives monstera slits.
+    function leaf(ctx, x, y, a, len, wd, col, o) {
+      o = o || {};
+      const ca = Math.cos(a),
+        sa = Math.sin(a),
+        tx = x + ca * len,
+        ty = y + sa * len,
+        nx = -sa,
+        ny = ca,
+        bend = (o.bend || 0) * len,
+        mx = x + ca * len * 0.45 + nx * bend,
+        my = y + sa * len * 0.45 + ny * bend;
+      const path = () => {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.bezierCurveTo(
+          mx + nx * wd - ca * len * 0.25,
+          my + ny * wd - sa * len * 0.25,
+          mx + nx * wd * 0.8 + ca * len * 0.25,
+          my + ny * wd * 0.8 + sa * len * 0.25,
+          tx,
+          ty,
+        );
+        ctx.bezierCurveTo(
+          mx - nx * wd * 0.8 + ca * len * 0.25,
+          my - ny * wd * 0.8 + sa * len * 0.25,
+          mx - nx * wd - ca * len * 0.25,
+          my - ny * wd - sa * len * 0.25,
+          x,
+          y,
+        );
+      };
+      path();
+      const lx = o.lx == null ? x : o.lx,
+        ly = o.ly == null ? y - len : o.ly,
+        dx = lx - mx,
+        dy = ly - my,
+        dl = Math.hypot(dx, dy) || 1;
+      ctx.fillStyle = lin(
+        ctx,
+        mx - (dx / dl) * wd,
+        my - (dy / dl) * wd,
+        mx + (dx / dl) * wd,
+        my + (dy / dl) * wd,
+        [
+          [0, shade(col, -0.25)],
+          [0.55, col],
+          [1, o.lit || shade(col, 0.25)],
+        ],
+      );
+      ctx.fill();
+      if (o.cuts) {
+        ctx.save();
+        path();
+        ctx.clip();
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.strokeStyle = "#000";
+        ctx.lineCap = "round";
+        for (let i = 1; i <= o.cuts; i++) {
+          const t = 0.18 + (0.7 * i) / (o.cuts + 1),
+            px = x + ca * len * t + nx * bend * Math.sin(Math.PI * t),
+            py = y + sa * len * t + ny * bend * Math.sin(Math.PI * t);
+          for (const s of [-1, 1]) {
+            ctx.lineWidth = wd * 0.12;
+            ctx.beginPath();
+            ctx.moveTo(px + nx * s * wd * 0.45, py + ny * s * wd * 0.45);
+            ctx.lineTo(
+              px + nx * s * wd * 1.2 + ca * len * 0.06,
+              py + ny * s * wd * 1.2 + sa * len * 0.06,
+            );
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+      if (o.vein !== false) {
+        ctx.strokeStyle = rgba(o.lit || shade(col, 0.35), 0.45);
+        ctx.lineWidth = Math.max(0.6, wd * 0.05);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(mx, my, tx, ty);
+        ctx.stroke();
+      }
+    }
+    // A fern frond: a curved stem with leaflets shrinking to the tip.
+    function frond(ctx, x, y, a, len, curl, col, lit, rnd) {
+      let px = x,
+        py = y,
+        ang = a;
+      const n = 16;
+      for (let i = 0; i < n; i++) {
+        const t = i / n,
+          step = len / n,
+          qx = px + Math.cos(ang) * step,
+          qy = py + Math.sin(ang) * step;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = Math.max(0.6, len * 0.012 * (1 - t));
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(qx, qy);
+        ctx.stroke();
+        const ll = len * 0.17 * (1 - 0.8 * t) * (0.85 + 0.3 * rnd());
+        for (const s of [-1, 1])
+          leaf(ctx, qx, qy, ang + s * 1.05, ll, ll * 0.22, s < 0 ? lit : col, {
+            vein: false,
+            bend: 0.1 * s,
+          });
+        px = qx;
+        py = qy;
+        ang += curl;
+      }
+    }
+    QH.R2.leaf = leaf;
+    QH.R2.frond = frond;
+
+    // ---- Greenhouse in the rain ----
+    // Geometry: glass end wall with a gable, a low brick wall, a potting bench, a stone floor.
+    const GH = { eave: 0.16, sill: 0.64, bench: 0.705, floor: 0.88, lampX: 0.6, lampY: 0.33 };
+
+    // What lies outside the glass: a rainy dusk garden, blurred, with one lit window far off.
+    BAKE.ghOutside = (ctx, W, H, p, S, rnd) => {
+      const { w, h, u, ox } = frame(W, H),
+        c = QH.cv(Math.ceil(W), Math.ceil(H)),
+        g = c.getContext("2d");
+      g.translate(ox, 0);
+      g.fillStyle = lin(g, 0, 0, 0, GH.sill * h, [
+        [0, "#26364a"],
+        [0.5, "#42596a"],
+        [1, "#71878b"],
+      ]);
+      g.fillRect(-0.1 * w, 0, 1.2 * w, h);
+      // Far trees, soft rounded masses, then a nearer hedge.
+      for (const [y, sz, col, n] of [
+        [0.4, 9, "#4a5f68", 18],
+        [0.48, 12, "#33464f", 14],
+        [0.58, 9, "#1f2f36", 22],
+      ])
+        for (let i = 0; i < n; i++) {
+          const x = (-0.05 + 1.1 * rnd()) * w,
+            r = sz * u * (0.6 + 0.8 * rnd());
+          g.fillStyle = col;
+          g.beginPath();
+          g.ellipse(x, y * h, r, r * 1.2, 0, 0, TAU);
+          g.fill();
+          g.fillRect(x - r, y * h, 2 * r, 0.3 * h);
+        }
+      // A cottage across the garden, soft like the rest.
+      {
+        const cx = 0.385 * w,
+          cy = 0.575 * h;
+        g.fillStyle = "#1b252b";
+        g.beginPath();
+        g.moveTo(cx - 4 * u, cy + 1 * u);
+        g.lineTo(cx - 4 * u, cy - 3 * u);
+        g.lineTo(cx, cy - 5.5 * u);
+        g.lineTo(cx + 4 * u, cy - 3 * u);
+        g.lineTo(cx + 4 * u, cy + 1 * u);
+        g.fill();
+      }
+      // Rain haze lower down.
+      g.fillStyle = lin(g, 0, 0.35 * h, 0, GH.sill * h, [
+        [0, "#6f8590", 0],
+        [1, "#6f8590", 0.35],
+      ]);
+      g.fillRect(-0.1 * w, 0.35 * h, 1.2 * w, h);
+      ctx.drawImage(QH.blurred(c, 4 * u * 0.3), 0, 0);
+      // The cottage's two warm windows stay sharp; its walls were blurred with the garden.
+      ctx.translate(ox, 0);
+      const cx = 0.385 * w,
+        cy = 0.575 * h;
+      ctx.fillStyle = "#ffc777";
+      ctx.fillRect(cx - 2.6 * u, cy - 2.4 * u, 1.2 * u, 1.4 * u);
+      ctx.fillRect(cx + 1.3 * u, cy - 2.4 * u, 1.2 * u, 1.4 * u);
+      glowAt(ctx, "#ffb85e", cx, cy - 1.7 * u, 6 * u, 0.35);
+    };
+
+    // Rain falling outside and drops running down the glass, clipped to the glass.
+    LIVE.ghRain = {
+      init(p, S, rnd) {
+        const st = { s: [], d: [], rnd };
+        for (let i = 0; i < (p.n || 140); i++)
+          st.s.push([rnd(), rnd(), 0.6 + 0.8 * rnd()]);
+        for (let i = 0; i < (p.runs || 14); i++)
+          st.d.push([rnd(), rnd() * GH.sill, 0.3 + 0.7 * rnd(), rnd() * 8]);
+        return st;
+      },
+      draw(ctx, W, H, p, st, t, dt) {
+        const { w, h, u, ox } = frame(W, H);
+        ctx.save();
+        ctx.translate(ox, 0);
+        ctx.beginPath();
+        ctx.rect(-0.1 * w, 0, 1.2 * w, GH.sill * h);
+        ctx.clip();
+        ctx.strokeStyle = rgba("#b9cbd8", 0.22);
+        ctx.lineWidth = 0.12 * u;
+        ctx.beginPath();
+        for (const s of st.s) {
+          s[1] += dt * 0.9 * s[2];
+          if (s[1] > 1) s[1] -= 1.1;
+          const x = (-0.05 + 1.1 * s[0]) * w,
+            y = s[1] * GH.sill * h,
+            l = 2.6 * u * s[2];
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - 0.25 * l, y + l);
+        }
+        ctx.stroke();
+        // Running drops: they wait, then slide, leaving a faint trail.
+        for (const d of st.d) {
+          d[3] -= dt;
+          if (d[3] < 0) d[1] += dt * 0.025 * d[2];
+          if (d[1] > GH.sill) {
+            d[0] = st.rnd();
+            d[1] = st.rnd() * 0.3;
+            d[3] = 2 + 8 * st.rnd();
+          }
+          const x = d[0] * w,
+            y = d[1] * h,
+            r = 0.35 * u * (0.7 + 0.5 * d[2]);
+          ctx.strokeStyle = rgba("#dbe8f2", 0.12);
+          ctx.lineWidth = 0.4 * r;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x, y - 5 * u * d[2]);
+          ctx.stroke();
+          ctx.fillStyle = rgba("#0e1820", 0.35);
+          ctx.beginPath();
+          ctx.ellipse(x, y, r, 1.2 * r, 0, 0, TAU);
+          ctx.fill();
+          ctx.fillStyle = rgba("#ffe7c0", 0.5);
+          ctx.beginPath();
+          ctx.arc(x - 0.3 * r, y - 0.35 * r, 0.32 * r, 0, TAU);
+          ctx.fill();
+        }
+        ctx.restore();
+      },
+    };
+
+    // The glass: still drops, a faint lamp reflection, then the white glazing bars and the gable.
+    BAKE.ghGlass = (ctx, W, H, p, S, rnd) => {
+      const { w, h, u } = enter(ctx, W, H),
+        sill = GH.sill * h,
+        eave = GH.eave * h;
+      for (let i = 0; i < 520; i++) {
+        const x = (-0.05 + 1.1 * rnd()) * w,
+          y = rnd() * sill,
+          r = (0.1 + 0.28 * rnd() * rnd()) * u;
+        ctx.fillStyle = rgba("#0e1820", 0.28);
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = rgba("#e8f0f6", 0.35);
+        ctx.beginPath();
+        ctx.arc(x - 0.3 * r, y - 0.3 * r, 0.35 * r, 0, TAU);
+        ctx.fill();
+      }
+      // The lamp seen again in the glass, soft.
+      glowAt(ctx, "#ffcf8a", (GH.lampX + 0.12) * w, (GH.lampY - 0.02) * h, 9 * u, 0.18);
+      // Glazing bars: painted white iron, lit on the lamp side.
+      const bar = (x0, y0, x1, y1, t) => {
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "#1d2426";
+        ctx.lineWidth = t + 0.25 * u;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+        ctx.strokeStyle = "#7d8a86";
+        ctx.lineWidth = t;
+        ctx.stroke();
+        const mx = (x0 + x1) / 2,
+          my = (y0 + y1) / 2,
+          dl = Math.hypot(mx - GH.lampX * w, my - GH.lampY * h),
+          k = Math.max(0, 1 - dl / (0.5 * w));
+        if (k > 0) {
+          ctx.strokeStyle = rgba("#ffe2b8", 0.9 * k);
+          ctx.lineWidth = 0.55 * t;
+          ctx.stroke();
+        }
+      };
+      // Uprights and transoms.
+      for (let i = 0; i <= 10; i++) {
+        const x = (i / 10) * w;
+        bar(x, -0.02 * h, x, sill, i % 5 === 0 ? 1.1 * u : 0.6 * u);
+      }
+      for (const y of [eave, 0.4 * h]) bar(-0.1 * w, y, 1.1 * w, y, 0.75 * u);
+      // Roof: rafters running up from the eave towards the ridge, seen from inside.
+      for (let i = -2; i <= 12; i++) {
+        const x = (i / 10) * w;
+        bar(x, eave, 0.5 * w + (x - 0.5 * w) * 0.45, -0.02 * h, 0.5 * u);
+      }
+      // A dark wooden ridge beam crossing the top.
+      ctx.fillStyle = lin(ctx, 0, 0, 0, 2.6 * u, [
+        [0, "#20170f"],
+        [1, "#3b2a1c"],
+      ]);
+      ctx.fillRect(-0.1 * w, 0, 1.2 * w, 2.6 * u);
+    };
+
+    // A low brick wall under the glass, the potting bench in front of it and the stone floor.
+    BAKE.ghBench = (ctx, W, H, p, S, rnd) => {
+      const { w, h, u } = enter(ctx, W, H),
+        sill = GH.sill * h,
+        by = GH.bench * h,
+        fy = GH.floor * h,
+        lx = GH.lampX * w;
+      // Brick wall.
+      ctx.fillStyle = lin(ctx, 0, sill, 0, fy, [
+        [0, "#5a3a2c"],
+        [1, "#2b1b15"],
+      ]);
+      ctx.fillRect(-0.1 * w, sill, 1.2 * w, fy - sill);
+      for (let y = sill + 0.8 * u, r = 0; y < fy; y += 1.7 * u, r++)
+        for (let x = -0.1 * w + (r % 2) * 2.2 * u; x < 1.1 * w; x += 4.4 * u) {
+          ctx.fillStyle = rgba(
+            rnd() < 0.5 ? "#7a4a35" : "#5e3829",
+            0.35 + 0.3 * rnd(),
+          );
+          ctx.fillRect(x + 0.15 * u, y, 4.1 * u, 1.45 * u);
+        }
+      ctx.beginPath();
+      ctx.rect(-0.1 * w, sill, 1.2 * w, fy - sill);
+      texture(ctx, 0.25, u / 6);
+      // Capping stone on the wall, wet-looking, lit.
+      ctx.fillStyle = lin(ctx, 0, sill - 0.6 * u, 0, sill + 1.2 * u, [
+        [0, "#a99a86"],
+        [1, "#5e5245"],
+      ]);
+      ctx.fillRect(-0.1 * w, sill - 0.6 * u, 1.2 * w, 1.8 * u);
+      // Floor: worn stone flags.
+      ctx.fillStyle = lin(ctx, 0, fy, 0, h, [
+        [0, "#3f3a33"],
+        [1, "#1e1b18"],
+      ]);
+      ctx.fillRect(-0.1 * w, fy, 1.2 * w, h - fy);
+      ctx.strokeStyle = rgba("#000", 0.35);
+      ctx.lineWidth = 0.15 * u;
+      for (let y = fy + 3 * u, g = 3 * u; y < h; y += g, g *= 1.4) {
+        ctx.beginPath();
+        ctx.moveTo(-0.1 * w, y);
+        ctx.lineTo(1.1 * w, y);
+        ctx.stroke();
+      }
+      for (let i = -12; i < 26; i++) {
+        const x = 0.5 * w + i * 9 * u;
+        ctx.beginPath();
+        ctx.moveTo(x, fy);
+        ctx.lineTo(0.5 * w + (x - 0.5 * w) * 1.7, h);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.rect(-0.1 * w, fy, 1.2 * w, h - fy);
+      texture(ctx, 0.25, u / 6);
+      // Bench: a thick wooden top on square legs, with a lower shelf.
+      const x0 = 0.1 * w,
+        x1 = 0.9 * w,
+        th = 1.8 * u;
+      ctx.fillStyle = rgba("#000", 0.35);
+      ctx.fillRect(x0 + 1 * u, by + th, x1 - x0 - 2 * u, 2.5 * u);
+      for (const x of [x0 + 2 * u, 0.5 * w - 1 * u, x1 - 4 * u]) {
+        ctx.fillStyle = lin(ctx, x, 0, x + 2 * u, 0, [
+          [0, "#4e3424"],
+          [1, "#2c1d14"],
+        ]);
+        ctx.fillRect(x, by + th, 2 * u, fy - by - th + 0.6 * u);
+      }
+      ctx.fillStyle = lin(ctx, 0, by + 0.13 * h, 0, by + 0.13 * h + 1.4 * u, [
+        [0, "#6b4a33"],
+        [1, "#3b281b"],
+      ]);
+      ctx.fillRect(x0, by + 0.13 * h, x1 - x0, 1.4 * u);
+      // Bench top: lit from the lamp above.
+      ctx.fillStyle = lin(ctx, x0, 0, x1, 0, [
+        [0, "#5a3d29"],
+        [(lx - x0) / (x1 - x0), "#9a7050"],
+        [1, "#4f3624"],
+      ]);
+      ctx.fillRect(x0, by - 0.4 * u, x1 - x0, th + 0.4 * u);
+      ctx.fillStyle = rgba("#ffdcaa", 0.35);
+      ctx.fillRect(x0, by - 0.4 * u, x1 - x0, 0.3 * u);
+      ctx.strokeStyle = rgba("#2a1a10", 0.4);
+      ctx.lineWidth = 0.1 * u;
+      for (let x = x0 + 6 * u; x < x1; x += 6 * u + 3 * u * rnd()) {
+        ctx.beginPath();
+        ctx.moveTo(x, by - 0.4 * u);
+        ctx.lineTo(x, by + th);
+        ctx.stroke();
+      }
+      // Pots on the low shelf, in shade.
+      for (let x = x0 + 5 * u; x < x1 - 6 * u; x += 5.5 * u + 4 * u * rnd()) {
+        const r = (1.4 + 0.8 * rnd()) * u,
+          y = by + 0.13 * h;
+        if (Math.abs(x - 0.5 * w) < 3 * u) continue;
+        ctx.fillStyle = lin(ctx, x - r, 0, x + r, 0, [
+          [0, "#6e3a25"],
+          [1, "#3c1f14"],
+        ]);
+        ctx.beginPath();
+        ctx.moveTo(x - r, y - 2 * r);
+        ctx.lineTo(x + r, y - 2 * r);
+        ctx.lineTo(x + 0.75 * r, y);
+        ctx.lineTo(x - 0.75 * r, y);
+        ctx.fill();
+        ctx.fillStyle = "#4a2618";
+        ctx.fillRect(x - 1.05 * r, y - 2.15 * r, 2.1 * r, 0.4 * r);
+      }
+      // Light pool on the bench and the floor below.
+      pool(ctx, lx, by + 0.4 * u, 0.3 * w, 0.09, "#ffcf8a", 0.55);
+      pool(ctx, lx, fy + 4 * u, 0.32 * w, 0.12, "#ffcf8a", 0.22);
+      glowAt(ctx, "#ffcf8a", lx, sill + 4 * u, 0.28 * w, 0.26);
+    };
+
+    // A terracotta pot with a plant: kind "seedling", "succulent", "fern", "trail" or "tall".
+    function potPlant(ctx, x, y, r, kind, rnd, u, lx, ly) {
+      ctx.fillStyle = rgba("#000", 0.3);
+      ctx.beginPath();
+      ctx.ellipse(x + 0.2 * r, y, 1.3 * r, 0.25 * r, 0, 0, TAU);
+      ctx.fill();
+      const pot = () => {
+        ctx.beginPath();
+        ctx.moveTo(x - r, y - 1.7 * r);
+        ctx.lineTo(x + r, y - 1.7 * r);
+        ctx.lineTo(x + 0.74 * r, y);
+        ctx.lineTo(x - 0.74 * r, y);
+        ctx.closePath();
+      };
+      const lit = x < lx ? 1 : 0;
+      pot();
+      ctx.fillStyle = lin(ctx, x - r, 0, x + r, 0, lit
+        ? [
+            [0, "#8a4a2e"],
+            [0.7, "#c27448"],
+            [1, "#d98b5a"],
+          ]
+        : [
+            [0, "#d98b5a"],
+            [0.3, "#c27448"],
+            [1, "#7a4029"],
+          ]);
+      ctx.fill();
+      ctx.fillStyle = lin(ctx, x - r, 0, x + r, 0, [
+        [0, "#a65a37"],
+        [lit ? 0.85 : 0.15, "#e9a274"],
+        [1, "#a65a37"],
+      ]);
+      rr(ctx, x - 1.12 * r, y - 2.05 * r, 2.24 * r, 0.5 * r, 0.12 * r);
+      ctx.fill();
+      ctx.fillStyle = "#2b1d14";
+      ctx.beginPath();
+      ctx.ellipse(x, y - 2.02 * r, 0.95 * r, 0.16 * r, 0, 0, TAU);
+      ctx.fill();
+      const top = y - 2.05 * r,
+        o = { lx, ly };
+      if (kind === "seedling") {
+        for (let i = 0; i < 5; i++) {
+          const sx = x + (i - 2) * 0.35 * r,
+            sh = (0.8 + 0.8 * rnd()) * r;
+          ctx.strokeStyle = "#6d8f4a";
+          ctx.lineWidth = 0.08 * r;
+          ctx.beginPath();
+          ctx.moveTo(sx, top);
+          ctx.lineTo(sx, top - sh);
+          ctx.stroke();
+          leaf(ctx, sx, top - sh, -2.4, 0.5 * r, 0.18 * r, "#7fa052", { ...o, vein: false });
+          leaf(ctx, sx, top - sh, -0.7, 0.5 * r, 0.18 * r, "#8cae5c", { ...o, vein: false });
+        }
+      } else if (kind === "succulent") {
+        for (let i = 0; i < 9; i++) {
+          const a = -Math.PI / 2 + (i - 4) * 0.36;
+          leaf(ctx, x, top + 0.1 * r, a, (1.1 - 0.06 * Math.abs(i - 4)) * r, 0.32 * r, "#7ea08f", {
+            ...o,
+            lit: "#cde0c8",
+          });
+        }
+      } else if (kind === "fern") {
+        for (let i = 0; i < 7; i++) {
+          const a = -Math.PI / 2 + (i - 3) * 0.42;
+          frond(ctx, x, top, a, (3 + 1.2 * rnd()) * r, (i - 3) * 0.03, "#3f6b3a", "#6f9a52", rnd);
+        }
+      } else if (kind === "tall") {
+        // A fiddle-leaf fig: a stem with broad leaves up its length.
+        ctx.strokeStyle = "#4b3a2a";
+        ctx.lineWidth = 0.18 * r;
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.quadraticCurveTo(x - 0.4 * r, top - 4 * r, x + 0.2 * r, top - 8 * r);
+        ctx.stroke();
+        for (let i = 0; i < 11; i++) {
+          const t = i / 10,
+            sx = x - 0.25 * r * Math.sin(Math.PI * t) + 0.2 * r * t,
+            sy = top - (1.2 + 7 * t) * r,
+            s = i % 2 ? 1 : -1;
+          leaf(ctx, sx, sy, -Math.PI / 2 + s * (0.9 - 0.4 * t), (1.9 - 0.6 * t) * r, 0.75 * r, i % 3 ? "#3d5f34" : "#4a6e3c", {
+            ...o,
+            bend: 0.08 * s,
+          });
+        }
+      } else if (kind === "trail") {
+        for (let i = 0; i < 6; i++) {
+          let px = x + (i - 2.5) * 0.3 * r,
+            py = top;
+          const dir = i < 3 ? -1 : 1,
+            n = 5 + ((rnd() * 5) | 0);
+          for (let k = 0; k < n; k++) {
+            px += dir * 0.25 * r;
+            py += 0.45 * r;
+            leaf(ctx, px, py, Math.PI / 2 + dir * 0.6, 0.55 * r, 0.3 * r, k % 2 ? "#4f7a3e" : "#5f8a48", {
+              ...o,
+              vein: false,
+            });
+          }
+        }
+      }
+    }
+
+    // Things on the bench: pots, a seed tray and a watering can.
+    BAKE.ghPots = (ctx, W, H, p, S, rnd) => {
+      const { w, h, u } = enter(ctx, W, H),
+        by = GH.bench * h,
+        lx = GH.lampX * w,
+        ly = GH.lampY * h;
+      // Seed tray.
+      const tx = 0.66 * w;
+      ctx.fillStyle = "#2b2622";
+      ctx.fillRect(tx, by - 1.6 * u, 10 * u, 1.6 * u);
+      for (let i = 0; i < 10; i++) {
+        const sx = tx + (0.6 + i) * u;
+        ctx.strokeStyle = "#7fa052";
+        ctx.lineWidth = 0.12 * u;
+        ctx.beginPath();
+        ctx.moveTo(sx, by - 1.6 * u);
+        ctx.lineTo(sx + 0.1 * u, by - 2.6 * u);
+        ctx.stroke();
+        leaf(ctx, sx + 0.1 * u, by - 2.6 * u, -2.5, 0.7 * u, 0.25 * u, "#8db35e", { lx, ly, vein: false });
+        leaf(ctx, sx + 0.1 * u, by - 2.6 * u, -0.6, 0.7 * u, 0.25 * u, "#9cc06a", { lx, ly, vein: false });
+      }
+      // Watering can, a quiet silhouette with a lit rim.
+      const cx = 0.8 * w,
+        cy = by;
+      ctx.fillStyle = lin(ctx, cx - 3 * u, 0, cx + 3 * u, 0, [
+        [0, "#8c9a93"],
+        [1, "#4c5752"],
+      ]);
+      rr(ctx, cx - 3 * u, cy - 5 * u, 6 * u, 5 * u, 0.8 * u);
+      ctx.fill();
+      ctx.strokeStyle = "#56625c";
+      ctx.lineWidth = 0.6 * u;
+      ctx.beginPath();
+      ctx.moveTo(cx - 2.5 * u, cy - 2 * u);
+      ctx.lineTo(cx - 6.5 * u, cy - 6.5 * u);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + 0.5 * u, cy - 5.6 * u, 2.2 * u, Math.PI, 0);
+      ctx.stroke();
+      ctx.fillStyle = rgba("#ffe2b8", 0.45);
+      ctx.fillRect(cx - 3 * u, cy - 5 * u, 0.5 * u, 4.4 * u);
+      // A big palm in a floor pot, its fronds reaching up against the glass.
+      {
+        const px = 0.88 * w,
+          py = GH.floor * h + 3 * u;
+        for (let i = 0; i < 9; i++) {
+          const a = -Math.PI / 2 + (i - 4) * 0.3 + (rnd() - 0.5) * 0.1;
+          frond(ctx, px, py - 7 * u, a, (15 + 7 * rnd()) * u, (i - 4) * 0.012, "#24402a", "#4b7340", rnd);
+        }
+        potPlant(ctx, px, py, 3.6 * u, "none", rnd, u, lx, ly);
+      }
+      // Pots: big to small, the lamp's side lit.
+      for (const [x, r, k] of [
+        [0.2, 3.2, "tall"],
+        [0.31, 2.2, "fern"],
+        [0.42, 1.5, "succulent"],
+        [0.5, 1.6, "seedling"],
+        [0.56, 2.4, "trail"],
+        [0.92, 2.6, "fern"],
+      ])
+        potPlant(ctx, x * w, by, r * u, k, rnd, u, lx, ly);
+    };
+
+    // The hanging lamp: a cord from the ridge, a green enamel shade, a bright bulb, and its light.
+    BAKE.ghLamp = (ctx, W, H, p, S, rnd) => {
+      const { w, h, u } = enter(ctx, W, H),
+        x = GH.lampX * w,
+        y = GH.lampY * h;
+      ctx.strokeStyle = "#151515";
+      ctx.lineWidth = 0.22 * u;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, y - 3.4 * u);
+      ctx.stroke();
+      // Cone of light under the shade.
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.fillStyle = lin(ctx, 0, y, 0, GH.bench * h, [
+        [0, "#ffd9a0", 0.22],
+        [1, "#ffd9a0", 0.03],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(x - 3.6 * u, y);
+      ctx.lineTo(x + 3.6 * u, y);
+      ctx.lineTo(x + 0.17 * w, GH.bench * h);
+      ctx.lineTo(x - 0.17 * w, GH.bench * h);
+      ctx.fill();
+      ctx.restore();
+      glowAt(ctx, "#ffc879", x, y + 0.6 * u, 0.32 * w, 0.32);
+      glowAt(ctx, "#ffe2b0", x, y + 0.6 * u, 9 * u, 0.7);
+      // Shade.
+      ctx.fillStyle = lin(ctx, x - 4 * u, 0, x + 4 * u, 0, [
+        [0, "#1f3a30"],
+        [0.4, "#3a6b56"],
+        [1, "#16291f"],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(x - 1 * u, y - 3.6 * u);
+      ctx.lineTo(x + 1 * u, y - 3.6 * u);
+      ctx.quadraticCurveTo(x + 1.6 * u, y - 1.6 * u, x + 4 * u, y);
+      ctx.lineTo(x - 4 * u, y);
+      ctx.quadraticCurveTo(x - 1.6 * u, y - 1.6 * u, x - 1 * u, y - 3.6 * u);
+      ctx.fill();
+      ctx.fillStyle = "#f3e7cc";
+      ctx.beginPath();
+      ctx.ellipse(x, y, 4 * u, 0.6 * u, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = "#fff6e2";
+      ctx.beginPath();
+      ctx.arc(x, y + 0.5 * u, 1.1 * u, 0, TAU);
+      ctx.fill();
+    };
+
+    // The room falls into shadow away from the lamp.
+    BAKE.ghShade = (ctx, W, H) => {
+      const { w, h } = enter(ctx, W, H),
+        x = GH.lampX * w,
+        y = (GH.lampY + 0.25) * h;
+      ctx.fillStyle = rad(ctx, x, y, 0, 0.75 * w, [
+        [0, "#0b0f14", 0],
+        [0.35, "#0b0f14", 0.12],
+        [1, "#0b0f14", 0.62],
+      ]);
+      ctx.fillRect(-0.1 * w, 0, 1.2 * w, h);
+    };
+
+    // Big leaves close to us at the sides, and a hanging basket of fern: dark, with lamp-lit edges.
+    BAKE.ghLeaves = (ctx, W, H, p, S, rnd) => {
+      const { w, h, u } = enter(ctx, W, H),
+        lx = GH.lampX * w,
+        ly = GH.lampY * h;
+      // Hanging basket on the left.
+      const hx = 0.24 * w,
+        hy = 0.2 * h;
+      ctx.strokeStyle = rgba("#1a1410", 0.9);
+      ctx.lineWidth = 0.15 * u;
+      ctx.beginPath();
+      ctx.moveTo(hx, 0);
+      ctx.lineTo(hx - 3 * u, hy);
+      ctx.moveTo(hx, 0);
+      ctx.lineTo(hx + 3 * u, hy);
+      ctx.stroke();
+      for (let i = 0; i < 12; i++) {
+        const a = Math.PI * (0.05 + 0.9 * (i / 11)) + (rnd() - 0.5) * 0.2;
+        frond(ctx, hx + (i / 11 - 0.5) * 5 * u, hy + 1 * u, a, (9 + 7 * rnd()) * u, (a < Math.PI / 2 ? -1 : 1) * 0.045, "#2c4a2c", "#557a45", rnd);
+      }
+      ctx.fillStyle = lin(ctx, hx - 3.5 * u, 0, hx + 3.5 * u, 0, [
+        [0, "#5a3a26"],
+        [1, "#8a5a3a"],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(hx - 3.6 * u, hy);
+      ctx.lineTo(hx + 3.6 * u, hy);
+      ctx.quadraticCurveTo(hx + 3.2 * u, hy + 3.6 * u, hx, hy + 3.8 * u);
+      ctx.quadraticCurveTo(hx - 3.2 * u, hy + 3.6 * u, hx - 3.6 * u, hy);
+      ctx.fill();
+      // Left: monstera leaves from the bottom corner.
+      const L = [
+        [-0.02, 1.02, -0.95, 30, 12],
+        [0.03, 1.04, -1.25, 34, 13],
+        [-0.03, 0.96, -0.55, 26, 10],
+        [0.08, 1.05, -1.5, 22, 9],
+      ];
+      for (const [x, y, a, l, wd] of L)
+        leaf(ctx, x * w, y * h, a, l * u, wd * u, "#1f3a26", {
+          lx,
+          ly,
+          lit: "#4e7a3f",
+          cuts: 4,
+          cutCol: "#14100c",
+          bend: 0.1,
+        });
+      // Right: long banana leaves arching in.
+      const R = [
+        [1.03, 1.0, -2.2, 42, 7, -0.12],
+        [1.05, 0.9, -2.6, 36, 6, -0.1],
+        [1.0, 1.05, -2.0, 30, 6, 0.12],
+        [1.06, 0.75, -2.9, 30, 5, -0.08],
+      ];
+      for (const [x, y, a, l, wd, b] of R)
+        leaf(ctx, x * w, y * h, a, l * u, wd * u, "#1c3524", {
+          lx,
+          ly,
+          lit: "#4a7340",
+          bend: b,
+        });
+    };
+  })(),
   // == Scenes: QH.GROUPS and QH.SCENES = [{id, name, group, accent, music, sounds:{id:level}, layers:[[layerName, opts]]}].
   (function () {
     "use strict";
@@ -8243,6 +8991,27 @@
             ],
           ],
           room: {},
+        },
+        {
+          id: "greenhouse",
+          name: "Greenhouse in the rain",
+          group: "Rain",
+          accent: "#ffc879",
+          music: "lofi",
+          sounds: { rain: 0.32, window: 0.18, drips: 0.16 },
+          modes: { drips: "t" },
+          layers: [
+            ["ghOutside", { d: 0.05 }],
+            ["ghRain", { n: 150, runs: 16, d: 0.1 }],
+            ["ghGlass", { d: 0.2 }],
+            ["ghBench", { d: 0.45 }],
+            ["ghPots", { d: 0.5 }],
+            ["ghShade", { d: 0.58 }],
+            ["ghLamp", { d: 0.6 }],
+            ["drift", { kind: "dust", n: 14, a: 0.6, d: 0.6 }],
+            ["ghLeaves", { d: 0.9 }],
+            ["shadowCorners", { a: 0.35, d: 1 }],
+          ],
         },
         {
           id: "aquarium",

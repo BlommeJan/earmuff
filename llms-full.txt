@@ -1,6 +1,6 @@
 # Earmuff: full description
 
-Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 39 living scenes. Pomodoro timer included, no sign-up, works offline.
+Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 40 living scenes. Pomodoro timer included, no sign-up, works offline.
 
 Website: https://earmuff.xyz/
 
@@ -66,6 +66,12 @@ A full storm with heavy rain, rolling thunder and wind. Lightning flashes in tim
 URL: https://earmuff.xyz/tent-at-night/
 
 Inside a tent with the flap open to a dark forest. Rain taps on the fabric while a lantern keeps the inside warm. Starts with: rain on tent, wind, owl.
+
+### Greenhouse in the rain (Rain)
+
+URL: https://earmuff.xyz/greenhouse-in-the-rain/
+
+A glass greenhouse at dusk with rain running down the panes, a warm lamp over the potting bench and plants all around. Starts with: rain, rain on a window, dripping water.
 
 ### Aquarium (Water)
 
