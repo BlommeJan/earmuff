@@ -18149,11 +18149,49 @@
             }),
         ));
     }
+    // The sound grid is split into small labelled groups so it reads as a few short lists, not one long
+    // one. Categories with many sounds are split further; a sound not listed here joins its category's
+    // last group, so a new sound always shows up.
+    const SOUND_GROUPS = [
+      ["Rain", "Rain", ["rain", "heavyrain", "window", "tent", "tinroof", "umbrella", "thunder"]],
+      ["Nature", "Wind and fire", ["wind", "blizzard", "trees", "fire", "snowsteps"]],
+      ["Nature", "Wildlife", ["birds", "crickets", "cicadas", "frogs", "owl"]],
+      ["Water", "Rivers and sea", ["stream", "waterfall", "hotspring", "waves", "gulls", "drips"]],
+      ["Water", "Under water", ["underwater", "bubbles", "whale"]],
+      ["Indoors", "Café and study", ["cafe", "espresso", "library", "keyboard", "pages", "pencil"]],
+      ["Indoors", "Exam room", ["roomtone", "cough", "pendrop", "steps", "chair"]],
+      ["Indoors", "At home", ["clock", "cat", "chimes", "bowl", "vinyl", "fan", "dryer"]],
+      ["Travel", "Travel", ["train", "passtrain", "plane", "city", "boat"]],
+      ["Noise", "Noise", ["brown", "pink", "white"]],
+    ];
+    function soundGroups(cat) {
+      const listed = new Set(SOUND_GROUPS.flatMap((g) => g[2])),
+        groups = SOUND_GROUPS.filter((g) => "All" === cat || g[0] === cat).map((g) => [
+          g[1],
+          g[2].filter((id) => t.BY[id]),
+        ]);
+      for (const snd of t.SOUNDS)
+        if (!listed.has(snd.id) && ("All" === cat || snd.c === cat)) {
+          let k = -1;
+          SOUND_GROUPS.forEach((g, j) => g[0] === snd.c && (k = j));
+          const label = k < 0 ? snd.c : SOUND_GROUPS[k][1];
+          let row = groups.find((g) => g[0] === label);
+          row || groups.push((row = [label, []]));
+          row[1].push(snd.id);
+        }
+      return groups.filter((g) => g[1].length);
+    }
     function ge() {
       const e = a("#tiles");
       e &&
-        ((e.innerHTML = t.SOUNDS.filter((e) => "All" === ue || e.c === ue)
+        ((e.innerHTML = soundGroups(ue)
           .map(
+            ([label, ids], k, all) =>
+              // One heading per group; a category with a single group needs none when filtered.
+              (all.length > 1
+                ? '<h4 class="tgrp">' + label + "<small>" + ids.length + "</small></h4>"
+                : "") +
+              ids.map((id) => t.BY[id]).map(
             (e) =>
               '<button class="tile" data-snd="' +
               e.id +
@@ -18164,6 +18202,8 @@
               '<small class="ntl">now and then</small><span>' +
               n(e.n) +
               '</span><small class="net">Needs a connection</small><i class="lv"></i></button>',
+          )
+          .join(""),
           )
           .join("")),
         e.querySelectorAll("[data-tile]").forEach(
