@@ -17,6 +17,29 @@
     n: 1264000,
   },
   cicadas: { mode: "loop", pad: 0.25, len: 24, sr: 32000, n: 784000 },
+  // Warm guitar music: 13 single notes (MIDI pitch in notes[], same order as segs) from the FreePats
+  // Spanish classical guitar (CC0), levelled to equal peaks. Loaded only when that mood plays.
+  guitar: {
+    mode: "shots",
+    notes: [40, 43, 47, 50, 53, 56, 59, 62, 65, 67, 70, 73, 76],
+    segs: [
+      [0, 3.6],
+      [3.9, 3.6],
+      [7.8, 3.6],
+      [11.7, 3.6],
+      [15.6, 3.6],
+      [19.5, 3.339],
+      [23.14, 2.263],
+      [25.7, 3.058],
+      [29.06, 3.11],
+      [32.47, 2.379],
+      [35.15, 2.367],
+      [37.82, 1.747],
+      [39.86, 1.327],
+    ],
+    sr: 32000,
+    n: 1327680,
+  },
   blizzard: { mode: "loop", pad: 0.25, len: 24, sr: 32000, n: 784000 },
   hotspring: { mode: "loop", pad: 0.25, len: 24, sr: 32000, n: 784000 },
   pencil: { mode: "loop", pad: 0.25, len: 24, sr: 32000, n: 784000 },
@@ -12244,7 +12267,7 @@
           name: "Autumn porch",
           group: "Nature",
           accent: "#ffb35a",
-          music: "lofi",
+          music: "guitar",
           sounds: { trees: 0.3, wind: 0.14, birds: 0.16 },
           modes: { birds: "t" },
           layers: [
@@ -14568,6 +14591,48 @@
           ],
         },
         {
+          // Warm guitar: real nylon-string notes (audio/guitar.mp3), fingerpicked slowly. The thumb
+          // keeps the bass, the fingers walk the upper chord tones, and the hand is never exact:
+          // notes are skipped, land early or late, and vary in loudness. No other instruments.
+          id: "guitar",
+          n: "Warm guitar",
+          d: "Slow fingerpicking on nylon strings",
+          bpm: 66,
+          key: 55,
+          swing: 0.54,
+          lp: 5200,
+          kit: "",
+          keys: "gtr",
+          comp: "fingerpick",
+          bass: "",
+          mel: "gtr",
+          melP: 0.3,
+          crackle: 0,
+          rev: 0.3,
+          mg: 1.2,
+          samples: "guitar",
+          progs: [
+            [
+              [0, "add9"],
+              [4, "m7"],
+              [5, "maj7"],
+              [7, "sus"],
+            ],
+            [
+              [9, "m7"],
+              [5, "maj7"],
+              [0, "add9"],
+              [7, "sus"],
+            ],
+            [
+              [5, "maj7"],
+              [7, "sus"],
+              [9, "m7"],
+              [0, "add9"],
+            ],
+          ],
+        },
+        {
           // Midnight synth: slow, soft synthwave. A warm analogue-style pad, a filtered arpeggio that
           // comes and goes with the form, a round pulsing bass, a gentle kick and snare far back,
           // and a soft lead with late vibrato.
@@ -14610,6 +14675,7 @@
         },
       ];
     let z = null;
+    const smp = {}; // decoded sample files for sampled moods, by file id
     const O = {
       on: !1,
       mood: q[0],
@@ -14632,6 +14698,12 @@
           (this.bar = 0),
           (this.prog = L(e.progs)),
           (this.motif = H()),
+          // shortcut: if the samples cannot load (offline, never saved) the mood stays silent, no notice.
+          e.samples &&
+            !smp[e.samples] &&
+            C(e.samples)
+              .then((b) => (smp[e.samples] = b))
+              .catch(() => {}),
           (this.timer = setInterval(() => this.tick(), 50)),
           this.tick(),
           e.crackle &&
@@ -14805,6 +14877,29 @@
           const arp = 1 === n || 2 === n || (a % 2 == 0 && (3 === n || t.bar % 8 >= 2)),
             notes = f.concat(f[0] + 12);
           arp && F("spluck", notes[[0, 1, 2, 3, 2, 1, 2, 3][a] % notes.length] + 12, l, 0.9 * o, 0.032);
+          break;
+        }
+        case "fingerpick": {
+          let b = s - 12;
+          for (; b < 40;) b += 12;
+          for (; b > 50;) b -= 12;
+          const mid = f[1],
+            mid2 = f[2],
+            top = f[f.length - 1] + (f[f.length - 1] + 12 <= 72 ? 12 : 0),
+            pick = (v, k) => F("gtr", v, l + 0.02 * (Math.random() - 0.5), 3.2 * d, k * (0.75 + 0.4 * Math.random())),
+            fingers = [null, mid, mid2, top, null, mid, top, mid2],
+            // Intro and the last section: only the down beats; the middle: the full pattern.
+            full = 1 === n || 2 === n,
+            skip = Math.random() < (a % 2 ? 0.3 : 0.12);
+          if (0 === a && t.bar % 8 == 0) {
+            // A slow roll across the strings at the start of each eight bars.
+            [b, ...f].forEach((v, k) => F("gtr", v, l + 0.045 * k, 3.6 * d, 0.1 - 0.006 * k));
+            break;
+          }
+          0 === a && pick(b, 0.24);
+          4 === a && pick(Math.random() < 0.45 ? b + 7 : b, 0.2);
+          if (skip || (!full && a % 2)) break;
+          null != fingers[a] && pick(fingers[a], a % 2 ? 0.065 : 0.08);
           break;
         }
         case "pad":
@@ -15088,6 +15183,29 @@
             i.gain.linearRampToValueAtTime(o, a + 0.002),
             i.gain.setTargetAtTime(0, a + 0.01, 0.8),
             N(i, 0.5, !1));
+        } else if ("gtr" === e) {
+          // A recorded nylon string: the nearest of the 13 notes, re-pitched by at most 1.5
+          // semitones. Softer notes are also a little darker, as with a gentler finger.
+          const buf = smp.guitar,
+            gm = window.QH_AUDIO_META.guitar;
+          if (!buf) return;
+          for (; t > 79;) t -= 12;
+          let k = 0;
+          gm.notes.forEach((v, j) => Math.abs(v - t) < Math.abs(gm.notes[k] - t) && (k = j));
+          const rate = Math.pow(2, (t - gm.notes[k]) / 12),
+            src = u.createBufferSource(),
+            tone = u.createBiquadFilter();
+          src.buffer = buf;
+          src.playbackRate.value = rate;
+          tone.type = "lowpass";
+          tone.frequency.value = 1600 + 30000 * o;
+          src.connect(tone);
+          tone.connect(i);
+          src.start(a, gm.segs[k][0], gm.segs[k][1] / rate);
+          // The recordings sit far below the synth voices' levels, hence the fixed lift.
+          i.gain.setValueAtTime(5 * o, a);
+          i.gain.setTargetAtTime(0, s, 0.3);
+          N(i, 0.3, !0);
         } else if ("felt" === e) {
           // Felt piano: a muted hammer, soft triangle body with a slightly detuned twin for warmth,
           // few overtones, and a low-pass that closes quickly so the note turns round and soft.
@@ -17727,7 +17845,7 @@
         ]
           .map((e) => "<kbd>" + e[0] + "</kbd><span>" + e[1] + "</span>")
           .join("") +
-        '</div></div><div class="sec"><h3>About this page</h3><div class="credits"><p><a href="#about" data-about>About Earmuff, every sound and scene, and common questions</a></p><p>Everything you see is painted live in your browser, and once a sound has played it keeps working offline.</p><p>Field recordings from the Moodist library (Pixabay Content License and CC0), plus stream and boat recordings by gluckose and Falcet on Freesound (CC0), via the Blanket project. Footsteps in snow (MDRivet), rain on a tin roof (Simon Spiers), rain on an umbrella (BeeProductive), pencil on paper (moai15), espresso machine (timothyd4y), box fan (unfa), dryer (Dinsfire), summer cicadas (felix.blume), blizzard (cobratronik), hot spring (Nox_Sound) and passing train (Soundkrampf), all CC0 on Freesound. Noise and music are generated.</p><p>Icons by Font Awesome (CC BY 4.0). Type set in Fraunces and Instrument Sans (SIL Open Font License).</p><p>The village and cave scenes are original pieces made in the spirit of cosy games, not copies of any game.</p><p><a href="https://buymeacoffee.com/JanBlomme" target="_blank" rel="noopener">Support Earmuff</a></p></div></div><div class="sec"><button class="btn ghost" id="resetAll">' +
+        '</div></div><div class="sec"><h3>About this page</h3><div class="credits"><p><a href="#about" data-about>About Earmuff, every sound and scene, and common questions</a></p><p>Everything you see is painted live in your browser, and once a sound has played it keeps working offline.</p><p>Field recordings from the Moodist library (Pixabay Content License and CC0), plus stream and boat recordings by gluckose and Falcet on Freesound (CC0), via the Blanket project. Footsteps in snow (MDRivet), rain on a tin roof (Simon Spiers), rain on an umbrella (BeeProductive), pencil on paper (moai15), espresso machine (timothyd4y), box fan (unfa), dryer (Dinsfire), summer cicadas (felix.blume), blizzard (cobratronik), hot spring (Nox_Sound) and passing train (Soundkrampf), all CC0 on Freesound. Guitar notes from the FreePats Spanish classical guitar (CC0). Noise and the other music are generated.</p><p>Icons by Font Awesome (CC BY 4.0). Type set in Fraunces and Instrument Sans (SIL Open Font License).</p><p>The village and cave scenes are original pieces made in the spirit of cosy games, not copies of any game.</p><p><a href="https://buymeacoffee.com/JanBlomme" target="_blank" rel="noopener">Support Earmuff</a></p></div></div><div class="sec"><button class="btn ghost" id="resetAll">' +
         o("rotate-left") +
         "Reset everything</button></div>";
       const r = (e, t) => {

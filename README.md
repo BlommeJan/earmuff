@@ -125,6 +125,7 @@ Sounds, icons and type:
 
 - Field recordings from [Moodist](https://github.com/remvze/moodist) (Pixabay Content License and CC0) and [Blanket](https://github.com/rafaelmardojai/blanket) (CC0)
 - Footsteps in snow (MDRivet), rain on a tin roof (Simon Spiers), rain on an umbrella (BeeProductive), pencil on paper (moai15), espresso machine (timothyd4y), box fan (unfa), dryer (Dinsfire), summer cicadas (felix.blume), blizzard (cobratronik), hot spring (Nox_Sound) and passing train (Soundkrampf), all CC0 on [Freesound](https://freesound.org/)
+- Guitar notes from the [FreePats](https://freepats.zenvoid.org/Guitar/acoustic-guitar.html) Spanish classical guitar (CC0)
 - Icons from [Font Awesome](https://fontawesome.com/) (CC BY 4.0)
 - Typefaces [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans) (SIL Open Font License)
 
