@@ -7817,6 +7817,43 @@
       }
     };
 
+    // Snow banked around the foot of placed trees, so trunks sit in the snow: list of [x, y, r] (r in fractions
+    // of the width). Lit warm on top from the low sun ahead, blue on the near side.
+    BAKE.snowBanks = (ctx, W, H, p) => {
+      for (const [x, y, r] of p.list) {
+        const cx = x * W,
+          cy = y * H,
+          R = r * W;
+        ctx.save();
+        ctx.translate(cx, cy + 0.25 * R);
+        ctx.scale(1, 0.25);
+        ctx.fillStyle = rad(ctx, 0, 0, 0, 1.6 * R, [
+          [0, "#6a77a8", 0.3],
+          [1, "#6a77a8", 0],
+        ]);
+        ctx.fillRect(-1.6 * R, -1.6 * R, 3.2 * R, 3.2 * R);
+        ctx.restore();
+        // A low drift, tall enough to bury the trunk (which reaches about 0.7 R above the base).
+        ctx.fillStyle = lin(ctx, 0, cy - 0.8 * R, 0, cy + 0.35 * R, [
+          [0, "#fbf1e6"],
+          [0.5, "#e4e5ef"],
+          [1, "#bcc5dc"],
+        ]);
+        ctx.beginPath();
+        ctx.moveTo(cx - 1.25 * R, cy + 0.25 * R);
+        ctx.bezierCurveTo(cx - 0.9 * R, cy - 0.3 * R, cx - 0.4 * R, cy - 0.82 * R, cx + 0.05 * R, cy - 0.78 * R);
+        ctx.bezierCurveTo(cx + 0.55 * R, cy - 0.72 * R, cx + 0.95 * R, cy - 0.25 * R, cx + 1.25 * R, cy + 0.25 * R);
+        ctx.quadraticCurveTo(cx, cy + 0.42 * R, cx - 1.25 * R, cy + 0.25 * R);
+        ctx.fill();
+        ctx.strokeStyle = rgba("#ffffff", 0.65);
+        ctx.lineWidth = 0.04 * R;
+        ctx.beginPath();
+        ctx.moveTo(cx - 0.75 * R, cy - 0.35 * R);
+        ctx.quadraticCurveTo(cx - 0.35 * R, cy - 0.8 * R, cx + 0.2 * R, cy - 0.74 * R);
+        ctx.stroke();
+      }
+    };
+
     // A soft blue shadow cast across the snow by a tree just outside the picture.
     BAKE.snowShade = (ctx, W, H, p) => {
       for (const s of p.list) {
@@ -9293,119 +9330,150 @@
           id: "snow-walk",
           name: "Snowy forest walk",
           group: "Nature",
-          accent: "#f3c98f",
+          accent: "#ffc98a",
           music: "snowfall",
-          sounds: { snowsteps: 0.32, wind: 0.2, trees: 0.1 },
+          sounds: { snowsteps: 0.32, wind: 0.18, trees: 0.1 },
           layers: [
             [
               "sky",
               {
                 stops: [
-                  [0, "#9aaccc"],
-                  [0.42, "#c8d1e2"],
-                  [0.6, "#eedcc6"],
-                  [1, "#ebe5df"],
+                  [0, "#56689a"],
+                  [0.28, "#8a96c0"],
+                  [0.48, "#c8c1d6"],
+                  [0.6, "#f1d2b2"],
+                  [0.68, "#fbdcb4"],
+                  [1, "#f2dcc4"],
                 ],
               },
             ],
             [
               "sun",
               {
-                x: 0.7,
-                y: 0.45,
-                r: 4,
-                col: "#fff4de",
-                halo: "#ffd59c",
-                ha: 0.55,
+                x: 0.55,
+                y: 0.6,
+                r: 4.2,
+                col: "#fff3dc",
+                halo: "#ffc884",
+                ha: 0.85,
                 edge: 0.5,
               },
             ],
             [
-              "rays",
-              {
-                x: 0.7,
-                y: 0.45,
-                n: 10,
-                a0: -0.45,
-                spread: 0.07,
-                col: "#fff1d6",
-                i: 0.3,
-                d: 0.15,
-              },
-            ],
-            [
               "trees",
               {
                 kind: "pine",
-                y: 0.6,
-                h: [9, 18],
-                n: 140,
-                col: "#a9afc4",
-                snow: "#eef1f8",
+                y: 0.625,
+                h: [8, 15],
+                n: 150,
+                col: "#bdb3c6",
+                snow: "#f6eee8",
                 lit: !1,
                 dark: !1,
+                avoid: [0.55, 0.03, 0.2],
                 d: 0.05,
               },
             ],
-            ["band", { y: 0.61, h: 0.07, col: "#e8e2dc", a: 0.75 }],
+            [
+              "fog",
+              {
+                bands: [{ y: 0.6, h: 0.06, a: 0.55, sp: 0.003 }],
+                col: "#f7dcc0",
+                d: 0.08,
+              },
+            ],
             [
               "trees",
               {
                 kind: "pine",
-                y: 0.685,
-                h: [18, 34],
-                n: 70,
-                col: "#6f7d97",
-                lit: "#97a3ba",
-                snow: "#eef2f8",
-                avoid: [0.5, 0.05, 0.001],
-                d: 0.15,
+                y: 0.67,
+                h: [15, 26],
+                n: 90,
+                col: "#9497b4",
+                lit: "#d9b9a6",
+                snow: "#f3ede9",
+                avoid: [0.55, 0.05, 0.001],
+                d: 0.12,
               },
             ],
             [
               "fog",
               {
                 bands: [
-                  { y: 0.64, h: 0.06, a: 0.5, sp: 0.004 },
-                  { y: 0.73, h: 0.05, a: 0.3, sp: 0.007 },
+                  { y: 0.65, h: 0.05, a: 0.45, sp: 0.004 },
+                  { y: 0.7, h: 0.04, a: 0.3, sp: 0.006 },
                 ],
-                col: "#f4f1ee",
-                d: 0.2,
+                col: "#f3e0cf",
+                d: 0.16,
+              },
+            ],
+            [
+              "trees",
+              {
+                kind: "pine",
+                y: 0.72,
+                h: [24, 38],
+                n: 46,
+                col: "#636c90",
+                lit: "#c9a08e",
+                snow: "#eef0f6",
+                avoid: [0.55, 0.11, 0.001],
+                d: 0.22,
               },
             ],
             [
               "ground",
               {
-                y: 0.68,
-                wave: 0.03,
-                col: "#eef2f8",
-                col2: "#b7c3da",
-                tex: 0.07,
-                d: 0.3,
+                y: 0.705,
+                wave: 0.012,
+                col: "#f7ece2",
+                col2: "#a9b4d2",
+                tex: 0.06,
+                d: 0.28,
               },
             ],
             [
               "snowShade",
               {
                 list: [
-                  { x: 0.16, y: 0.84, w: 0.34, r: -0.06, a: 0.2 },
-                  { x: 0.9, y: 0.95, w: 0.28, a: 0.18 },
+                  { x: 0.28, y: 0.8, w: 0.36, r: 0.38, sy: 0.12, a: 0.22 },
+                  { x: 0.14, y: 0.92, w: 0.42, r: 0.26, sy: 0.12, a: 0.26 },
+                  { x: 0.82, y: 0.8, w: 0.36, r: -0.38, sy: 0.12, a: 0.22 },
+                  { x: 0.94, y: 0.94, w: 0.42, r: -0.26, sy: 0.12, a: 0.26 },
                 ],
+                col: "#6a77a8",
                 d: 0.3,
               },
             ],
-            ["trail", { light: 1, d: 0.35 }],
+            [
+              "trail",
+              {
+                path: [
+                  [0.46, 1.06],
+                  [0.7, 0.9],
+                  [0.42, 0.78],
+                  [0.55, 0.708],
+                ],
+                w: 0.42,
+                light: -1,
+                far: "#f2dcc8",
+                near: "#b4bfd6",
+                d: 0.35,
+              },
+            ],
             [
               "trees",
               {
                 kind: "pine",
-                y: 0.8,
-                h: [30, 48],
-                n: 12,
-                col: "#4b5975",
-                lit: "#6d7c98",
-                snow: "#eef2f8",
-                avoid: [0.5, 0.2, 0.001],
+                count: 1,
+                x0: 0.31,
+                x1: 0.31,
+                y: 0.785,
+                yj: 0,
+                h: [26, 26],
+                col: "#3e4766",
+                lit: "#b98c7c",
+                snow: "#eef1f8",
                 d: 0.45,
               },
             ],
@@ -9413,14 +9481,96 @@
               "trees",
               {
                 kind: "pine",
-                y: 1.12,
-                h: [58, 78],
-                n: 2,
-                x0: -0.04,
+                count: 1,
+                x0: 0.77,
+                x1: 0.77,
+                y: 0.8,
+                yj: 0,
+                h: [32, 32],
+                col: "#3e4766",
+                lit: "#b98c7c",
+                snow: "#eef1f8",
+                d: 0.45,
+              },
+            ],
+            [
+              "trees",
+              {
+                kind: "pine",
+                count: 1,
+                x0: 0.1,
                 x1: 0.1,
-                col: "#1f2b3d",
-                lit: "#34435b",
-                snow: "#e8eef8",
+                y: 0.81,
+                yj: 0,
+                h: [34, 34],
+                col: "#3e4766",
+                lit: "#b98c7c",
+                snow: "#eef1f8",
+                d: 0.45,
+              },
+            ],
+            [
+              "trees",
+              {
+                kind: "pine",
+                count: 1,
+                x0: 0.95,
+                x1: 0.95,
+                y: 0.83,
+                yj: 0,
+                h: [38, 38],
+                col: "#3e4766",
+                lit: "#b98c7c",
+                snow: "#eef1f8",
+                d: 0.45,
+              },
+            ],
+            [
+              "trees",
+              {
+                kind: "pine",
+                count: 1,
+                x0: 0.19,
+                x1: 0.19,
+                y: 0.87,
+                yj: 0,
+                h: [46, 46],
+                col: "#3e4766",
+                lit: "#b98c7c",
+                snow: "#eef1f8",
+                d: 0.45,
+              },
+            ],
+            [
+              "trees",
+              {
+                kind: "pine",
+                count: 1,
+                x0: 0.84,
+                x1: 0.84,
+                y: 0.88,
+                yj: 0,
+                h: [50, 50],
+                col: "#3e4766",
+                lit: "#b98c7c",
+                snow: "#eef1f8",
+                d: 0.45,
+              },
+            ],
+            ["snowBanks", { list: [[0.19, 0.87, 0.0414], [0.1, 0.81, 0.0306], [0.31, 0.785, 0.0234], [0.84, 0.88, 0.045], [0.77, 0.8, 0.0287], [0.95, 0.83, 0.0342]], d: 0.45 }],
+            ["snow", { n: 90, wind: 0.05, size: 0.8, speed: 0.7, d: 0.5 }],
+            [
+              "trees",
+              {
+                kind: "pine",
+                y: 1.12,
+                h: [62, 80],
+                n: 2,
+                x0: -0.05,
+                x1: 0.09,
+                col: "#1d2538",
+                lit: "#7b5f5e",
+                snow: "#e2e8f4",
                 d: 0.8,
               },
             ],
@@ -9429,17 +9579,17 @@
               {
                 kind: "pine",
                 y: 1.1,
-                h: [64, 90],
+                h: [66, 92],
                 n: 3,
-                x0: 0.86,
-                x1: 1.04,
-                col: "#1f2b3d",
-                lit: "#34435b",
-                snow: "#e8eef8",
+                x0: 0.88,
+                x1: 1.05,
+                col: "#1d2538",
+                lit: "#7b5f5e",
+                snow: "#e2e8f4",
                 d: 0.8,
               },
             ],
-            ["snow", { n: 140, wind: 0.06, d: 0.7 }],
+            ["snow", { n: 70, wind: 0.07, size: 1.5, speed: 1.1, d: 0.9 }],
           ],
         },
         {
