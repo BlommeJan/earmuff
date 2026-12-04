@@ -1,6 +1,6 @@
 # Earmuff: full description
 
-Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 45 living scenes. Pomodoro timer included, no sign-up, works offline.
+Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 46 living scenes. Pomodoro timer included, no sign-up, works offline.
 
 Website: https://earmuff.xyz/
 
@@ -234,6 +234,12 @@ Layer after layer of ridges in pink morning mist as the sun comes up. Birds and 
 URL: https://earmuff.xyz/above-the-clouds/
 
 A window seat above a sea of sunset clouds. Airplane cabin noise is a famously good sound for focus and sleep. Starts with: plane cabin.
+
+### Rooftop at dusk (Sky)
+
+URL: https://earmuff.xyz/rooftop-at-dusk/
+
+A rooftop at dusk: string lights between two poles, potted plants on a brick wall, and the city beyond, its windows lighting up one by one as the sky fades from pink to deep blue. Starts with: distant city, wind, chimes now and then.
 
 ### Fireplace (Indoors)
 

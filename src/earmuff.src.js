@@ -9934,6 +9934,258 @@
       }
     };
   })(),
+  (function () {
+    "use strict";
+    const QH = window.QH,
+      BAKE = QH.BAKE,
+      LIVE = QH.LIVE,
+      { lin, rad, rgba, texture, shade, mix } = QH,
+      { glowAt } = QH.R2,
+      TAU = QH.TAU;
+
+    // ---- Rooftop at dusk ----
+    // The sun has just set to the left: building edges facing it carry a faint pink rim, the sky still
+    // glows behind the towers, and the windows come on one by one.
+    const WIN = ["#ffd89a", "#ffc76e", "#fff0c4", "#ffe2b0", "#cfe0ff"];
+
+    // One row of buildings. Windows are a grid per building; some are lit when baked, the rest are kept
+    // in S.store.rtWins so rtWinOn can switch them on over the first minutes.
+    BAKE.rtCity = (ctx, W, H, p, S, rnd) => {
+      const u = S.U,
+        base = p.y * H,
+        sun = p.sun * W,
+        // Only one row may keep windows for later (the front one), so nothing lights up behind a tower.
+        wins = p.later ? (S.store.rtWins = []) : [];
+      let x = -0.05 * W;
+      while (x < 1.05 * W) {
+        const w = (p.w[0] + (p.w[1] - p.w[0]) * rnd()) * u,
+          h = (p.h[0] + (p.h[1] - p.h[0]) * Math.pow(rnd(), 1.4)) * u,
+          top = base - h,
+          col = mix(p.col, p.col2 || p.col, rnd());
+        ctx.fillStyle = lin(ctx, 0, top, 0, base, [
+          [0, shade(col, 0.06)],
+          [1, shade(col, -0.12)],
+        ]);
+        ctx.fillRect(x, top, w, H - top);
+        // Roof details: a stepped top, an antenna, or a small water tank.
+        const r = rnd();
+        if (r < 0.25) ctx.fillRect(x + 0.2 * w, top - 0.06 * h, 0.6 * w, 0.06 * h + 1);
+        else if (r < 0.45) ctx.fillRect(x + 0.45 * w, top - 5 * u, 0.25 * u, 5 * u);
+        else if (r < 0.58 && p.tanks) {
+          const tx = x + (0.2 + 0.5 * rnd()) * w;
+          ctx.fillRect(tx, top - 2.6 * u, 2.4 * u, 1.8 * u);
+          ctx.beginPath();
+          ctx.moveTo(tx - 0.2 * u, top - 2.6 * u);
+          ctx.lineTo(tx + 1.2 * u, top - 3.6 * u);
+          ctx.lineTo(tx + 2.6 * u, top - 2.6 * u);
+          ctx.fill();
+          ctx.fillRect(tx + 0.3 * u, top - 0.8 * u, 0.2 * u, 0.8 * u);
+          ctx.fillRect(tx + 1.9 * u, top - 0.8 * u, 0.2 * u, 0.8 * u);
+        }
+        // Rim on the side facing the afterglow, shade on the other.
+        const facing = x + w / 2 > sun ? 0 : 1;
+        ctx.fillStyle = rgba(p.rim, p.rimA * Math.max(0.25, 1 - Math.abs(x - sun) / W));
+        ctx.fillRect(facing ? x + w - 0.3 * u : x, top, 0.3 * u, h);
+        ctx.fillStyle = rgba("#000", 0.16);
+        ctx.fillRect(facing ? x : x + 0.82 * w, top, 0.18 * w, h);
+        // Windows.
+        const d = (p.ws || 1) * 0.7 * u,
+          sx = 1.9 * d,
+          sy = 2.3 * d;
+        for (let y = top + 0.8 * sy; y < base - 0.5 * sy; y += sy)
+          for (let wx = x + 0.6 * sx; wx < x + w - 1.2 * d; wx += sx) {
+            const c = WIN[(rnd() * WIN.length) | 0];
+            if (rnd() < p.lit) {
+              ctx.globalAlpha = 0.45 + 0.55 * rnd();
+              ctx.fillStyle = c;
+              ctx.fillRect(wx, y, d, 1.2 * d);
+              ctx.globalAlpha = 1;
+            } else {
+              ctx.fillStyle = rgba("#000", 0.12);
+              ctx.fillRect(wx, y, d, 1.2 * d);
+              if (rnd() < p.later) wins.push([wx / W, y / H, d / u, c, rnd()]);
+            }
+          }
+        x += w + (rnd() < 0.3 ? rnd() * 2 * u : 0);
+      }
+      // Haze at the foot of the row.
+      if (p.haze) {
+        // Carried on below the base, so rows lower down (on tall phones) do not show a seam.
+        ctx.fillStyle = lin(ctx, 0, base - p.h[1] * u, 0, base, [
+          [0, p.haze, 0],
+          [1, p.haze, p.hazeA || 0.5],
+        ]);
+        ctx.fillRect(0, base - p.h[1] * u, W, H);
+      }
+    };
+
+    // Windows switching on, one now and then, until most are lit; each fades in over a second.
+    LIVE.rtWinOn = {
+      init(p, S, rnd) {
+        return { t: 0, rnd };
+      },
+      draw(ctx, W, H, p, st, t, dt, S) {
+        const wins = S.store.rtWins;
+        if (!wins) return;
+        st.t += dt;
+        const u = S.U,
+          span = p.span || 240;
+        for (const [fx, fy, fd, c, at] of wins) {
+          const k = Math.min(1, (st.t - (p.first || 4) - at * span) / 1.2);
+          if (k <= 0) continue;
+          const d = fd * u;
+          ctx.globalAlpha = k * 0.8;
+          ctx.fillStyle = c;
+          ctx.fillRect(fx * W, fy * H, d, 1.2 * d);
+        }
+        ctx.globalAlpha = 1;
+      },
+    };
+
+    // The parapet we lean on: a brick wall face under a stone coping, lit pink on its top edge.
+    BAKE.rtParapet = (ctx, W, H, p, S, rnd) => {
+      const u = S.U,
+        y = p.y * H,
+        ch = 2.2 * u;
+      // Coping.
+      ctx.fillStyle = lin(ctx, 0, y, 0, y + ch, [
+        [0, "#c9a0a6"],
+        [0.2, "#7a6474"],
+        [1, "#3a3040"],
+      ]);
+      ctx.fillRect(0, y, W, ch);
+      for (let x = rnd() * 20 * u; x < W; x += 18 * u) {
+        ctx.fillStyle = rgba("#000", 0.3);
+        ctx.fillRect(x, y, 0.2 * u, ch);
+      }
+      ctx.fillStyle = lin(ctx, 0, y + ch, 0, y + ch + 1.6 * u, [
+        [0, "#000", 0.45],
+        [1, "#000", 0],
+      ]);
+      ctx.fillRect(0, y + ch, W, 1.6 * u);
+      // Brick face.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, y + ch, W, H - y - ch);
+      ctx.clip();
+      ctx.fillStyle = lin(ctx, 0, y + ch, 0, H, [
+        [0, "#4a2e34"],
+        [1, "#1e1418"],
+      ]);
+      ctx.fillRect(0, y + ch, W, H - y - ch);
+      const bh = 1.6 * u,
+        bw = 4.6 * u;
+      for (let r = 0, yy = y + ch + 1.6 * u; yy < H; r++, yy += bh) {
+        for (let x = (r % 2) * (bw / 2) - bw; x < W; x += bw) {
+          ctx.fillStyle = rgba(rnd() < 0.5 ? "#6a3a36" : "#3a2226", 0.25 + 0.25 * rnd());
+          ctx.fillRect(x + 0.15 * u, yy + 0.15 * u, bw - 0.3 * u, bh - 0.3 * u);
+        }
+      }
+      texture(ctx, 0.16, u / 7);
+      ctx.restore();
+    };
+
+    // Plants in pots standing on the coping, back-lit by the afterglow.
+    BAKE.rtPots = (ctx, W, H, p, S, rnd) => {
+      const u = S.U,
+        y = p.y * H;
+      for (const [fx, s, kind] of p.list) {
+        const x = fx * W,
+          k = s * u;
+        ctx.fillStyle = rgba("#000", 0.35);
+        ctx.beginPath();
+        ctx.ellipse(x, y + 0.2 * k, 3.6 * k, 0.6 * k, 0, 0, TAU);
+        ctx.fill();
+        // Leaves first so the pot rim overlaps them.
+        if (kind === "grass") {
+          ctx.strokeStyle = "#2a3a2a";
+          ctx.lineCap = "round";
+          for (let i = 0; i < 18; i++) {
+            const a = -Math.PI / 2 + (rnd() - 0.5) * 1.4,
+              L = (6 + 6 * rnd()) * k;
+            ctx.lineWidth = 0.35 * k;
+            ctx.beginPath();
+            ctx.moveTo(x + (rnd() - 0.5) * 3 * k, y - 4.5 * k);
+            ctx.quadraticCurveTo(x + Math.cos(a) * L * 0.5, y - 4.5 * k + Math.sin(a) * L * 0.6, x + Math.cos(a) * L * 0.9 + (rnd() - 0.5) * 2 * k, y - 4.5 * k + Math.sin(a) * L);
+            ctx.stroke();
+          }
+        } else {
+          for (let i = 0; i < 9; i++) {
+            const a = -Math.PI / 2 + (rnd() - 0.5) * 2.2,
+              L = (3 + 3 * rnd()) * k;
+            QH.R2.leaf(ctx, x, y - 4.5 * k, a, L, 1.2 * k, i % 2 ? "#2e4a32" : "#3a5a3a", { lit: "#c89a8a", lx: x - 20 * k, ly: y - 20 * k });
+          }
+        }
+        ctx.fillStyle = lin(ctx, x - 3 * k, 0, x + 3 * k, 0, [
+          [0, "#d08a6a"],
+          [0.4, "#9a5a44"],
+          [1, "#4a2a22"],
+        ]);
+        ctx.beginPath();
+        ctx.moveTo(x - 3.2 * k, y - 4.6 * k);
+        ctx.lineTo(x + 3.2 * k, y - 4.6 * k);
+        ctx.lineTo(x + 2.4 * k, y);
+        ctx.lineTo(x - 2.4 * k, y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = shade("#9a5a44", -0.15);
+        ctx.fillRect(x - 3.4 * k, y - 4.9 * k, 6.8 * k, 0.9 * k);
+      }
+    };
+
+    // String lights hung in shallow loops between two poles, glowing softly and breathing a little.
+    LIVE.rtString = {
+      init(p, S, rnd) {
+        return { ph: Array.from({ length: 80 }, () => rnd() * TAU) };
+      },
+      draw(ctx, W, H, p, st, t, dt, S) {
+        const u = S.U,
+          [ax, ay] = [p.a[0] * W, p.a[1] * H],
+          [bx, by] = [p.b[0] * W, p.b[1] * H],
+          loops = p.loops || 3,
+          sag = (p.sag || 0.05) * H,
+          n = p.n || 36;
+        // Poles.
+        ctx.fillStyle = "#1a1418";
+        for (const [x, y] of [
+          [ax, ay],
+          [bx, by],
+        ])
+          ctx.fillRect(x - 0.4 * u, y, 0.8 * u, H);
+        const at = (s) => {
+          const seg = Math.min(loops - 1, Math.floor(s * loops)),
+            f = s * loops - seg,
+            x = ax + (bx - ax) * s,
+            y = ay + (by - ay) * s + sag * 4 * f * (1 - f);
+          return [x, y];
+        };
+        ctx.strokeStyle = rgba("#140f14", 0.9);
+        ctx.lineWidth = 0.18 * u;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const [x, y] = at(i / 120);
+          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        for (let i = 1; i < n; i++) {
+          const s = i / n,
+            f = (s * loops) % 1;
+          if (f < 0.06 || f > 0.94) continue;
+          const [x, y] = at(s),
+            k = 0.85 + 0.15 * Math.sin(t * 0.6 + st.ph[i % st.ph.length]);
+          QH.dot(ctx, QH.glow("#ffb860"), x, y + 0.9 * u, 4.5 * u, 0.5 * k);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = rgba("#ffe6b0", 0.95 * k);
+          ctx.beginPath();
+          ctx.arc(x, y + 0.9 * u, 0.45 * u, 0, TAU);
+          ctx.fill();
+        }
+        ctx.restore();
+      },
+    };
+  })(),
   // == Scenes: QH.GROUPS and QH.SCENES = [{id, name, group, accent, music, sounds:{id:level}, layers:[[layerName, opts]]}].
   (function () {
     "use strict";
@@ -12531,6 +12783,106 @@
             ["cabin", {}],
           ],
           room: { shape: "oval", win: { w: 0.36, h: 0.68, y: 0.13 } },
+        },
+        {
+          id: "rooftop",
+          name: "Rooftop at dusk",
+          group: "Sky",
+          accent: "#ffb08a",
+          music: "focus",
+          sounds: { city: 0.26, wind: 0.14, chimes: 0.08 },
+          modes: { chimes: "t" },
+          layers: [
+            [
+              "sky",
+              {
+                stops: [
+                  [0, "#1c2250"],
+                  [0.3, "#3e3a74"],
+                  [0.52, "#8a5a8a"],
+                  [0.66, "#e0858a"],
+                  [0.76, "#ffb08a"],
+                  [1, "#ffcf9a"],
+                ],
+              },
+            ],
+            ["stars", { n: 90, y1: 0.28, a: 0.7 }],
+            ["moon", { x: 0.78, y: 0.2, r: 2.2, ha: 0.16 }],
+            [
+              "glow",
+              { x: 0.26, y: 0.68, r: 0.45, col: "#ffa060", a: 0.55 },
+            ],
+            [
+              "clouds",
+              {
+                n: 4,
+                y0: 0.3,
+                y1: 0.5,
+                w: 0.45,
+                lit: "#ffb0a0",
+                col: "#9a6a8a",
+                dark: "#5a4a7a",
+                a: 0.38,
+                speed: 0.006,
+                d: 0.04,
+              },
+            ],
+            [
+              "rtCity",
+              {
+                y: 0.74,
+                h: [5, 16],
+                w: [5, 11],
+                col: "#8a6a8e",
+                col2: "#9a7494",
+                sun: 0.28,
+                rim: "#ffb0a0",
+                rimA: 0.35,
+                lit: 0.14,
+                later: 0,
+                ws: 0.6,
+                haze: "#f0a090",
+                hazeA: 0.7,
+                d: 0.08,
+              },
+            ],
+            [
+              "rtCity",
+              {
+                y: 0.86,
+                h: [12, 32],
+                w: [8, 18],
+                col: "#1e1830",
+                col2: "#2a2040",
+                sun: 0.28,
+                rim: "#ff9a8a",
+                rimA: 0.5,
+                lit: 0.07,
+                later: 0.22,
+                ws: 0.8,
+                tanks: !0,
+                haze: "#5a3a5a",
+                hazeA: 0.45,
+                d: 0.18,
+              },
+            ],
+            ["rtWinOn", { span: 300, first: 3, d: 0.18 }],
+            [
+              "fog",
+              {
+                bands: [{ y: 0.74, h: 0.06, a: 0.16, sp: 0.003 }],
+                col: "#ffb0a0",
+                d: 0.2,
+              },
+            ],
+            ["birds", { col: "#2a2040", d: 0.3 }],
+            ["rtString", { a: [0.04, 0.33], b: [0.96, 0.36], loops: 3, sag: 0.07, n: 42, d: 0.5 }],
+            ["rtParapet", { y: 0.84, d: 0.6 }],
+            [
+              "rtPots",
+              { y: 0.84, list: [[0.12, 1.1, "leaf"], [0.18, 0.85, "grass"], [0.88, 1, "grass"]], d: 0.6 },
+            ],
+          ],
         },
         {
           id: "fireplace",

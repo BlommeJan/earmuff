@@ -88,9 +88,9 @@
  ],
  "home": {
   "title": "Earmuff: Lo-fi, Rain Sounds and Ambient Noise for Studying",
-  "description": "Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 45 living scenes. Pomodoro timer included, no sign-up, works offline.",
+  "description": "Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 46 living scenes. Pomodoro timer included, no sign-up, works offline.",
   "imageAlt": "Earmuff: a rainy café window at night with lo-fi and rain sounds",
-  "aboutIntro": "<h2>Lo-fi, rain and ambient sounds for studying</h2>\n<p>Earmuff is a free place to study, read and focus. Pick one of 45 living scenes, from a rainy café window to a night train or a campfire under the stars, then layer real ambient sounds the way you like them. Everything runs in your browser, with no account and no ads.</p>\n<h3>How to use it</h3>\n<ol><li>Press <em>Start listening</em>. The café scene starts with light rain, café chatter and lo-fi music.</li>\n<li>Open <em>Sounds</em> to add or remove sounds and set each volume. Save mixes you like.</li>\n<li>Open <em>Focus</em> for a Pomodoro timer with breaks and a short task list.</li>\n<li>Leave the screen alone and the controls fade away, so only the scene and the clock stay.</li></ol>",
+  "aboutIntro": "<h2>Lo-fi, rain and ambient sounds for studying</h2>\n<p>Earmuff is a free place to study, read and focus. Pick one of 46 living scenes, from a rainy café window to a night train or a campfire under the stars, then layer real ambient sounds the way you like them. Everything runs in your browser, with no account and no ads.</p>\n<h3>How to use it</h3>\n<ol><li>Press <em>Start listening</em>. The café scene starts with light rain, café chatter and lo-fi music.</li>\n<li>Open <em>Sounds</em> to add or remove sounds and set each volume. Save mixes you like.</li>\n<li>Open <em>Focus</em> for a Pomodoro timer with breaks and a short task list.</li>\n<li>Leave the screen alone and the controls fade away, so only the scene and the clock stay.</li></ol>",
   "music": "<p>Music is written live in your browser in eight moods: lo-fi beats, rainy jazz, café piano, village days, quiet caves, deep focus, night drift, snowfall. Or play your own songs from your device.</p>",
   "introText": "A little warmth for your focus. Background sounds without the feed."
  },
@@ -461,6 +461,17 @@
    "description": "Look out of a plane window over a sea of sunset clouds. Airplane cabin noise, one of the most popular sounds for sleep and focus.",
    "text": "A window seat above a sea of sunset clouds. Airplane cabin noise is a famously good sound for focus and sleep.",
    "starts": "plane cabin"
+  },
+  {
+   "slug": "rooftop-at-dusk",
+   "id": "rooftop",
+   "group": "Sky",
+   "name": "Rooftop at dusk",
+   "line": "City lights coming on under a pink sky",
+   "title": "Rooftop at Dusk Ambience",
+   "description": "Lean on a rooftop wall at dusk while the city lights come on under a pink and violet sky. A distant city hum, a soft wind, chimes now and then and calm focus music.",
+   "text": "A rooftop at dusk: string lights between two poles, potted plants on a brick wall, and the city beyond, its windows lighting up one by one as the sky fades from pink to deep blue.",
+   "starts": "distant city, wind, chimes now and then"
   },
   {
    "slug": "fireplace",
