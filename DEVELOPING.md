@@ -118,6 +118,11 @@ When the number of scenes, sounds or music moods changes, update: `README.md`, t
   13. Midnight synth (soft synthwave: pad, filtered arpeggio that comes and goes, pulsing bass, soft kick and snare, lead with late vibrato).
   - Also: README gallery shows all nine round 2 scenes; `tools/build.mjs` now counts scenes (not sounds) in README's "There are N of them" under Find your spot, and keeps the badge alt texts in step.
   - Next: the user reviews sheets and clips; then guitar; then one commit per approved item.
-- Remaining after that: step 11.
+  - Committed (with the user's approval to commit to dev, 2026-12-04, review of the art and music still to come): one commit per item on `step-9-station-dusk`, fast-forwarded into `dev`. Not on master.
+- **Group E (step 11): clock styles and position. Done on `step-11-clock-styles` (from `dev`), not committed, waiting for the user's approval.**
+  - Settings › Appearance (the clock switches moved there from On screen): Always show the clock, Show the date, 24-hour clock (digital only, hidden for analog), Clock (Digital, Analog), Clock style (Classic default, Clean, Italic, Stacked; or analog Minimal, Dots, Numerals, Ring as inline SVG without a second hand), Clock position (Top left default, Top centre, Top right, Centre, Bottom left, Bottom right). Saved as `set.clockType`, `set.digital`, `set.analog`, `set.clockPos`; unknown saved values fall back to the defaults.
+  - `clockPlace()` in `src/earmuff.src.js` positions `#clock` with a transform inside the free space (safe areas, above the bar, beside or above an open panel, clear of the intro box). It shrinks the clock down to 55 % if needed and hides it only when nothing fits (on phones, behind a tall open panel). A timer pill sharing the clock's corner moves below it; a toast that would cover the clock shows below it. The default (Classic, top left) sits exactly where it did before.
+  - Test: "clock styles and positions never overlap" checks all 8 styles x 6 positions, timer off and on, panel closed and open, at 1440x900, 1280x600, 390x844 and 844x390 by comparing rectangles, plus the intro box and a toast. `QHAPP.applySettings()` exists for it.
+- Remaining after that: nothing on the roadmap.
 
 Known, not fixed (outside step 0): the About card's "How to use it" still says the café scene is where you start, but new visitors now start on Mountain lake.

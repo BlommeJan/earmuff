@@ -19,3 +19,25 @@
 .acts{margin-top:10px}
 /* Phones: keep a clear gap between an open panel and the bottom bar */
 @media (width<=720px){#panel{bottom:calc(80px + var(--safe-b));max-height:min(calc(100dvh - 118px - var(--safe-b)),720px)}}
+
+/* Clock styles and positions (Settings > Appearance). The app places #clock with a transform
+   (translate + scale) so it never overlaps the bar, the timer pill, an open panel or the intro. */
+#clock{left:0;top:0;transform-origin:0 0;transition:opacity .9s var(--ease),transform .45s var(--ease)}
+@media (width<=720px){#clock{left:0;top:0}}
+#clock.nofit{opacity:0!important}
+#clock[data-align=c]{text-align:center}
+#clock[data-align=r]{text-align:right}
+#clock[data-align=c] #date{margin:10px 0 0}
+#clock[data-align=r] #date{margin:10px 4px 0 0}
+#clock[data-style=clean] #time{font-family:var(--sans);font-weight:400;letter-spacing:-.045em}
+#clock[data-style=italic] #time{font-style:italic;font-weight:400;letter-spacing:-.02em}
+#clock[data-style=stacked] #time{font-size:clamp(56px,8.4vw,104px);line-height:.86}
+#time .st{display:block}
+#dial{display:none;width:clamp(120px,13vw,190px);height:auto;overflow:visible;color:var(--ink);filter:drop-shadow(0 2px 14px #00000066)}
+#clock.analog #dial{display:block}
+#clock.analog[data-align=c] #dial{margin:0 auto}
+#clock.analog[data-align=r] #dial{margin-left:auto}
+#clock.analog #time{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#chips{transition:top .45s var(--ease)}
+@media (width<=720px){#clock[data-style=stacked] #time{font-size:clamp(52px,16vw,78px)}#dial{width:clamp(104px,30vw,132px)}}
+@media (prefers-reduced-motion:reduce){#clock,#chips{transition-duration:10ms}}

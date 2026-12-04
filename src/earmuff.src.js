@@ -15767,6 +15767,11 @@
           clock: !1,
           date: !0,
           h24: r,
+          // Clock look and place (Settings > Appearance); see CLOCK below for the allowed values.
+          clockType: "digital",
+          digital: "classic",
+          analog: "minimal",
+          clockPos: "tl",
           timerShow: !0,
           idle: 6,
         },
@@ -15809,6 +15814,14 @@
     } catch (e) {
       h = d(f, {});
     }
+    // Saved settings are untrusted: anything not in these lists falls back to the default.
+    const CLOCK = {
+      clockType: ["digital", "analog"],
+      digital: ["classic", "clean", "italic", "stacked"],
+      analog: ["minimal", "dots", "numerals", "ring"],
+      clockPos: ["tl", "tc", "tr", "c", "bl", "br"],
+    };
+    for (const k in CLOCK) CLOCK[k].includes(h.set[k]) || (h.set[k] = f.set[k]);
     let u = 0;
     function m() {
       (clearTimeout(u),
@@ -15822,6 +15835,7 @@
     function y(e) {
       const t = a("#toast");
       ((t.textContent = e),
+        toastPlace(),
         t.classList.add("on"),
         clearTimeout(p),
         (p = setTimeout(() => t.classList.remove("on"), 2600)));
@@ -15947,8 +15961,10 @@
             : R < 17.5 && C < 1 && ((C = Math.min(1, C + 0.1)), (A = t), z())));
     }
     addEventListener("resize", () => {
-      (clearTimeout(O), (O = setTimeout(z, 180)));
+      (clearTimeout(O), (O = setTimeout(z, 180)), clockPlace());
     });
+    // Web fonts change the clock's width when they arrive.
+    document.fonts && document.fonts.addEventListener("loadingdone", () => clockPlace());
     const W = {},
       j = [];
     function H(t) {
@@ -15992,17 +16008,164 @@
       );
     }
     let B = !1;
+    // == Clock styles and placement.
+    // The analog face: marks for the chosen style, then the hour and minute hands (no second hand).
+    function dialSvg(style) {
+      let s = "";
+      if ("ring" === style) {
+        s += '<circle r="46" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width=".8"/>';
+        for (let k = 0; k < 60; k++) {
+          const q = k % 5 == 0;
+          s +=
+            '<line y1="-46" y2="' + (q ? -39.5 : -43.5) + '" stroke="currentColor" stroke-width="' +
+            (q ? 1.5 : 0.6) + '" stroke-opacity="' + (q ? 0.9 : 0.5) + '" transform="rotate(' + 6 * k + ')"/>';
+        }
+      } else if ("dots" === style)
+        for (let k = 0; k < 12; k++)
+          s +=
+            '<circle cy="-44" r="' + (k % 3 ? 1.5 : 2.6) + '" fill="currentColor" fill-opacity="' +
+            (k % 3 ? 0.6 : 0.95) + '" transform="rotate(' + 30 * k + ')"/>';
+      else if ("numerals" === style)
+        [["12", 0, -37], ["3", 38, 0], ["6", 0, 38], ["9", -38, 0]].forEach(([t, x, y]) => {
+          s +=
+            '<text x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="central" fill="currentColor" font-family="Fraunces, Georgia, serif" font-weight="300" font-size="15">' +
+            t + "</text>";
+        });
+      const long = "minimal" === style;
+      return (
+        s +
+        '<line class="hh" y1="5" y2="' + (long ? -28 : -23) + '" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>' +
+        '<line class="mh" y1="7" y2="' + (long ? -44 : -34) + '" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<circle r="2.6" fill="var(--a)"/>'
+      );
+    }
+    let dialStyle = "";
+    // Applies type, style and position from settings to #clock, then redraws and places it.
+    function clockApply() {
+      const st = h.set,
+        ck = a("#clock"),
+        analog = "analog" === st.clockType,
+        style = analog ? st.analog : st.digital;
+      ck.classList.toggle("analog", analog);
+      ck.dataset.style = style;
+      ck.dataset.pos = st.clockPos;
+      ck.dataset.align = { tl: "l", bl: "l", tr: "r", br: "r" }[st.clockPos] || "c";
+      analog && dialStyle !== style && ((a("#dial").innerHTML = dialSvg(style)), (dialStyle = style));
+      D();
+    }
+    // Insets of the screen's safe area (notch, home bar), read once from env() through a hidden probe.
+    let safeProbe = null;
+    function safeArea() {
+      safeProbe ||
+        ((safeProbe = document.createElement("div")),
+        (safeProbe.style.cssText =
+          "position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"),
+        document.body.appendChild(safeProbe));
+      const c = getComputedStyle(safeProbe);
+      return { t: parseFloat(c.paddingTop) || 0, r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0 };
+    }
+    const hits = (p, q, g = 0) => p.x < q.x + q.w + g && q.x < p.x + p.w + g && p.y < q.y + q.h + g && q.y < p.y + p.h + g,
+      boxOf = (el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left, y: r.top, w: r.width, h: r.height };
+      };
+    let clockBox = null; // where the clock is drawn now (null when hidden), for the toast
+    // Places the clock in its chosen corner of the free space: away from the safe areas, the bottom
+    // bar, the timer pill, an open panel and the intro box. If it does not fit it shrinks, down to
+    // 55 %; if it still does not fit it hides. A timer pill sharing the clock's area moves below it.
+    function clockPlace() {
+      const ck = a("#clock"),
+        chips = a("#chips");
+      chips.style.top = "";
+      clockBox = null;
+      ck.classList.remove("nofit");
+      const w0 = ck.offsetWidth,
+        h0 = ck.offsetHeight;
+      if (!w0 || i.classList.contains("zen")) return;
+      const W = innerWidth,
+        H = innerHeight,
+        sa = safeArea(),
+        phone = W <= 720,
+        g = 14,
+        pos = h.set.clockPos,
+        row = pos[0],
+        col = pos[1] || "c";
+      let L = Math.max(phone ? 22 : 28, sa.l),
+        R = W - Math.max(phone ? 22 : 28, sa.r),
+        T = (phone ? 18 : 22) + sa.t,
+        Bm = H - 12 - sa.b;
+      // The bottom bar dips 14 px when idle; plan for its higher, awake position.
+      const dock = boxOf(a("#dock"));
+      i.classList.contains("idle") && (dock.y -= 14);
+      const obstacles = [dock];
+      Bm = Math.min(Bm, dock.y - g);
+      const panel = a("#panel");
+      if (i.classList.contains("panel-open")) {
+        // offset* ignore the panel's slide-in transform, so this is where it ends up.
+        const pb = { x: panel.offsetLeft, y: panel.offsetTop, w: panel.offsetWidth, h: panel.offsetHeight };
+        obstacles.push(pb);
+        phone ? (Bm = Math.min(Bm, pb.y - g)) : (R = Math.min(R, pb.x - g));
+      }
+      const intro = a("#intro");
+      intro.classList.contains("gone") || obstacles.push(boxOf(intro.querySelector(".box")));
+      const cb = boxOf(chips),
+        chipsOn = cb.w > 0 && cb.h > 0,
+        chipsTop = chipsOn && cb.y + cb.h / 2 < H / 2;
+      let found = null;
+      for (let sc = 1; sc >= 0.549 && !found; sc -= 0.05) {
+        const w = w0 * sc,
+          hh = h0 * sc;
+        const x = "l" === col ? L : "r" === col ? R - w : (L + R) / 2 - w / 2;
+        // Chips low on the screen (phones) stay below a clock that would reach them.
+        let bottom = Bm;
+        chipsOn && !chipsTop && "t" !== row && cb.x < x + w + 4 && x < cb.x + cb.w + 4 && (bottom = Math.min(bottom, cb.y - g));
+        const y = "t" === row ? T : "b" === row ? bottom - hh : (T + bottom) / 2 - hh / 2,
+          box = { x, y, w, h: hh };
+        if (x < L - 0.5 || x + w > R + 0.5 || y < T - 0.5 || y + hh > Bm + 0.5) continue;
+        if (obstacles.some((o) => hits(box, o, 4))) continue;
+        let chipsAt = null;
+        if (chipsOn && hits(box, cb, 4)) {
+          if (!chipsTop) continue;
+          // Timer pill at the top, sharing the clock's area: it goes below the clock.
+          chipsAt = y + hh + 12;
+          const moved = { x: cb.x, y: chipsAt, w: cb.w, h: cb.h };
+          if (moved.y + moved.h > Bm || obstacles.some((o) => hits(moved, o, 4))) continue;
+        }
+        found = { box, sc, chipsAt };
+      }
+      if (!found) return void ck.classList.add("nofit");
+      const { box, sc, chipsAt } = found;
+      ck.style.transform = "translate(" + box.x.toFixed(1) + "px," + box.y.toFixed(1) + "px) scale(" + sc.toFixed(2) + ")";
+      null != chipsAt && (chips.style.top = chipsAt.toFixed(1) + "px");
+      clockBox = box;
+      toastPlace();
+    }
+    // A toast that would cover the clock shows just below it instead.
+    function toastPlace() {
+      const t = a("#toast");
+      if ((t.style.top = "", !clockBox || i.classList.contains("no-clock"))) return;
+      const w = t.offsetWidth,
+        tb = { x: innerWidth / 2 - w / 2, y: t.offsetTop, w, h: t.offsetHeight };
+      hits(tb, clockBox, 6) && (t.style.top = (clockBox.y + clockBox.h + 10).toFixed(1) + "px");
+    }
     function D() {
       const e = new Date();
       let t = e.getHours();
       const l = String(e.getMinutes()).padStart(2, "0");
       let o = "";
-      (h.set.h24 || ((o = t < 12 ? "am" : "pm"), (t = t % 12 || 12)),
-        (a("#time").innerHTML =
-          (h.set.h24 ? String(t).padStart(2, "0") : t) +
-          ":" +
-          l +
-          (o ? "<small>" + o + "</small>" : "")));
+      h.set.h24 || ((o = t < 12 ? "am" : "pm"), (t = t % 12 || 12));
+      const hrs = h.set.h24 ? String(t).padStart(2, "0") : t,
+        ap = o ? "<small>" + o + "</small>" : "";
+      // Stacked shows hours above minutes; the others one line. Analog keeps this text for screen readers.
+      a("#time").innerHTML =
+        "stacked" === a("#clock").dataset.style
+          ? '<span class="st">' + hrs + '</span><span class="st">' + l + ap + "</span>"
+          : hrs + ":" + l + ap;
+      if (a("#clock").classList.contains("analog")) {
+        const m = e.getMinutes();
+        (a("#dial .hh").setAttribute("transform", "rotate(" + (((e.getHours() % 12) + m / 60) * 30).toFixed(1) + ")"),
+          a("#dial .mh").setAttribute("transform", "rotate(" + 6 * m + ")"));
+      }
       try {
         a("#date").textContent = new Intl.DateTimeFormat(void 0, {
           weekday: "long",
@@ -16012,6 +16175,7 @@
       } catch (t) {
         a("#date").textContent = e.toDateString();
       }
+      clockPlace();
     }
     let N = 0;
     function F() {
@@ -16051,7 +16215,7 @@
         i.classList.toggle("no-date", !e.date),
         a("#clock").classList.toggle("keep", !!e.clock),
         a("#chips").classList.toggle("keep", !!e.timerShow && Te.running),
-        D());
+        clockApply());
     }
     (g.addEventListener("pointerdown", (e) => {
       G = { x: e.clientX, y: e.clientY, t: performance.now() };
@@ -16114,6 +16278,7 @@
         t.setMix(h.mix),
         t.play(),
         a("#intro").classList.add("gone"),
+        clockPlace(),
         X(),
         F(),
         m());
@@ -16227,7 +16392,8 @@
         l("[data-panel]").forEach((e) =>
           e.setAttribute("aria-pressed", "false"),
         ),
-        F());
+        F(),
+        clockPlace());
     }
     function ie() {
       const t = le[ae];
@@ -16247,7 +16413,8 @@
         settings: Be,
         search: searchPanel,
       })[ae](l),
-        l.querySelectorAll("input[type=range]").forEach(ce));
+        l.querySelectorAll("input[type=range]").forEach(ce),
+        clockPlace());
     }
     function se(e, t) {
       if (!e) return void t();
@@ -17361,6 +17528,7 @@
         ),
         (a("#timerChip b").textContent = Ue(e)),
         (a("#timerChip span").textContent = Te.running ? Ce[t] : "Paused"),
+        clockPlace(),
         (document.title = Te.running ? Ue(e) + " " + Ce[t] : Pe),
         "focus" !== ae)
       )
@@ -17763,7 +17931,7 @@
           ],
           l.quality,
         ) +
-        '</div><div class="sec"><h3>On screen</h3><div class="card">' +
+        '</div><div class="sec"><h3>Appearance</h3><div class="card">' +
         fe(
           "sClock",
           "Always show the clock",
@@ -17771,7 +17939,55 @@
           l.clock,
         ) +
         fe("sDate", "Show the date", "", l.date) +
+        // 24-hour only means something for the digital clock; the row stays (hidden) so its handler has a target.
+        ("analog" === l.clockType ? "<div hidden>" : "<div>") +
         fe("s24", "24-hour clock", "", l.h24) +
+        "</div>" +
+        '</div><h3 style="margin-top:14px">Clock</h3>' +
+        n(
+          "ckt",
+          [
+            ["digital", "Digital"],
+            ["analog", "Analog"],
+          ],
+          l.clockType,
+        ) +
+        '<h3 style="margin-top:14px">Clock style</h3>' +
+        ("analog" === l.clockType
+          ? n(
+              "cks",
+              [
+                ["minimal", "Minimal"],
+                ["dots", "Dots"],
+                ["numerals", "Numerals"],
+                ["ring", "Ring"],
+              ],
+              l.analog,
+            )
+          : n(
+              "cks",
+              [
+                ["classic", "Classic"],
+                ["clean", "Clean"],
+                ["italic", "Italic"],
+                ["stacked", "Stacked"],
+              ],
+              l.digital,
+            )) +
+        '<h3 style="margin-top:14px">Clock position</h3>' +
+        n(
+          "ckp",
+          [
+            ["tl", "Top left"],
+            ["tc", "Top centre"],
+            ["tr", "Top right"],
+            ["c", "Centre"],
+            ["bl", "Bottom left"],
+            ["br", "Bottom right"],
+          ],
+          l.clockPos,
+        ) +
+        '</div><div class="sec"><h3>On screen</h3><div class="card">' +
         fe(
           "sTimer",
           "Always show the focus timer",
@@ -17898,6 +18114,18 @@
           (t) =>
             (t.onclick = () => {
               ((l.quality = t.dataset.q), (C = 1), m(), z(), re(() => Be(e)));
+            }),
+        ),
+        e.querySelectorAll("[data-ckt],[data-cks],[data-ckp]").forEach(
+          (t) =>
+            (t.onclick = () => {
+              const d = t.dataset;
+              (d.ckt && (l.clockType = d.ckt),
+                d.cks && (l["analog" === l.clockType ? "analog" : "digital"] = d.cks),
+                d.ckp && (l.clockPos = d.ckp),
+                m(),
+                K(),
+                re(() => Be(e)));
             }),
         ),
         e.querySelectorAll("[data-idle]").forEach(
@@ -18122,6 +18350,7 @@
         setScene: q,
         openPanel: oe,
         closePanel: ne,
+        applySettings: K, // re-applies h.set (tests change the clock this way)
         begin: ee,
         A: t,
         step: Q,

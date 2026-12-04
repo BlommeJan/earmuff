@@ -538,6 +538,76 @@ await check('offline reload works; played sounds play offline, unplayed do not',
   assert(!errors.length, errors.join('\n'));
 });
 
+// Step 11: every clock style in every position, with the timer pill off and on and a panel closed
+// and open, at three sizes plus a phone held sideways. Overlaps are found by comparing rectangles.
+const CLOCK_STYLES = [['digital', 'classic'], ['digital', 'clean'], ['digital', 'italic'], ['digital', 'stacked'],
+  ['analog', 'minimal'], ['analog', 'dots'], ['analog', 'numerals'], ['analog', 'ring']];
+const CLOCK_POS = ['tl', 'tc', 'tr', 'c', 'bl', 'br'];
+for (const [w, h] of [...VIEWPORTS, [844, 390]]) {
+  await check(`clock styles and positions never overlap at ${w}x${h}`, async () => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' });
+    const page = await ctx.newPage(); const errors = watch(page);
+    await page.goto(BASE + '/');
+    await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
+    // The intro box first: a clock that would cover it hides until the intro is gone.
+    const introBad = await page.evaluate(([styles, poses]) => {
+      const bad = [], box = (s) => document.querySelector(s).getBoundingClientRect();
+      const over = (a, b) => a.width && b.width && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      for (const [type, style] of styles) for (const pos of poses) {
+        Object.assign(window.QHAPP.st.set, { clockType: type, [type]: style, clockPos: pos });
+        window.QHAPP.applySettings();
+        const ck = document.querySelector('#clock');
+        if (!ck.classList.contains('nofit') && over(box('#clock'), box('#intro .box'))) bad.push(type + ' ' + style + ' ' + pos);
+      }
+      return bad;
+    }, [CLOCK_STYLES, CLOCK_POS]);
+    assert(!introBad.length, 'clock covers the intro: ' + introBad.slice(0, 5).join(', '));
+    await start(page);
+    const run = () => page.evaluate(([styles, poses]) => {
+      const bad = [], hidden = [], app = window.QHAPP;
+      const over = (a, b) => a.width && b.width && a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+      const visible = (el) => getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
+      for (const panel of [false, true]) {
+        panel ? app.openPanel('settings') : app.closePanel();
+        for (const [type, style] of styles) for (const pos of poses) {
+          Object.assign(app.st.set, { clockType: type, [type]: style, clockPos: pos });
+          app.applySettings();
+          const ck = document.querySelector('#clock'), c = ck.getBoundingClientRect(), tag = `${type} ${style} ${pos}${panel ? ' +panel' : ''}`;
+          if (ck.classList.contains('nofit')) { hidden.push(tag); continue; }
+          if (c.left < 0 || c.top < 0 || c.right > innerWidth || c.bottom > innerHeight) bad.push(tag + ' off screen');
+          const others = [['bar', document.querySelector('#dock')], ...[...document.querySelectorAll('#chips .chip')].filter(visible).map((e) => ['timer pill', e])];
+          if (panel) others.push(['panel', document.querySelector('#panel')]);
+          for (const [n, el] of others) if (over(c, el.getBoundingClientRect())) bad.push(tag + ' overlaps the ' + n);
+        }
+      }
+      app.closePanel();
+      return { bad, hidden };
+    }, [CLOCK_STYLES, CLOCK_POS]);
+    const off = await run();
+    // Start the focus timer so its pill shows, then check everything again.
+    await page.evaluate(() => window.QHAPP.openPanel('focus')); await page.click('#tGo'); await page.evaluate(() => window.QHAPP.closePanel());
+    assert(await page.evaluate(() => getComputedStyle(document.querySelector('#timerChip')).display !== 'none'), 'timer pill did not show');
+    const on = await run();
+    // A toast shown with the clock at top centre must not cover it.
+    const toast = await page.evaluate(async () => {
+      Object.assign(window.QHAPP.st.set, { clockType: 'digital', digital: 'classic', clockPos: 'tc' });
+      window.QHAPP.applySettings(); window.QHAPP.step(1);
+      const c = document.querySelector('#clock').getBoundingClientRect(), t = document.querySelector('#toast').getBoundingClientRect();
+      return document.querySelector('#clock').classList.contains('nofit') || !(c.left < t.right && t.left < c.right && c.top < t.bottom && t.top < c.bottom);
+    });
+    await page.screenshot({ path: join(SHOTS, `clock-tc-toast-${w}x${h}.png`) });
+    await ctx.close();
+    const bad = [...off.bad, ...on.bad];
+    assert(!bad.length, bad.length + ' overlaps, e.g. ' + bad.slice(0, 6).join('; '));
+    // With no panel open there is always room: the clock may only hide behind an open panel.
+    const hiddenClosed = [...off.hidden, ...on.hidden].filter((x) => !x.includes('+panel'));
+    assert(!hiddenClosed.length, 'clock hidden with no panel open: ' + hiddenClosed.slice(0, 6).join('; '));
+    assert(toast, 'toast covers the clock at top centre');
+    assert(!errors.length, errors.join('\n'));
+    console.log(`        ${w}x${h}: hidden only behind an open panel in ${[...off.hidden, ...on.hidden].length} of 192 cases`);
+  });
+}
+
 if (ROOT === repo) await check('update from the deployed version (origin/master) gets the new code', async () => {
   const old = mkdtempSync(join(tmpdir(), 'earmuff-old-'));
   execSync(`git -C "${repo}" archive origin/master | tar -x -C "${old}"`);
