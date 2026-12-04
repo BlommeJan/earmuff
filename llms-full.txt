@@ -1,6 +1,6 @@
 # Earmuff: full description
 
-Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 44 living scenes. Pomodoro timer included, no sign-up, works offline.
+Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 45 living scenes. Pomodoro timer included, no sign-up, works offline.
 
 Website: https://earmuff.xyz/
 
@@ -192,6 +192,12 @@ A log cabin glowing in the snow on a winter night. Wind outside and a crackling 
 URL: https://earmuff.xyz/snowy-forest-walk/
 
 A trodden path winds into snowy pines while a low winter sun glows through the trees and snow keeps falling. Starts with: footsteps in snow, wind, rustling leaves.
+
+### Autumn porch (Nature)
+
+URL: https://earmuff.xyz/autumn-porch/
+
+A wooden porch at golden hour: a rocking chair with a plaid blanket, a cup of tea, pumpkins by the post, and orange trees beyond the railing with leaves drifting down. Starts with: rustling leaves, wind, birds now and then.
 
 ### Sunset beach (Nature)
 

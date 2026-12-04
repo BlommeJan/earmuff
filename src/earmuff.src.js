@@ -9488,6 +9488,452 @@
       }
     };
   })(),
+  (function () {
+    "use strict";
+    const QH = window.QH,
+      BAKE = QH.BAKE,
+      { lin, rad, rgba, texture, shade } = QH,
+      { glowAt, pool, leaf } = QH.R2,
+      TAU = QH.TAU;
+
+    // ---- Autumn porch ----
+    // The sun is low, behind the view, so the porch is back-lit: the wood is in warm shadow and every
+    // edge that faces the sun gets a thin amber rim. P holds the shared lines (fractions of H).
+    const P = { beam: 0.075, rail: 0.655, floor: 0.79, sunX: 0.6, sunY: 0.5 },
+      WOOD = "#3c2416",
+      RIM = "#ffb35a";
+    const rimTo = (x) => (x < P.sunX ? 1 : -1); // which side of a thing faces the sun
+
+    // The porch frame: ceiling boards and a beam across the top, two posts with corner braces, and the
+    // railing with its balusters. One plane, drawn over the view.
+    BAKE.pcPorch = (ctx, W, H, p, S, rnd) => {
+      const u = S.U,
+        yb = P.beam * H,
+        yr = P.rail * H,
+        yf = P.floor * H,
+        pw = 4.2 * u,
+        posts = [0.045 * W, 0.955 * W];
+      // Ceiling: boards seen from below, darkest at the top.
+      ctx.fillStyle = lin(ctx, 0, 0, 0, yb, [
+        [0, "#1a0f08"],
+        [1, "#3a2416"],
+      ]);
+      ctx.fillRect(0, 0, W, yb);
+      ctx.strokeStyle = rgba("#000", 0.35);
+      ctx.lineWidth = 0.2 * u;
+      for (let y = 1.6 * u; y < yb; y += 1.6 * u) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+      // The beam, lit along its lower edge by the light bouncing off the floor.
+      ctx.fillStyle = lin(ctx, 0, yb, 0, yb + 3.4 * u, [
+        [0, "#24150c"],
+        [0.8, WOOD],
+        [1, "#6a4024"],
+      ]);
+      ctx.fillRect(0, yb, W, 3.4 * u);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, yb + 3.4 * u);
+      ctx.clip();
+      texture(ctx, 0.14, u / 8);
+      ctx.restore();
+      // A soft shadow under the beam.
+      ctx.fillStyle = lin(ctx, 0, yb + 3.4 * u, 0, yb + 6 * u, [
+        [0, "#000", 0.25],
+        [1, "#000", 0],
+      ]);
+      ctx.fillRect(0, yb + 3.4 * u, W, 2.6 * u);
+      // Railing: top rail, bottom rail and balusters between the posts.
+      const x0 = posts[0] + pw / 2,
+        x1 = posts[1] - pw / 2,
+        rh = 1.6 * u,
+        yb2 = yf - 2.4 * u;
+      const bal = 1.1 * u,
+        gap = 2.6 * u;
+      for (let x = x0 + gap; x < x1 - bal; x += bal + gap) {
+        ctx.fillStyle = lin(ctx, x, 0, x + bal, 0, [
+          [0, rimTo(x) > 0 ? "#2a190e" : "#7a4a26"],
+          [0.5, WOOD],
+          [1, rimTo(x) > 0 ? "#7a4a26" : "#2a190e"],
+        ]);
+        ctx.fillRect(x, yr + rh, bal, yb2 - yr - rh);
+      }
+      for (const [y, h] of [
+        [yr, rh],
+        [yb2, 1.2 * u],
+      ]) {
+        ctx.fillStyle = lin(ctx, 0, y, 0, y + h, [
+          [0, RIM],
+          [0.25, "#6a4024"],
+          [1, "#24150c"],
+        ]);
+        ctx.fillRect(x0, y, x1 - x0, h);
+      }
+      // Sun glow bleeding round the balusters, strongest near the sun.
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.fillStyle = rad(ctx, P.sunX * W, yr, 0, 0.35 * W, [
+        [0, "#ffb060", 0.25],
+        [1, "#ffb060", 0],
+      ]);
+      ctx.fillRect(x0, yr, x1 - x0, yb2 - yr);
+      ctx.restore();
+      // Posts with braces into the beam.
+      for (const x of posts) {
+        const side = rimTo(x);
+        ctx.fillStyle = lin(ctx, x - pw / 2, 0, x + pw / 2, 0, [
+          [0, side < 0 ? "#8a5428" : "#1e120a"],
+          [side < 0 ? 0.12 : 0.85, WOOD],
+          [1, side > 0 ? "#8a5428" : "#1e120a"],
+        ]);
+        ctx.fillRect(x - pw / 2, yb, pw, H - yb);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x - pw / 2, yb, pw, H - yb);
+        ctx.clip();
+        texture(ctx, 0.16, u / 8);
+        ctx.restore();
+        // Brace: a short diagonal from post to beam, on the inner side.
+        const bx = x + side * (pw / 2),
+          by = yb + 3.4 * u,
+          L = 7 * u;
+        ctx.fillStyle = WOOD;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + side * L, by);
+        ctx.lineTo(bx + side * L, by + 1.2 * u);
+        ctx.lineTo(bx, by + L + 1.2 * u);
+        ctx.lineTo(bx, by + L);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = rgba(RIM, 0.45);
+        ctx.lineWidth = 0.25 * u;
+        ctx.beginPath();
+        ctx.moveTo(bx + side * L, by + 1.2 * u);
+        ctx.lineTo(bx, by + L + 1.2 * u);
+        ctx.stroke();
+      }
+    };
+
+    // The floor boards, with the sun through the balusters laid across them as long warm stripes, and
+    // a few fallen leaves.
+    BAKE.pcFloor = (ctx, W, H, p, S, rnd) => {
+      const u = S.U,
+        yf = P.floor * H,
+        sx = P.sunX * W;
+      ctx.fillStyle = lin(ctx, 0, yf, 0, H, [
+        [0, "#6a4428"],
+        [0.25, "#4a2e1a"],
+        [1, "#24160c"],
+      ]);
+      ctx.fillRect(0, yf, W, H - yf);
+      // Boards: horizontal joints, wider apart as they come closer.
+      ctx.strokeStyle = rgba("#000", 0.35);
+      ctx.lineWidth = 0.2 * u;
+      for (let i = 1, y = yf; y < H; i++) {
+        y = yf + (H - yf) * Math.pow(i / 9, 1.35);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+        // Butt joints staggered along each board.
+        for (let x = rnd() * 30 * u; x < W; x += (22 + 20 * rnd()) * u) {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x, y - (H - yf) * 0.06 * Math.pow(i / 9, 0.35));
+          ctx.stroke();
+        }
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, yf, W, H - yf);
+      ctx.clip();
+      texture(ctx, 0.12, u / 6);
+      // Sun stripes: each gap between balusters throws a band of light towards us, fanning out.
+      ctx.globalCompositeOperation = "screen";
+      const bal = 1.1 * u,
+        gap = 2.6 * u,
+        x0 = 0.045 * W + 2.1 * u,
+        x1 = 0.955 * W - 2.1 * u;
+      for (let x = x0 + gap; x < x1; x += bal + gap) {
+        const xa = x - gap,
+          xb = x,
+          k = (H - yf) / (yf - P.sunY * H) * 1.2,
+          d = Math.abs(x - sx) / W,
+          a = 0.16 * Math.max(0, 1 - 1.6 * d);
+        if (a <= 0.005) continue;
+        ctx.fillStyle = lin(ctx, 0, yf, 0, H, [
+          [0, "#ffc070", a],
+          [1, "#ffc070", a * 0.25],
+        ]);
+        ctx.beginPath();
+        ctx.moveTo(xa, yf);
+        ctx.lineTo(xb, yf);
+        ctx.lineTo(xb + (xb - sx) * k, H);
+        ctx.lineTo(xa + (xa - sx) * k, H);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+      // Fallen leaves.
+      const cols = ["#c4472c", "#d9682f", "#e3963a", "#b5532a", "#e8b84a"];
+      for (let i = 0; i < (p.leaves || 16); i++) {
+        const x = (0.08 + 0.84 * rnd()) * W,
+          y = yf + (0.1 + 0.85 * rnd()) * (H - yf),
+          s = (0.8 + 0.8 * ((y - yf) / (H - yf))) * u;
+        if (Math.abs(x - 0.5 * W) < 14 * u && y > 0.88 * H) continue; // keep the control bar clear
+        leaf(ctx, x, y, rnd() * TAU, 2.2 * s, 0.9 * s, cols[(rnd() * cols.length) | 0], { bend: 0.15 });
+      }
+    };
+
+    // A rocking chair, seen from the side, with a plaid blanket over its arm.
+    BAKE.pcChair = (ctx, W, H, p, S) => {
+      const u = S.U,
+        k = (p.s || 1) * u,
+        x = p.x * W,
+        y = (p.y || 0.9) * H,
+        side = rimTo(x),
+        line = (pts, w, col) => {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = w;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          pts.forEach(([a, b], i) => (i ? ctx.lineTo(x + a * k, y + b * k) : ctx.moveTo(x + a * k, y + b * k)));
+          ctx.stroke();
+        },
+        rim = (pts, w) => {
+          ctx.save();
+          ctx.translate(side * 0.35 * k, -0.2 * k);
+          line(pts, w * 0.4, rgba(RIM, 0.6));
+          ctx.restore();
+        };
+      // Shadow on the boards.
+      ctx.save();
+      ctx.translate(x, y + 0.5 * k);
+      ctx.scale(1, 0.18);
+      ctx.fillStyle = rad(ctx, 0, 0, 0, 14 * k, [
+        [0, "#000", 0.45],
+        [1, "#000", 0],
+      ]);
+      ctx.fillRect(-14 * k, -14 * k, 28 * k, 28 * k);
+      ctx.restore();
+      const dark = "#2a190e",
+        mid = "#4a2e1a";
+      // Rocker: a long shallow curve.
+      ctx.strokeStyle = dark;
+      ctx.lineWidth = 1.4 * k;
+      ctx.beginPath();
+      ctx.moveTo(x - 12 * k, y - 2.4 * k);
+      ctx.quadraticCurveTo(x, y + 1.2 * k, x + 11 * k, y - 1.6 * k);
+      ctx.stroke();
+      ctx.strokeStyle = rgba(RIM, 0.5);
+      ctx.lineWidth = 0.4 * k;
+      ctx.beginPath();
+      ctx.moveTo(x - 12 * k, y - 3 * k);
+      ctx.quadraticCurveTo(x, y + 0.6 * k, x + 11 * k, y - 2.2 * k);
+      ctx.stroke();
+      // Legs, seat, back and arm.
+      line([[7, -0.8], [7, -12]], 1.3 * k, mid); // front leg
+      line([[-7, -0.6], [-9.5, -12]], 1.3 * k, mid); // back leg
+            line([[-10, -12.5], [8.5, -12]], 2 * k, mid); // seat
+      line([[7, -12], [7.5, -21], [-11.5, -22]], 1.2 * k, mid); // arm support and arm rest
+      // The back: a broad, slightly curved panel seen edge-on, with a rounded top rail.
+      ctx.fillStyle = lin(ctx, x - 15 * k, 0, x - 9 * k, 0, [
+        [0, dark],
+        [1, mid],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(x - 10.4 * k, y - 13 * k);
+      ctx.quadraticCurveTo(x - 11.6 * k, y - 24 * k, x - 15.4 * k, y - 34.5 * k);
+      ctx.quadraticCurveTo(x - 13.4 * k, y - 35.6 * k, x - 12.4 * k, y - 34 * k);
+      ctx.quadraticCurveTo(x - 9.6 * k, y - 24 * k, x - 8.6 * k, y - 13 * k);
+      ctx.closePath();
+      ctx.fill();
+      rim([[-13, -34], [-8.8, -13], [8.5, -12]], 1.4 * k);
+      rim([[7.5, -21], [-11.5, -22]], 1.2 * k);
+      // The blanket folded over the arm and down the side: plaid in red and cream.
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x - 6 * k, y - 23 * k);
+      ctx.quadraticCurveTo(x + 1 * k, y - 25 * k, x + 4.5 * k, y - 22 * k);
+      ctx.lineTo(x + 5.5 * k, y - 10 * k);
+      ctx.quadraticCurveTo(x + 2 * k, y - 8 * k, x - 1 * k, y - 10.5 * k);
+      ctx.quadraticCurveTo(x - 3 * k, y - 16 * k, x - 6 * k, y - 23 * k);
+      ctx.closePath();
+      ctx.fillStyle = lin(ctx, x - 6 * k, 0, x + 5 * k, 0, [
+        [0, "#6a1e1a"],
+        [0.7, "#a3352a"],
+        [1, side > 0 ? "#d8653e" : "#5a1a16"],
+      ]);
+      ctx.fill();
+      ctx.clip();
+      ctx.strokeStyle = rgba("#f0dcc0", 0.35);
+      ctx.lineWidth = 0.5 * k;
+      for (let i = -8; i < 8; i += 2.4) {
+        ctx.beginPath();
+        ctx.moveTo(x + i * k, y - 26 * k);
+        ctx.lineTo(x + (i + 1) * k, y - 6 * k);
+        ctx.stroke();
+      }
+      for (let j = -24; j < -8; j += 3) {
+        ctx.beginPath();
+        ctx.moveTo(x - 8 * k, y + j * k);
+        ctx.lineTo(x + 8 * k, y + (j + 0.6) * k);
+        ctx.stroke();
+      }
+      texture(ctx, 0.2, k / 6);
+      ctx.restore();
+      // Fringe.
+      ctx.strokeStyle = rgba("#e8d0b0", 0.6);
+      ctx.lineWidth = 0.2 * k;
+      for (let i = 0; i < 6; i++) {
+        const fx = x + (-0.6 + 1.1 * i) * k,
+          fy = y - (10.2 - 0.3 * Math.sin(i)) * k;
+        ctx.beginPath();
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(fx + 0.2 * k, fy + 1.1 * k);
+        ctx.stroke();
+      }
+    };
+
+    // A small round side table with a cup of tea on a saucer.
+    BAKE.pcTable = (ctx, W, H, p, S) => {
+      const u = S.U,
+        k = (p.s || 1) * u,
+        x = p.x * W,
+        y = (p.y || 0.88) * H,
+        side = rimTo(x);
+      ctx.save();
+      ctx.translate(x, y + 0.3 * k);
+      ctx.scale(1, 0.2);
+      ctx.fillStyle = rad(ctx, 0, 0, 0, 7 * k, [
+        [0, "#000", 0.45],
+        [1, "#000", 0],
+      ]);
+      ctx.fillRect(-7 * k, -7 * k, 14 * k, 14 * k);
+      ctx.restore();
+      // Pedestal and feet.
+      ctx.fillStyle = lin(ctx, x - k, 0, x + k, 0, [
+        [0, side < 0 ? "#7a4a26" : "#24150c"],
+        [0.5, WOOD],
+        [1, side > 0 ? "#7a4a26" : "#24150c"],
+      ]);
+      ctx.fillRect(x - 0.7 * k, y - 13 * k, 1.4 * k, 12 * k);
+      ctx.strokeStyle = WOOD;
+      ctx.lineWidth = 1 * k;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x - 4.5 * k, y);
+      ctx.quadraticCurveTo(x - 1 * k, y - 0.5 * k, x, y - 2.5 * k);
+      ctx.quadraticCurveTo(x + 1 * k, y - 0.5 * k, x + 4.5 * k, y);
+      ctx.stroke();
+      // Top: a thin disc seen nearly edge-on.
+      ctx.fillStyle = lin(ctx, 0, y - 14.4 * k, 0, y - 12.6 * k, [
+        [0, "#8a5a32"],
+        [0.4, "#5a3820"],
+        [1, "#24150c"],
+      ]);
+      ctx.beginPath();
+      ctx.ellipse(x, y - 13.6 * k, 6.5 * k, 1.1 * k, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillRect(x - 6.5 * k, y - 13.6 * k, 13 * k, 0.8 * k);
+      ctx.strokeStyle = rgba(RIM, 0.55);
+      ctx.lineWidth = 0.25 * k;
+      ctx.beginPath();
+      ctx.ellipse(x, y - 13.6 * k, 6.5 * k, 1.1 * k, 0, Math.PI, TAU);
+      ctx.stroke();
+      // Saucer and cup.
+      const cy = y - 14.4 * k;
+      ctx.fillStyle = "#d8d0c4";
+      ctx.beginPath();
+      ctx.ellipse(x, cy, 2.8 * k, 0.6 * k, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = lin(ctx, x - 1.6 * k, 0, x + 1.6 * k, 0, [
+        [0, side < 0 ? "#fff0dc" : "#9a8e80"],
+        [0.5, "#e6ded2"],
+        [1, side > 0 ? "#fff0dc" : "#9a8e80"],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(x - 1.7 * k, cy - 3 * k);
+      ctx.lineTo(x + 1.7 * k, cy - 3 * k);
+      ctx.quadraticCurveTo(x + 1.6 * k, cy - 0.2 * k, x, cy - 0.2 * k);
+      ctx.quadraticCurveTo(x - 1.6 * k, cy - 0.2 * k, x - 1.7 * k, cy - 3 * k);
+      ctx.fill();
+      ctx.strokeStyle = "#cfc6b8";
+      ctx.lineWidth = 0.4 * k;
+      ctx.beginPath();
+      ctx.arc(x + 2 * k, cy - 1.9 * k, 0.75 * k, -1.4, 1.4);
+      ctx.stroke();
+      ctx.fillStyle = "#7a4a22";
+      ctx.beginPath();
+      ctx.ellipse(x, cy - 3 * k, 1.6 * k, 0.35 * k, 0, 0, TAU);
+      ctx.fill();
+    };
+
+    // Pumpkins by the post: ribbed, back-lit, with curly stems.
+    BAKE.pcPumpkins = (ctx, W, H, p, S, rnd) => {
+      const u = S.U;
+      for (const [fx, fy, s, col] of p.list) {
+        const x = fx * W,
+          y = fy * H,
+          r = s * u,
+          side = rimTo(x);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(1, 0.2);
+        ctx.fillStyle = rad(ctx, 0, 0, 0, 1.6 * r, [
+          [0, "#000", 0.45],
+          [1, "#000", 0],
+        ]);
+        ctx.fillRect(-1.6 * r, -1.6 * r, 3.2 * r, 3.2 * r);
+        ctx.restore();
+        const ribs = 5;
+        for (let i = 0; i < ribs; i++) {
+          const t = (i + 0.5) / ribs - 0.5,
+            rx = r * (0.55 - Math.abs(t) * 0.3),
+            ox = t * 1.25 * r;
+          ctx.fillStyle = lin(ctx, x + ox - rx, 0, x + ox + rx, 0, [
+            [0, shade(col, side < 0 ? 0.1 : -0.35)],
+            [0.5, shade(col, -0.05 + 0.15 * (0.5 - Math.abs(t)))],
+            [1, shade(col, side > 0 ? 0.1 : -0.35)],
+          ]);
+          ctx.beginPath();
+          ctx.ellipse(x + ox, y - 0.72 * r, rx, 0.72 * r, 0, 0, TAU);
+          ctx.fill();
+        }
+        // Shade at the bottom, a rim of sun on the near-sun side.
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(x, y - 0.72 * r, 1.05 * r, 0.74 * r, 0, 0, TAU);
+        ctx.clip();
+        ctx.fillStyle = lin(ctx, 0, y - 1.4 * r, 0, y, [
+          [0, "#000", 0],
+          [1, "#000", 0.4],
+        ]);
+        ctx.fillRect(x - 1.2 * r, y - 1.5 * r, 2.4 * r, 1.6 * r);
+        ctx.globalCompositeOperation = "screen";
+        ctx.fillStyle = rad(ctx, x - side * 0.9 * r, y - 1.1 * r, 0, 0.8 * r, [
+          [0, RIM, 0.45],
+          [1, RIM, 0],
+        ]);
+        ctx.fillRect(x - 1.2 * r, y - 1.5 * r, 2.4 * r, 1.6 * r);
+        ctx.globalCompositeOperation = "source-over";
+        texture(ctx, 0.15, r / 40);
+        ctx.restore();
+        ctx.strokeStyle = "#4a3a1c";
+        ctx.lineWidth = 0.16 * r;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x, y - 1.36 * r);
+        ctx.quadraticCurveTo(x + 0.05 * r, y - 1.7 * r, x + 0.25 * r * (rnd() < 0.5 ? 1 : -1), y - 1.75 * r);
+        ctx.stroke();
+      }
+    };
+  })(),
   // == Scenes: QH.GROUPS and QH.SCENES = [{id, name, group, accent, music, sounds:{id:level}, layers:[[layerName, opts]]}].
   (function () {
     "use strict";
@@ -11539,6 +11985,113 @@
               },
             ],
             ["snow", { n: 70, wind: 0.07, size: 1.5, speed: 1.1, d: 0.9 }],
+          ],
+        },
+        {
+          id: "porch",
+          name: "Autumn porch",
+          group: "Nature",
+          accent: "#ffb35a",
+          music: "lofi",
+          sounds: { trees: 0.3, wind: 0.14, birds: 0.16 },
+          modes: { birds: "t" },
+          layers: [
+            [
+              "sky",
+              {
+                stops: [
+                  [0, "#5c5a86"],
+                  [0.3, "#c9857a"],
+                  [0.55, "#f2a865"],
+                  [0.7, "#ffd08a"],
+                  [1, "#f6c88e"],
+                ],
+              },
+            ],
+            [
+              "clouds",
+              {
+                n: 6,
+                y0: 0.12,
+                y1: 0.36,
+                w: 0.4,
+                lit: "#ffc890",
+                col: "#c88a86",
+                dark: "#8a6a86",
+                a: 0.75,
+                speed: 0.008,
+                d: 0.04,
+              },
+            ],
+            [
+              "sun",
+              { x: 0.6, y: 0.5, r: 5, col: "#fff2d0", halo: "#ffab55", ha: 0.75 },
+            ],
+            [
+              "mountains",
+              {
+                y: 0.52,
+                h: 0.08,
+                col: "#b97a6a",
+                top: "#d79a7e",
+                sharp: 0.25,
+                facets: !1,
+                haze: "#e6a878",
+                mist: 0.5,
+                mistCol: "#f2b880",
+                d: 0.04,
+              },
+            ],
+            [
+              "trees",
+              {
+                kind: "round",
+                y: 0.6,
+                h: [5, 9],
+                n: 70,
+                cols: ["#c47a4a", "#d0905a", "#b86a42"],
+                lit: !1,
+                dark: !1,
+                haze: "#eeb47e",
+                hazeA: 0.55,
+                d: 0.08,
+              },
+            ],
+            [
+              "trees",
+              {
+                kind: "round",
+                y: 0.71,
+                h: [10, 17],
+                n: 30,
+                cols: ["#c4472c", "#d9682f", "#e3963a", "#b5532a", "#e8b84a"],
+                lit: "#ffd58a",
+                avoid: [0.6, 0.14, 0.5],
+                d: 0.15,
+              },
+            ],
+            ["ground", { y: 0.72, col: "#b87a3e", col2: "#7a4a22", d: 0.15 }],
+            ["rays", { x: 0.6, y: 0.48, n: 9, i: 0.16, col: "#ffe0a8", d: 0.2 }],
+            ["pcPorch", { d: 0.5 }],
+            ["pcFloor", { leaves: 16, d: 0.55 }],
+            [
+              "pcPumpkins",
+              {
+                list: [
+                  [0.87, 0.87, 5.4, "#e07a28"],
+                  [0.915, 0.895, 3.8, "#d0662a"],
+                  [0.83, 0.9, 3, "#e8a040"],
+                ],
+                d: 0.6,
+              },
+            ],
+            ["pcChair", { x: 0.2, y: 0.93, s: 1.2, d: 0.6 }],
+            ["pcTable", { x: 0.36, y: 0.9, s: 1.15, d: 0.6 }],
+            [
+              "smoke",
+              { x: 0.36, y: 0.715, rate: 3, life: 4, rise: 10, size: 1.1, a: 0.12, d: 0.6 },
+            ],
+            ["drift", { kind: "leaf", n: 14, d: 0.7 }],
           ],
         },
         {
