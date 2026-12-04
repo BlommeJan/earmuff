@@ -1,6 +1,6 @@
 # Earmuff: full description
 
-Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 41 living scenes. Pomodoro timer included, no sign-up, works offline.
+Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 42 living scenes. Pomodoro timer included, no sign-up, works offline.
 
 Website: https://earmuff.xyz/
 
@@ -126,6 +126,12 @@ Snowy peaks reflected in a still lake at dawn, with mist on the water and birds 
 URL: https://earmuff.xyz/lighthouse/
 
 A lighthouse on a dark headland, its beam sweeping across the sea. Waves and wind with a boat creaking somewhere out there. Starts with: ocean waves, wind, creaking boat.
+
+### Harbour at dawn (Water)
+
+URL: https://earmuff.xyz/harbour-at-dawn/
+
+A small harbour at first light: a hill town, a harbour light, boats moored on still water and a wooden jetty with a lantern still on. Starts with: waves, gulls now and then, boat now and then, wind.
 
 ### Misty pines (Nature)
 

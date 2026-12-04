@@ -8619,6 +8619,351 @@
         });
     };
   })(),
+  (function () {
+    "use strict";
+    const QH = window.QH,
+      BAKE = QH.BAKE,
+      { lin, rad, rgba, texture, shade } = QH,
+      { glowAt } = QH.R2,
+      TAU = QH.TAU;
+
+    // ---- Harbour at dawn ----
+    // A hill town on a headland at the left: stacked houses, a church spire, a few windows still lit.
+    // p.lx: where the sun is (fraction of the width), so walls facing it catch pink light.
+    BAKE.hbTown = (ctx, W, H, p, S, rnd) => {
+      const u = S.U,
+        base = p.y * H,
+        x1 = p.x1 * W,
+        lx = (p.lx || 0.7) * W;
+      // The hill.
+      ctx.fillStyle = lin(ctx, 0, base - 9 * u, 0, base, [
+        [0, "#8d7f9e"],
+        [1, "#6f6888"],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(-0.05 * W, base);
+      ctx.lineTo(-0.05 * W, base - 8 * u);
+      ctx.bezierCurveTo(0.1 * W, base - 11 * u, 0.22 * W, base - 7 * u, x1, base);
+      ctx.fill();
+      // Houses climbing the hill, back rows first.
+      const hill = (x) => {
+        const t = Math.min(1, Math.max(0, (x + 0.05 * W) / (x1 + 0.05 * W)));
+        return base - (8 + 2.5 * Math.sin(Math.PI * t * 0.9)) * u * (1 - t * t * 0.9);
+      };
+      for (let row = 0; row < 3; row++)
+        for (let x = -0.04 * W + row * 1.4 * u; x < x1 - 5 * u; x += (3.2 + 2.2 * rnd()) * u) {
+          const hw = (2.4 + 1.6 * rnd()) * u,
+            hh = (2.6 + 2 * rnd()) * u,
+            gy = hill(x) + (row * 2.6 + 1.2) * u,
+            col = ["#e8c4c0", "#d8b0b4", "#f0d2c0", "#c9a8b8", "#e2bcae"][(rnd() * 5) | 0],
+            facing = x + hw / 2 < lx;
+          ctx.fillStyle = shade(col, row * -0.08 - 0.12);
+          ctx.fillRect(x, gy - hh, hw, hh);
+          // Lit side of the house towards the sun.
+          ctx.fillStyle = rgba("#ffd4b8", facing ? 0.35 : 0.1);
+          ctx.fillRect(x + (facing ? hw * 0.6 : 0), gy - hh, hw * 0.4, hh);
+          // Roof.
+          ctx.fillStyle = shade("#8a5a64", -0.1 * row);
+          ctx.beginPath();
+          ctx.moveTo(x - 0.3 * u, gy - hh);
+          ctx.lineTo(x + hw / 2, gy - hh - 1.2 * u);
+          ctx.lineTo(x + hw + 0.3 * u, gy - hh);
+          ctx.fill();
+          // Windows: dark, a few still warm from the night.
+          for (let wy = gy - hh + 0.9 * u; wy < gy - 0.8 * u; wy += 1.3 * u)
+            for (let wx = x + 0.5 * u; wx < x + hw - 0.7 * u; wx += 1.1 * u) {
+              const lit = rnd() < 0.12;
+              ctx.fillStyle = lit ? "#ffd08a" : rgba("#4a3a50", 0.55);
+              ctx.fillRect(wx, wy, 0.45 * u, 0.6 * u);
+              if (lit) glowAt(ctx, "#ffc070", wx + 0.2 * u, wy + 0.3 * u, 1.4 * u, 0.35);
+            }
+        }
+      // Church spire near the top.
+      const sx = 0.11 * W,
+        sy = hill(sx) - 1 * u;
+      ctx.fillStyle = "#c9a8b4";
+      ctx.fillRect(sx, sy - 9 * u, 2.2 * u, 9 * u);
+      ctx.fillStyle = rgba("#ffd4b8", 0.35);
+      ctx.fillRect(sx + 1.3 * u, sy - 9 * u, 0.9 * u, 9 * u);
+      ctx.fillStyle = "#7d5866";
+      ctx.beginPath();
+      ctx.moveTo(sx - 0.3 * u, sy - 9 * u);
+      ctx.lineTo(sx + 1.1 * u, sy - 15 * u);
+      ctx.lineTo(sx + 2.5 * u, sy - 9 * u);
+      ctx.fill();
+      // Harbour wall along the water's edge.
+      ctx.fillStyle = lin(ctx, 0, base - 1.4 * u, 0, base, [
+        [0, "#a08f9e"],
+        [1, "#6e6380"],
+      ]);
+      ctx.fillRect(-0.05 * W, base - 1.4 * u, x1 + 0.05 * W - 4 * u, 1.4 * u);
+      // Morning haze over the town.
+      ctx.fillStyle = lin(ctx, 0, base - 20 * u, 0, base, [
+        [0, "#f4c4bc", 0],
+        [1, "#f4c4bc", 0.3],
+      ]);
+      ctx.fillRect(-0.05 * W, base - 20 * u, x1 + 0.1 * W, 20 * u);
+    };
+
+    // A stone breakwater on the right with a small harbour light at its end.
+    BAKE.hbPier = (ctx, W, H, p, S) => {
+      const u = S.U,
+        y = p.y * H,
+        x0 = p.x0 * W;
+      ctx.fillStyle = lin(ctx, 0, y - 1.6 * u, 0, y, [
+        [0, "#9a8aa0"],
+        [1, "#5e5878"],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(x0, y);
+      ctx.lineTo(x0 + 1 * u, y - 1.6 * u);
+      ctx.lineTo(1.05 * W, y - 1.9 * u);
+      ctx.lineTo(1.05 * W, y);
+      ctx.fill();
+      // The light: a slim white tower with a red band and a lamp still glowing.
+      const lx = x0 + 3 * u;
+      ctx.fillStyle = lin(ctx, lx, 0, lx + 1.8 * u, 0, [
+        [0, "#fff2ea"],
+        [1, "#c9b6c4"],
+      ]);
+      ctx.fillRect(lx, y - 9 * u, 1.8 * u, 7.6 * u);
+      ctx.fillStyle = "#c2575a";
+      ctx.fillRect(lx, y - 6 * u, 1.8 * u, 1.4 * u);
+      ctx.fillStyle = "#5e4a58";
+      ctx.fillRect(lx - 0.3 * u, y - 10.4 * u, 2.4 * u, 1.4 * u);
+      ctx.beginPath();
+      ctx.moveTo(lx - 0.4 * u, y - 10.4 * u);
+      ctx.lineTo(lx + 0.9 * u, y - 11.6 * u);
+      ctx.lineTo(lx + 2.2 * u, y - 10.4 * u);
+      ctx.fill();
+      ctx.fillStyle = "#ffe2a8";
+      ctx.fillRect(lx + 0.4 * u, y - 10.1 * u, 1 * u, 0.8 * u);
+      glowAt(ctx, "#ffcf8a", lx + 0.9 * u, y - 9.7 * u, 3.5 * u, 0.55);
+    };
+
+    // Moored boats: p.list = [[x, waterline y, size, kind, hull colour, facing]], kind "fish", "sail" or "row".
+    BAKE.hbBoats = (ctx, W, H, p, S) => {
+      const u = S.U,
+        lx = (p.lx || 0.7) * W;
+      for (const [fx, fy, sz, kind, hull, face] of p.list)
+        for (const mirror of [1, 0]) {
+        const x = fx * W,
+          y = fy * H,
+          k = sz * u,
+          f = face || 1,
+          L = kind === "row" ? 7 * k : kind === "sail" ? 11 * k : 12 * k,
+          D = kind === "row" ? 1.1 * k : 1.8 * k,
+          lit = x < lx ? 1 : -1;
+        ctx.save();
+        ctx.translate(x, y);
+        if (mirror) {
+          // The reflection: flipped, squashed a little, faint and tinted by the water.
+          ctx.translate(0, 0.3 * D);
+          ctx.scale(f, -0.85);
+          ctx.globalAlpha = 0.32;
+        } else ctx.scale(f, 1);
+        // Hull: a curved sheer rising to the bow on the right.
+        const hullPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(-L / 2, -D * 0.95);
+          ctx.quadraticCurveTo(0, -D * 0.8, L / 2 + 0.6 * k, -D * 1.35);
+          ctx.quadraticCurveTo(L / 2 - 0.2 * k, 0.1 * D, L / 2 - 1.6 * k, 0.15 * D);
+          ctx.lineTo(-L / 2 + 0.6 * k, 0.15 * D);
+          ctx.quadraticCurveTo(-L / 2 - 0.1 * k, -0.2 * D, -L / 2, -D * 0.95);
+          ctx.closePath();
+        };
+        hullPath();
+        ctx.fillStyle = lin(ctx, 0, -D, 0, 0.2 * D, [
+          [0, shade(hull, 0.15)],
+          [1, shade(hull, -0.35)],
+        ]);
+        ctx.fill();
+        // White sheer stripe, then a pink sky sheen on the side facing the sun.
+        ctx.save();
+        hullPath();
+        ctx.clip();
+        ctx.fillStyle = "#f4ece6";
+        ctx.fillRect(-L, -D * 1.6, 2 * L, 0.32 * D + D * 0.6);
+        ctx.fillStyle = lin(ctx, -L / 2, 0, L / 2, 0, [
+          [0, "#ffd0c0", lit * f > 0 ? 0 : 0.25],
+          [1, "#ffd0c0", lit * f > 0 ? 0.25 : 0],
+        ]);
+        ctx.fillRect(-L, -2 * D, 2 * L, 3 * D);
+        ctx.restore();
+        if (kind === "fish") {
+          // Wheelhouse and a short mast with a lamp.
+          const cx = -0.15 * L;
+          ctx.fillStyle = lin(ctx, cx, 0, cx + 3.6 * k, 0, [
+            [0, "#efe6e2"],
+            [1, "#c8b9c4"],
+          ]);
+          ctx.fillRect(cx, -D * 0.9 - 3 * k, 3.6 * k, 3 * k);
+          ctx.fillStyle = "#4a4660";
+          ctx.fillRect(cx + 0.5 * k, -D * 0.9 - 2.4 * k, 2.6 * k, 1 * k);
+          ctx.fillStyle = "#7d3b3e";
+          ctx.fillRect(cx - 0.3 * k, -D * 0.9 - 3.4 * k, 4.2 * k, 0.5 * k);
+          ctx.strokeStyle = "#3e3a52";
+          ctx.lineWidth = 0.28 * k;
+          ctx.beginPath();
+          ctx.moveTo(0.25 * L, -D);
+          ctx.lineTo(0.25 * L, -D - 7 * k);
+          ctx.moveTo(0.25 * L, -D - 6.5 * k);
+          ctx.lineTo(-0.4 * L, -D - 0.5 * k);
+          ctx.stroke();
+          glowAt(ctx, "#ffe2b0", 0.25 * L * f, -D - 7.2 * k, 1.6 * k, 0.6);
+          ctx.fillStyle = "#fff1d0";
+          ctx.fillRect(0.25 * L - 0.25 * k, -D - 7.4 * k, 0.5 * k, 0.5 * k);
+        } else if (kind === "sail") {
+          // Tall mast, boom with the sail furled on it, a small cabin.
+          ctx.fillStyle = "#e8dfe0";
+          ctx.fillRect(-0.25 * L, -D * 0.9 - 1.3 * k, 0.4 * L, 1.3 * k);
+          ctx.strokeStyle = "#3e3a52";
+          ctx.lineWidth = 0.22 * k;
+          ctx.beginPath();
+          ctx.moveTo(0, -D);
+          ctx.lineTo(0, -D - 16 * k);
+          ctx.moveTo(0, -D - 16 * k);
+          ctx.lineTo(0.48 * L, -D * 1.2);
+          ctx.moveTo(0, -D - 16 * k);
+          ctx.lineTo(-0.48 * L, -D);
+          ctx.stroke();
+          ctx.strokeStyle = "#f2ebe6";
+          ctx.lineWidth = 0.75 * k;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(0.2 * k, -D - 2.6 * k);
+          ctx.lineTo(-0.36 * L, -D - 2.2 * k);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = rgba("#3e3a52", 0.8);
+          ctx.lineWidth = 0.3 * k;
+          ctx.beginPath();
+          ctx.moveTo(-0.1 * L, -D * 0.9);
+          ctx.lineTo(-0.1 * L, -D * 0.45);
+          ctx.stroke();
+        }
+        ctx.restore();
+        if (!mirror) {
+          // A thin dark line where the hull meets the water.
+          ctx.fillStyle = rgba("#3a3558", 0.4);
+          ctx.beginPath();
+          ctx.ellipse(x, y + 0.2 * D, 0.5 * L, 0.18 * D, 0, 0, TAU);
+          ctx.fill();
+        }
+      }
+    };
+
+    // A wooden jetty coming in from the bottom left: planks in perspective, posts, a coiled rope and a lantern.
+    BAKE.hbJetty = (ctx, W, H, p, S, rnd) => {
+      const u = S.U,
+        // Near edge at the bottom, far end out on the water.
+        nl = -0.08 * W,
+        nr = 0.3 * W,
+        fl = 0.06 * W,
+        fr = 0.17 * W,
+        ny = 1.02 * H,
+        fy = 0.72 * H;
+      // Posts under the deck, reflected darkly.
+      for (let i = 0; i <= 4; i++) {
+        const t = i / 4,
+          y = ny + (fy - ny) * t,
+          s = 1 - 0.6 * t;
+        for (const side of [0, 1]) {
+          const x = side ? nr + (fr - nr) * t : nl + (fl - nl) * t;
+          ctx.fillStyle = "#2b2236";
+          ctx.fillRect(x - 0.9 * u * s, y - 1 * u * s, 1.8 * u * s, 9 * u * s);
+          ctx.fillStyle = rgba("#2b2236", 0.35);
+          ctx.fillRect(x - 0.9 * u * s, y + 8 * u * s, 1.8 * u * s, 6 * u * s);
+        }
+      }
+      // The deck's side beam, in shade, gives it thickness.
+      ctx.fillStyle = "#3a2a3a";
+      ctx.beginPath();
+      ctx.moveTo(fr, fy);
+      ctx.lineTo(nr, ny);
+      ctx.lineTo(nr, ny + 3 * u);
+      ctx.lineTo(fr, fy + 1.2 * u);
+      ctx.fill();
+      // Deck.
+      ctx.fillStyle = lin(ctx, 0, fy, 0, ny, [
+        [0, "#8f6f72"],
+        [1, "#5a4350"],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(nl, ny);
+      ctx.lineTo(fl, fy);
+      ctx.lineTo(fr, fy);
+      ctx.lineTo(nr, ny);
+      ctx.fill();
+      ctx.save();
+      ctx.clip();
+      // Planks: lines across, closer together with distance, some lit pink by the dawn.
+      for (let t = 0, y = ny; y > fy; t++) {
+        const g = (1.4 + 3.2 * ((y - fy) / (ny - fy))) * u;
+        ctx.fillStyle = rgba("#2a1f2c", 0.45);
+        ctx.fillRect(-0.1 * W, y - 0.14 * g, 0.5 * W, 0.14 * g);
+        if (rnd() < 0.4) {
+          ctx.fillStyle = rgba("#ffcfbf", 0.12);
+          ctx.fillRect(-0.1 * W, y - g, 0.5 * W, 0.86 * g);
+        }
+        y -= g;
+      }
+      ctx.beginPath();
+      ctx.rect(-0.1 * W, fy, 0.5 * W, ny - fy);
+      texture(ctx, 0.25, u / 6);
+      // The dawn catches the right edge.
+      ctx.fillStyle = lin(ctx, fr - 4 * u, 0, nr, 0, [
+        [0, "#ffc8b4", 0],
+        [1, "#ffc8b4", 0.25],
+      ]);
+      ctx.fillRect(0, fy, W, ny - fy);
+      ctx.restore();
+      ctx.strokeStyle = rgba("#ffd8c8", 0.55);
+      ctx.lineWidth = 0.3 * u;
+      ctx.beginPath();
+      ctx.moveTo(fr, fy);
+      ctx.lineTo(nr, ny);
+      ctx.stroke();
+      // Bollard posts sticking up, with a rope looped round the nearest.
+      for (const [t, side] of [
+        [0.15, 1],
+        [0.62, 1],
+        [0.9, 0],
+      ]) {
+        const s = 1 - 0.6 * t,
+          y = ny + (fy - ny) * t,
+          x = side ? nr + (fr - nr) * t - 1.4 * u * s : nl + (fl - nl) * t + 1.4 * u * s;
+        ctx.fillStyle = lin(ctx, x - 1 * u * s, 0, x + 1 * u * s, 0, [
+          [0, "#3b2c36"],
+          [1, "#7a5a60"],
+        ]);
+        ctx.fillRect(x - 1 * u * s, y - 7 * u * s, 2 * u * s, 7 * u * s);
+        ctx.fillStyle = "#9a7a78";
+        ctx.beginPath();
+        ctx.ellipse(x, y - 7 * u * s, 1 * u * s, 0.35 * u * s, 0, 0, TAU);
+        ctx.fill();
+      }
+      // A rope from the near bollard trailing to the water.
+      ctx.strokeStyle = "#c9b08a";
+      ctx.lineWidth = 0.35 * u;
+      ctx.beginPath();
+      const bx = nr + (fr - nr) * 0.15 - 1.4 * u * 0.91,
+        by = ny + (fy - ny) * 0.15 - 4 * u;
+      ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo(bx + 6 * u, by + 5 * u, bx + 12 * u, by + 1 * u);
+      ctx.stroke();
+      // A lantern on the far post, still lit.
+      const lt = 0.9,
+        ls = 1 - 0.6 * lt,
+        lxx = nl + (fl - nl) * lt + 1.4 * u * ls,
+        lyy = ny + (fy - ny) * lt - 7 * u * ls;
+      ctx.fillStyle = "#2b2236";
+      ctx.fillRect(lxx - 0.15 * u, lyy - 4 * u, 0.3 * u, 4 * u);
+      ctx.fillStyle = "#ffe0a0";
+      ctx.fillRect(lxx - 0.6 * u, lyy - 5.2 * u, 1.2 * u, 1.4 * u);
+      glowAt(ctx, "#ffc070", lxx, lyy - 4.5 * u, 5 * u, 0.6);
+    };
+  })(),
   // == Scenes: QH.GROUPS and QH.SCENES = [{id, name, group, accent, music, sounds:{id:level}, layers:[[layerName, opts]]}].
   (function () {
     "use strict";
@@ -9531,6 +9876,102 @@
                 d: 0.25,
               },
             ],
+          ],
+        },
+        {
+          id: "harbour",
+          name: "Harbour at dawn",
+          group: "Water",
+          accent: "#ffb8a0",
+          music: "focus",
+          sounds: { waves: 0.2, gulls: 0.2, boat: 0.16, wind: 0.1 },
+          modes: { gulls: "t", boat: "t" },
+          layers: [
+            [
+              "sky",
+              {
+                stops: [
+                  [0, "#56709f"],
+                  [0.3, "#8f97c2"],
+                  [0.48, "#d6a8bc"],
+                  [0.58, "#f8bfb0"],
+                  [0.64, "#ffd8b4"],
+                  [1, "#ffd8b4"],
+                ],
+              },
+            ],
+            [
+              "clouds",
+              {
+                n: 3,
+                y0: 0.1,
+                y1: 0.34,
+                lit: "#ffd6c4",
+                col: "#e0a8b8",
+                dark: "#9a86ae",
+                soft: 0.02,
+                a: 0.45,
+                d: 0.04,
+              },
+            ],
+            [
+              "sun",
+              {
+                x: 0.68,
+                y: 0.615,
+                r: 3.6,
+                col: "#fff0dc",
+                halo: "#ffb898",
+                ha: 0.7,
+              },
+            ],
+            [
+              "mountains",
+              {
+                y: 0.6,
+                h: 0.04,
+                col: "#9a8eb4",
+                haze: "#e6b4bc",
+                sharp: 0.2,
+                mist: 0.6,
+                mistCol: "#f2c0bc",
+                facets: !1,
+                d: 0.06,
+              },
+            ],
+            ["hbTown", { y: 0.645, x1: 0.42, lx: 0.68, d: 0.1 }],
+            ["hbPier", { y: 0.655, x0: 0.8, d: 0.12 }],
+            [
+              "reflect",
+              { y: 0.655, col: "#6a6a9a", a0: 0.15, a1: 0.55, amp: 0.3, lineA: 0.12, d: 0.18 },
+            ],
+            [
+              "fog",
+              {
+                bands: [
+                  { y: 0.65, h: 0.03, a: 0.45, sp: 0.003 },
+                  { y: 0.72, h: 0.03, a: 0.2, sp: 0.005 },
+                ],
+                col: "#ffdccc",
+                d: 0.2,
+              },
+            ],
+            [
+              "hbBoats",
+              {
+                list: [
+                  [0.52, 0.668, 0.55, "sail", "#5d6a96", 1],
+                  [0.6, 0.68, 0.65, "fish", "#3d5a8a", -1],
+                  [0.87, 0.695, 0.8, "fish", "#a84b4e", 1],
+                  [0.43, 0.72, 1, "sail", "#e8e0dc", -1],
+                  [0.7, 0.76, 1.2, "row", "#4f7a8a", 1],
+                ],
+                lx: 0.68,
+                d: 0.3,
+              },
+            ],
+            ["hbJetty", { d: 0.6 }],
+            ["birds", { col: "#5a4a68" }],
           ],
         },
         {
