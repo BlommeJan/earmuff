@@ -378,7 +378,7 @@ await check('goal starters Study, Deep work, Sleep, Unwind come first, gentle, o
   await page.goto(BASE + '/'); await start(page);
   await page.click('[data-panel="sounds"]'); await page.waitForTimeout(300);
   const names = await page.$$eval('#mixChips [data-pre]', (b) => b.map((x) => x.textContent));
-  assert(names.join('|') === 'Study|Deep work|Sleep|Unwind|Study session|Rainy library|Cozy fire|Night storm|Café corner|Forest walk|Ocean calm|Under water|Sleepy train', 'mixes: ' + names.join('|'));
+  assert(names.join('|') === 'Study|Deep work|Sleep|Unwind|Exam|Study session|Rainy library|Cozy fire|Night storm|Café corner|Forest walk|Ocean calm|Under water|Sleepy train', 'mixes: ' + names.join('|'));
   const want = { Study: 'lofi', 'Deep work': 'focus', Sleep: 'sleep', Unwind: 'cafe' };
   for (let i = 0; i < 4; i++) {
     await page.click(`#mixChips [data-pre="${i}"]`); await page.waitForTimeout(200);

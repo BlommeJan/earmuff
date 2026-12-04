@@ -9,8 +9,8 @@
 <a href="https://earmuff.xyz/"><img src="readme/listen-now.png" width="251" alt="Listen now at earmuff.xyz"></a>
 
 <p>
-  <img src="https://img.shields.io/badge/scenes-46-ffb86b?style=flat-square&labelColor=241d19" alt="46 scenes">
-  <img src="https://img.shields.io/badge/sounds-47-ffb86b?style=flat-square&labelColor=241d19" alt="47 sounds">
+  <img src="https://img.shields.io/badge/scenes-48-ffb86b?style=flat-square&labelColor=241d19" alt="48 scenes">
+  <img src="https://img.shields.io/badge/sounds-52-ffb86b?style=flat-square&labelColor=241d19" alt="52 sounds">
   <img src="https://img.shields.io/badge/ads-none-ffb86b?style=flat-square&labelColor=241d19" alt="No ads">
   <img src="https://img.shields.io/badge/sign--up-not%20needed-ffb86b?style=flat-square&labelColor=241d19" alt="No sign-up needed">
   <img src="https://img.shields.io/badge/works-offline%2A-ffb86b?style=flat-square&labelColor=241d19" alt="Works offline*">
@@ -37,7 +37,7 @@ It's late. Rain runs down the window, the lamp is on, and a cup is going cold be
 
 ## Find your spot
 
-Every scene is a small living place with its own sounds already playing. Sit by a campfire, ride a night train, or watch jellyfish drift past in the deep sea. There are 46 of them.
+Every scene is a small living place with its own sounds already playing. Sit by a campfire, ride a night train, or watch jellyfish drift past in the deep sea. There are 48 of them.
 
 <table>
   <tr>
@@ -72,7 +72,7 @@ Every scene is a small living place with its own sounds already playing. Sit by 
   </tr>
 </table>
 
-<p align="center"><sub>Also a rainy café window, a thunderstorm, a lighthouse, a waterfall, floating islands, a blocky cave and 22 more.</sub></p>
+<p align="center"><sub>Also a rainy café window, a thunderstorm, a lighthouse, a waterfall, floating islands, a blocky cave and 24 more.</sub></p>
 
 ## Not another tab
 
@@ -82,7 +82,7 @@ Earmuff has nowhere to wander off to. There's no sidebar, no autoplay, no commen
 
 ## What's playing
 
-**Real sounds, mixed your way.** There are 47 of them: rain on glass, distant thunder, café chatter, a crackling fire, wind in the pines, waves, a train on its tracks. Layer as many as you like and set each one as loud or as soft as you want. Brown, pink and white noise are there too.
+**Real sounds, mixed your way.** There are 52 of them: rain on glass, distant thunder, café chatter, a crackling fire, wind in the pines, waves, a train on its tracks. Layer as many as you like and set each one as loud or as soft as you want. Brown, pink and white noise are there too.
 
 **Lo-fi that never runs out.** The music is made live in your browser, so it keeps going for as long as you do. You can also play your own audio files.
 
@@ -124,7 +124,7 @@ With help from two AI assistants:
 Sounds, icons and type:
 
 - Field recordings from [Moodist](https://github.com/remvze/moodist) (Pixabay Content License and CC0) and [Blanket](https://github.com/rafaelmardojai/blanket) (CC0)
-- Footsteps in snow (MDRivet), rain on a tin roof (Simon Spiers), rain on an umbrella (BeeProductive), pencil on paper (moai15), espresso machine (timothyd4y), box fan (unfa), dryer (Dinsfire), summer cicadas (felix.blume), blizzard (cobratronik), hot spring (Nox_Sound) and passing train (Soundkrampf), all CC0 on [Freesound](https://freesound.org/)
+- Footsteps in snow (MDRivet), rain on a tin roof (Simon Spiers), rain on an umbrella (BeeProductive), pencil on paper (moai15), espresso machine (timothyd4y), box fan (unfa), dryer (Dinsfire), summer cicadas (felix.blume), blizzard (cobratronik), hot spring (Nox_Sound), passing train (Soundkrampf), coughs (kurumiki, OwlStorm), pen drops (VithorMoraes, joseserrano555), footsteps (dynamique, Yin_Yang_Jake007), chair (OverlookHotelRecords) and quiet classroom (justingregoire), all CC0 on [Freesound](https://freesound.org/)
 - Guitar notes from the [FreePats](https://freepats.zenvoid.org/Guitar/acoustic-guitar.html) Spanish classical guitar (CC0)
 - Icons from [Font Awesome](https://fontawesome.com/) (CC BY 4.0)
 - Typefaces [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans) (SIL Open Font License)

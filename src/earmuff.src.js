@@ -17,6 +17,55 @@
     n: 1264000,
   },
   cicadas: { mode: "loop", pad: 0.25, len: 24, sr: 32000, n: 784000 },
+  // Exam sounds (CC0 from Freesound, credited in Settings > About): a classroom room tone, and coughs,
+  // pen drops, footsteps and a chair played now and then. Pieces levelled to equal peaks.
+  roomtone: { mode: "loop", pad: 0.25, len: 28, sr: 32000, n: 912000 },
+  cough: {
+    mode: "shots",
+    segs: [
+      [0, 0.898],
+      [1.2, 0.87],
+      [2.37, 1.73],
+      [4.4, 0.91],
+      [5.61, 0.85],
+      [6.76, 0.83],
+      [7.89, 2.13],
+      [10.32, 1.81],
+      [12.43, 0.87],
+    ],
+    sr: 32000,
+    n: 435136,
+  },
+  pendrop: {
+    mode: "shots",
+    segs: [
+      [0, 2.39],
+      [2.69, 2.2],
+    ],
+    sr: 32000,
+    n: 166080,
+  },
+  steps: {
+    mode: "shots",
+    segs: [
+      [0, 18.15],
+      [18.45, 10.05],
+    ],
+    sr: 32000,
+    n: 921600,
+  },
+  chair: {
+    mode: "shots",
+    segs: [
+      [0, 2.73],
+      [3.03, 2.77],
+      [6.1, 2.35],
+      [8.75, 1.07],
+      [10.12, 1.25],
+    ],
+    sr: 32000,
+    n: 373440,
+  },
   // Warm guitar music: 13 single notes (MIDI pitch in notes[], same order as segs) from the FreePats
   // Spanish classical guitar (CC0), levelled to equal peaks. Loaded only when that mood plays.
   guitar: {
@@ -10209,6 +10258,820 @@
       },
     };
   })(),
+  (function () {
+    "use strict";
+    const QH = window.QH,
+      BAKE = QH.BAKE,
+      LIVE = QH.LIVE,
+      { lin, rad, rgba, texture, shade } = QH,
+      { enter, glowAt, pool, rr } = QH.R2,
+      TAU = QH.TAU;
+
+    // ---- Classroom and exam hall: people and furniture seen from behind ----
+    // Afternoon sun comes from tall windows on the left (off screen), so every shape has a warm lit
+    // left edge and a cooler right side.
+    const SUN = "#ffd59a";
+
+    // A student at a desk, seen from behind, bent a little over their paper. (x, y) is the middle of
+    // the shoulders; k is the shoulder width.
+    function student(ctx, x, y, k, shirt, hair, style, lean) {
+      const hx = x + lean * 0.08 * k,
+        hy = y - 0.2 * k;
+      // Torso: rounded shoulders down to the chair.
+      ctx.fillStyle = lin(ctx, x - 0.5 * k, 0, x + 0.5 * k, 0, [
+        [0, shade(shirt, 0.18)],
+        [0.35, shirt],
+        [1, shade(shirt, -0.25)],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(x - 0.44 * k, y + 0.9 * k);
+      ctx.lineTo(x - 0.48 * k, y + 0.14 * k);
+      ctx.quadraticCurveTo(x - 0.46 * k, y - 0.06 * k, x - 0.22 * k, y - 0.06 * k);
+      ctx.lineTo(x + 0.22 * k, y - 0.06 * k);
+      ctx.quadraticCurveTo(x + 0.46 * k, y - 0.06 * k, x + 0.48 * k, y + 0.14 * k);
+      ctx.lineTo(x + 0.44 * k, y + 0.9 * k);
+      ctx.closePath();
+      ctx.fill();
+      // A crease down the back and the writing arm's elbow out to the side.
+      ctx.strokeStyle = rgba("#000", 0.12);
+      ctx.lineWidth = 0.02 * k;
+      ctx.beginPath();
+      ctx.moveTo(x + 0.02 * k, y + 0.05 * k);
+      ctx.quadraticCurveTo(x + 0.05 * k, y + 0.45 * k, x, y + 0.85 * k);
+      ctx.stroke();
+      ctx.fillStyle = shade(shirt, -0.12);
+      ctx.beginPath();
+      ctx.ellipse(x + 0.44 * k, y + 0.32 * k, 0.08 * k, 0.17 * k, -0.5, 0, TAU);
+      ctx.fill();
+      // Neck.
+      ctx.fillStyle = "#c99a7a";
+      ctx.fillRect(hx - 0.07 * k, hy + 0.05 * k, 0.14 * k, 0.12 * k);
+      // Head with hair from behind.
+      ctx.fillStyle = lin(ctx, hx - 0.18 * k, 0, hx + 0.18 * k, 0, [
+        [0, shade(hair, 0.25)],
+        [0.4, hair],
+        [1, shade(hair, -0.2)],
+      ]);
+      ctx.beginPath();
+      ctx.ellipse(hx, hy - 0.04 * k, 0.17 * k, 0.2 * k, lean * 0.1, 0, TAU);
+      ctx.fill();
+      if ("long" === style) {
+        ctx.beginPath();
+        ctx.moveTo(hx - 0.17 * k, hy - 0.04 * k);
+        ctx.quadraticCurveTo(hx - 0.2 * k, hy + 0.28 * k, hx - 0.12 * k, hy + 0.38 * k);
+        ctx.lineTo(hx + 0.12 * k, hy + 0.38 * k);
+        ctx.quadraticCurveTo(hx + 0.2 * k, hy + 0.28 * k, hx + 0.17 * k, hy - 0.04 * k);
+        ctx.fill();
+      } else if ("bun" === style) {
+        ctx.beginPath();
+        ctx.arc(hx, hy - 0.22 * k, 0.08 * k, 0, TAU);
+        ctx.fill();
+      } else if ("tail" === style) {
+        ctx.beginPath();
+        ctx.ellipse(hx, hy + 0.2 * k, 0.05 * k, 0.15 * k, 0, 0, TAU);
+        ctx.fill();
+      }
+      // Sun from the left on the hair and shoulder.
+      ctx.fillStyle = rgba(SUN, 0.35);
+      ctx.beginPath();
+      ctx.ellipse(hx - 0.1 * k, hy - 0.1 * k, 0.05 * k, 0.12 * k, -0.2, 0, TAU);
+      ctx.fill();
+      ctx.fillRect(x - 0.47 * k, y + 0.1 * k, 0.05 * k, 0.5 * k);
+    }
+    QH.R2.student = student;
+
+    // A two-seat school desk seen from behind its chairs. (x, y): left end of the desk's near edge;
+    // w: desk width. seats: for each of two seats, null (empty) or [shirt, hair, style, lean].
+    function deskRow(ctx, x, y, w, seats, o) {
+      o = o || {};
+      const top = o.top || "#9dbccb",
+        d = 0.16 * w,
+        legH = 0.5 * w;
+      // Shadow on the floor under the desk.
+      ctx.fillStyle = rgba("#3a2412", 0.22);
+      ctx.beginPath();
+      ctx.ellipse(x + 0.52 * w, y + legH + 0.02 * w, 0.58 * w, 0.06 * w, 0, 0, TAU);
+      ctx.fill();
+      // Metal legs.
+      ctx.fillStyle = "#9aa3a8";
+      for (const lx of [0.04, 0.94]) ctx.fillRect(x + lx * w, y, 0.025 * w, legH);
+      // Top: the surface seen a little from above, then its front edge.
+      ctx.fillStyle = lin(ctx, x, 0, x + w, 0, [
+        [0, shade(top, 0.12)],
+        [0.5, top],
+        [1, shade(top, -0.12)],
+      ]);
+      ctx.fillRect(x, y - d, w, d);
+      ctx.fillStyle = shade(top, -0.28);
+      ctx.fillRect(x, y, w, 0.035 * w);
+      ctx.fillStyle = rgba("#fff", 0.25);
+      ctx.fillRect(x, y - d, w, 0.006 * w + 0.5);
+      // Exam papers on the desk at each seat.
+      for (const [i, s] of seats.entries())
+        if (s || o.papers) {
+          const px = x + (0.14 + 0.5 * i) * w;
+          ctx.fillStyle = "#f6f3ec";
+          ctx.beginPath();
+          ctx.moveTo(px, y - 0.03 * w);
+          ctx.lineTo(px + 0.22 * w, y - 0.03 * w);
+          ctx.lineTo(px + 0.2 * w, y - 0.12 * w);
+          ctx.lineTo(px + 0.03 * w, y - 0.12 * w);
+          ctx.closePath();
+          ctx.fill();
+        }
+      // People and chairs, seat by seat: student first, chair back in front of them.
+      for (const [i, s] of seats.entries()) {
+        const cx = x + (0.26 + 0.48 * i) * w;
+        s && student(ctx, cx, y - 0.1 * w, 0.42 * w, s[0], s[1], s[2], s[3]);
+        // Chair: legs, then the white back.
+        ctx.fillStyle = "#b7bcbe";
+        ctx.fillRect(cx - 0.15 * w, y + 0.2 * w, 0.02 * w, legH - 0.12 * w);
+        ctx.fillRect(cx + 0.13 * w, y + 0.2 * w, 0.02 * w, legH - 0.12 * w);
+        ctx.fillStyle = lin(ctx, cx - 0.17 * w, 0, cx + 0.17 * w, 0, [
+          [0, "#fbfbf8"],
+          [0.6, "#e6e8e6"],
+          [1, "#c9cdcc"],
+        ]);
+        rr(ctx, cx - 0.17 * w, y + 0.08 * w, 0.34 * w, 0.16 * w, 0.05 * w);
+        ctx.fill();
+        ctx.fillStyle = rgba("#000", 0.08);
+        ctx.fillRect(cx - 0.15 * w, y + 0.22 * w, 0.3 * w, 0.015 * w);
+      }
+    }
+    QH.R2.deskRow = deskRow;
+
+    // ---- Classroom ----
+    // The front wall: warm cream plaster, the long green chalkboard with its ledge, the wall clock's face
+    // (its hands are live), and the sun from the left windows laid across it as soft pane shapes.
+    BAKE.clWall = (ctx, W, H, p, S, rnd) => {
+      ctx.save();
+      const f = enter(ctx, W, H),
+        w = f.w,
+        u = f.u,
+        floorY = p.floor * H;
+      ctx.fillStyle = lin(ctx, 0, 0, 0, floorY, [
+        [0, "#cdbfa8"],
+        [0.5, "#e2d6c1"],
+        [1, "#d7c9b2"],
+      ]);
+      ctx.fillRect(-f.ox, 0, W, floorY);
+      texture(ctx, 0.06, u / 9);
+      // Away from the windows the room is dimmer: a cool shade over the right and along the ceiling.
+      ctx.fillStyle = lin(ctx, 0.2 * w, 0, w + 0.1 * w, 0, [
+        [0, "#3a3040", 0],
+        [1, "#3a3040", 0.3],
+      ]);
+      ctx.fillRect(-f.ox, 0, W, floorY);
+      ctx.fillStyle = lin(ctx, 0, 0, 0, 0.14 * H, [
+        [0, "#3a3040", 0.3],
+        [1, "#3a3040", 0],
+      ]);
+      ctx.fillRect(-f.ox, 0, W, 0.14 * H);
+      // Skirting board.
+      ctx.fillStyle = "#b8a68c";
+      ctx.fillRect(-f.ox, floorY - 1.4 * u, W, 1.4 * u);
+      // Chalkboard.
+      const bx = p.board[0] * w,
+        by = p.board[1] * H,
+        bw = p.board[2] * w,
+        bh = p.board[3] * H;
+      ctx.fillStyle = rgba("#3a2a1a", 0.25);
+      ctx.fillRect(bx - 0.6 * u, by + 1 * u, bw + 2.2 * u, bh + 1 * u);
+      ctx.fillStyle = "#b9bcbd";
+      ctx.fillRect(bx - 1 * u, by - 1 * u, bw + 2 * u, bh + 2 * u);
+      ctx.fillStyle = lin(ctx, 0, by, 0, by + bh, [
+        [0, "#2f4b3d"],
+        [1, "#26402f"],
+      ]);
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(bx, by, bw, bh);
+      ctx.clip();
+      texture(ctx, 0.12, u / 10);
+      // Old chalk, wiped: soft pale arcs, and a few faint lines of writing too blurred to read.
+      ctx.filter = `blur(${1.2 * u}px)`;
+      for (let i = 0; i < 7; i++) {
+        const x = bx + rnd() * bw,
+          y = by + (0.15 + 0.7 * rnd()) * bh;
+        ctx.fillStyle = rgba("#dfe8df", 0.04 + 0.04 * rnd());
+        ctx.beginPath();
+        ctx.ellipse(x, y, (10 + 14 * rnd()) * u, (2 + 2 * rnd()) * u, (rnd() - 0.5) * 0.2, 0, TAU);
+        ctx.fill();
+      }
+      ctx.filter = "none";
+      ctx.strokeStyle = rgba("#eef4ee", 0.16);
+      ctx.lineWidth = 0.35 * u;
+      for (let l = 0; l < 4; l++) {
+        let x = bx + 0.1 * bw,
+          y = by + (0.22 + 0.13 * l) * bh;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        for (let s = 0; s < 18 + 10 * rnd(); s++) {
+          x += (0.9 + 0.8 * rnd()) * u;
+          ctx.lineTo(x, y + (rnd() - 0.5) * 0.9 * u);
+          if (rnd() < 0.15) {
+            x += 1.2 * u;
+            ctx.moveTo(x, y);
+          }
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+      // Panel joins and the ledge with chalk and a duster.
+      ctx.fillStyle = "#9ea2a3";
+      for (const t of [1 / 3, 2 / 3]) ctx.fillRect(bx + t * bw - 0.3 * u, by, 0.6 * u, bh);
+      ctx.fillStyle = lin(ctx, 0, by + bh + 1 * u, 0, by + bh + 2.6 * u, [
+        [0, "#d4d6d6"],
+        [1, "#8f9495"],
+      ]);
+      ctx.fillRect(bx - 1.5 * u, by + bh + 1 * u, bw + 3 * u, 1.6 * u);
+      ctx.fillStyle = "#f4f4ee";
+      ctx.fillRect(bx + 0.2 * bw, by + bh + 0.3 * u, 2.4 * u, 0.7 * u);
+      ctx.fillRect(bx + 0.23 * bw, by + bh + 0.4 * u, 1.6 * u, 0.6 * u);
+      ctx.fillStyle = "#6a4a30";
+      ctx.fillRect(bx + 0.7 * bw, by + bh - 0.4 * u, 5 * u, 1.4 * u);
+      ctx.fillStyle = "#cfcac0";
+      ctx.fillRect(bx + 0.7 * bw, by + bh + 0.5 * u, 5 * u, 0.5 * u);
+      // Wall clock face (hands are drawn live by clHands).
+      const cx = p.clock[0] * w,
+        cy = p.clock[1] * H,
+        cr = p.clock[2] * u;
+      ctx.fillStyle = rgba("#3a2a1a", 0.22);
+      ctx.beginPath();
+      ctx.arc(cx + 0.6 * u, cy + 0.8 * u, cr * 1.08, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = lin(ctx, cx - cr, cy - cr, cx + cr, cy + cr, [
+        [0, "#e9eaea"],
+        [1, "#9ea2a4"],
+      ]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr * 1.08, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = "#fbfaf5";
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr * 0.94, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = "#3b3b3b";
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * TAU;
+        ctx.save();
+        ctx.translate(cx + Math.sin(a) * cr * 0.8, cy - Math.cos(a) * cr * 0.8);
+        ctx.rotate(a);
+        ctx.fillRect(-0.12 * u, -0.5 * u, 0.24 * u, i % 3 ? 0.6 * u : 1 * u);
+        ctx.restore();
+      }
+      // Sunlight from the left windows: three tall pane-shaped patches leaning to the right.
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      for (const [x0, ww] of p.panes) {
+        const x = x0 * w,
+          pw = ww * w;
+        ctx.fillStyle = lin(ctx, 0, 0.05 * H, 0, floorY, [
+          [0, SUN, 0],
+          [0.25, SUN, 0.42],
+          [1, SUN, 0.26],
+        ]);
+        ctx.beginPath();
+        ctx.moveTo(x, 0.05 * H);
+        ctx.lineTo(x + pw, 0.05 * H);
+        ctx.lineTo(x + pw + 0.12 * w, floorY);
+        ctx.lineTo(x + 0.12 * w, floorY);
+        ctx.closePath();
+        ctx.filter = `blur(${1.4 * u}px)`;
+        ctx.fill();
+        ctx.filter = "none";
+      }
+      ctx.restore();
+      ctx.restore();
+    };
+
+    // The clock's hands, showing the real time. The second hand sweeps smoothly, never ticking.
+    LIVE.clHands = {
+      init: () => ({}),
+      draw(ctx, W, H, p) {
+        ctx.save();
+        const f = enter(ctx, W, H),
+          cx = p.x * f.w,
+          cy = p.y * H,
+          r = p.r * f.u,
+          now = new Date(),
+          s = now.getSeconds() + now.getMilliseconds() / 1000,
+          m = now.getMinutes() + s / 60,
+          h = (now.getHours() % 12) + m / 60;
+        ctx.lineCap = "round";
+        for (const [a, len, wd, col] of [
+          [h / 12, 0.48, 0.55, "#2a2a2a"],
+          [m / 60, 0.72, 0.38, "#2a2a2a"],
+          [s / 60, 0.78, 0.14, "#c0392b"],
+        ]) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = wd * f.u;
+          ctx.beginPath();
+          ctx.moveTo(cx - Math.sin(a * TAU) * 0.12 * r, cy + Math.cos(a * TAU) * 0.12 * r);
+          ctx.lineTo(cx + Math.sin(a * TAU) * len * r, cy - Math.cos(a * TAU) * len * r);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#2a2a2a";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 0.5 * f.u, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      },
+    };
+
+    // Warm wood floor with sun stripes from the windows.
+    BAKE.clFloor = (ctx, W, H, p, S, rnd) => {
+      ctx.save();
+      const f = enter(ctx, W, H),
+        u = f.u,
+        y0 = p.y * H;
+      ctx.fillStyle = lin(ctx, 0, y0, 0, H, [
+        [0, "#b98d5c"],
+        [1, "#8a6038"],
+      ]);
+      ctx.fillRect(-f.ox, y0, W, H - y0);
+      ctx.strokeStyle = rgba("#5a3a1c", 0.2);
+      ctx.lineWidth = 0.15 * u;
+      const vx = 0.52 * f.w;
+      for (let x = -0.6 * f.w; x < 1.6 * f.w; x += 3.2 * u) {
+        ctx.beginPath();
+        ctx.moveTo(vx + (x - vx) * 0.45, y0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+      }
+      // Board ends, staggered.
+      for (let i = 0; i < 70; i++) {
+        const t = rnd(),
+          y = y0 + (H - y0) * t * t,
+          x = -0.2 * f.w + rnd() * 1.4 * f.w;
+        ctx.beginPath();
+        ctx.moveTo(vx + (x - vx) * (0.45 + 0.55 * t * t), y);
+        ctx.lineTo(vx + (x + 3.2 * u - vx) * (0.45 + 0.55 * t * t), y);
+        ctx.stroke();
+      }
+      texture(ctx, 0.1, u / 7);
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      for (const [x0, ww] of p.panes) {
+        const x = x0 * f.w;
+        ctx.fillStyle = rgba(SUN, 0.3);
+        ctx.beginPath();
+        ctx.moveTo(x, y0);
+        ctx.lineTo(x + ww * f.w, y0);
+        ctx.lineTo(x + ww * f.w + 0.3 * f.w, H);
+        ctx.lineTo(x + 0.22 * f.w, H);
+        ctx.closePath();
+        ctx.filter = `blur(${1.6 * u}px)`;
+        ctx.fill();
+        ctx.filter = "none";
+      }
+      ctx.restore();
+      ctx.restore();
+    };
+
+    // Shafts of sun from the windows, slanting through the air down to the right, faint enough to see
+    // only where the dust drifts through them.
+    BAKE.clShafts = (ctx, W, H, p) => {
+      ctx.save();
+      const f = enter(ctx, W, H);
+      ctx.globalCompositeOperation = "screen";
+      ctx.filter = `blur(${2.5 * f.u}px)`;
+      for (const [x0, ww] of p.panes) {
+        const x = x0 * f.w,
+          pw = ww * f.w;
+        ctx.fillStyle = lin(ctx, x, 0, x + 0.5 * f.w, H, [
+          [0, SUN, p.a || 0.1],
+          [1, SUN, 0],
+        ]);
+        ctx.beginPath();
+        ctx.moveTo(x - 0.15 * f.w, -0.05 * H);
+        ctx.lineTo(x - 0.15 * f.w + pw, -0.05 * H);
+        ctx.lineTo(x + pw + 0.35 * f.w, H);
+        ctx.lineTo(x + 0.35 * f.w, H);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    // The teacher's desk at the front: a wooden desk with a stack of spare papers, a pen pot and a mug.
+    BAKE.clTeacher = (ctx, W, H, p) => {
+      ctx.save();
+      const f = enter(ctx, W, H),
+        u = f.u,
+        x = p.x * f.w,
+        y = p.y * H,
+        w = p.w * f.w,
+        h = 0.42 * w;
+      ctx.fillStyle = rgba("#3a2412", 0.25);
+      ctx.beginPath();
+      ctx.ellipse(x + w / 2, y + h, 0.56 * w, 0.04 * w, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = lin(ctx, x, 0, x + w, 0, [
+        [0, "#a9c4d0"],
+        [1, "#7e9eae"],
+      ]);
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = rgba("#000", 0.1);
+      ctx.fillRect(x + 0.04 * w, y + 0.12 * h, 0.92 * w, 0.02 * h);
+      ctx.fillStyle = "#c8dbe3";
+      ctx.fillRect(x - 0.02 * w, y - 0.04 * w, 1.04 * w, 0.05 * w);
+      // Papers, pot, mug.
+      ctx.fillStyle = "#f4f1e8";
+      for (let i = 0; i < 5; i++) ctx.fillRect(x + 0.12 * w + 0.004 * w * i, y - 0.04 * w - 0.008 * w * i, 0.22 * w, 0.01 * w);
+      ctx.fillStyle = "#4a6a7a";
+      rr(ctx, x + 0.58 * w, y - 0.12 * w, 0.06 * w, 0.08 * w, 0.01 * w);
+      ctx.fill();
+      ctx.strokeStyle = "#c79a3a";
+      ctx.lineWidth = 0.3 * u;
+      ctx.beginPath();
+      ctx.moveTo(x + 0.6 * w, y - 0.12 * w);
+      ctx.lineTo(x + 0.59 * w, y - 0.17 * w);
+      ctx.moveTo(x + 0.62 * w, y - 0.12 * w);
+      ctx.lineTo(x + 0.635 * w, y - 0.16 * w);
+      ctx.stroke();
+      ctx.fillStyle = "#e9e2d4";
+      rr(ctx, x + 0.76 * w, y - 0.1 * w, 0.07 * w, 0.07 * w, 0.01 * w);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    // All the class's desks, far to near: list of [x, y, w, seats] in frame fractions.
+    BAKE.clDesks = (ctx, W, H, p) => {
+      ctx.save();
+      const f = enter(ctx, W, H);
+      for (const [x, y, w, seats, o] of p.list) deskRow(ctx, x * f.w, y * H, w * f.w, seats, o);
+      ctx.restore();
+    };
+
+    // My own desk in the foreground: its top fills the bottom of the picture, with my exam paper,
+    // a pencil and an eraser, and the window light across it.
+    BAKE.clMine = (ctx, W, H, p, S, rnd) => {
+      ctx.save();
+      const f = enter(ctx, W, H),
+        u = f.u,
+        y = p.y * H;
+      ctx.fillStyle = lin(ctx, 0, y, 0, H, [
+        [0, "#a6c3d1"],
+        [1, "#7f9fb0"],
+      ]);
+      ctx.fillRect(-f.ox, y, W, H - y);
+      ctx.fillStyle = rgba("#fff", 0.35);
+      ctx.fillRect(-f.ox, y, W, 0.25 * u);
+      texture(ctx, 0.05, u / 8);
+      // Paper, angled, with ruled lines and a box of answers half filled.
+      const px = p.paper * f.w,
+        py = y + 3 * u;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(-0.06);
+      ctx.fillStyle = rgba("#2a3a44", 0.25);
+      ctx.fillRect(0.6 * u, 0.8 * u, 30 * u, 26 * u);
+      ctx.fillStyle = "#fbf9f3";
+      ctx.fillRect(0, 0, 30 * u, 26 * u);
+      ctx.fillStyle = rgba("#2a3550", 0.28);
+      for (let l = 0; l < 9; l++) {
+        const len = (l % 3 === 0 ? 10 : 18 + 8 * rnd()) * u;
+        ctx.fillRect(3 * u, (3 + 2.4 * l) * u, len, 0.35 * u);
+      }
+      ctx.strokeStyle = rgba("#2a3550", 0.25);
+      ctx.lineWidth = 0.2 * u;
+      for (let b = 0; b < 4; b++) ctx.strokeRect((3 + 6 * b) * u, 21 * u, 4 * u, 2.6 * u);
+      ctx.restore();
+      // Pencil and eraser.
+      ctx.save();
+      ctx.translate(px + 34 * u, py + 8 * u);
+      ctx.rotate(-0.5);
+      ctx.fillStyle = "#e8b23a";
+      ctx.fillRect(0, 0, 16 * u, 1.1 * u);
+      ctx.fillStyle = "#f0d2a4";
+      ctx.beginPath();
+      ctx.moveTo(16 * u, 0);
+      ctx.lineTo(18.2 * u, 0.55 * u);
+      ctx.lineTo(16 * u, 1.1 * u);
+      ctx.fill();
+      ctx.fillStyle = "#c8a0a0";
+      ctx.fillRect(-1.6 * u, 0, 1.6 * u, 1.1 * u);
+      ctx.restore();
+      ctx.fillStyle = "#f2f0ea";
+      rr(ctx, px + 38 * u, py + 14 * u, 4 * u, 2.2 * u, 0.4 * u);
+      ctx.fill();
+      ctx.fillStyle = "#5a8aa8";
+      ctx.fillRect(px + 38 * u, py + 14 * u, 1.6 * u, 2.2 * u);
+      // Window light over the desk.
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.fillStyle = lin(ctx, -f.ox, 0, f.w * 0.6, 0, [
+        [0, SUN, 0.3],
+        [1, SUN, 0],
+      ]);
+      ctx.fillRect(-f.ox, y, W, H - y);
+      ctx.restore();
+      ctx.restore();
+    };
+  })(),
+  (function () {
+    "use strict";
+    const QH = window.QH,
+      BAKE = QH.BAKE,
+      LIVE = QH.LIVE,
+      { lin, rad, rgba, texture, shade } = QH,
+      { enter, glowAt, pool, rr, student } = QH.R2,
+      TAU = QH.TAU;
+
+    // ---- Exam hall ----
+    // Seen from the left block, a third of the way back, on the aisle: the tiered rows step down to a
+    // low stage with the invigilator's table and a big clock. Cool daylight falls from a band of high
+    // windows over the stage; the wood of the seats and desks keeps the room warm.
+    const DAY = "#dfe9f2";
+
+    BAKE.ehWall = (ctx, W, H, p, S, rnd) => {
+      ctx.save();
+      const f = enter(ctx, W, H),
+        w = f.w,
+        u = f.u,
+        x0 = -f.ox,
+        stage = p.stage * H;
+      // Front wall, paler towards the windows.
+      ctx.fillStyle = lin(ctx, 0, 0, 0, stage, [
+        [0, "#8c96a3"],
+        [0.3, "#b6bec6"],
+        [1, "#a7aeb4"],
+      ]);
+      ctx.fillRect(x0, 0, W, stage);
+      texture(ctx, 0.05, u / 9);
+      // High windows: a band of tall panes with mullions, glowing with an overcast sky.
+      const wy = p.win[0] * H,
+        wh = p.win[1] * H,
+        n = 9,
+        pw = (0.8 * w) / n;
+      for (let i = 0; i < n; i++) {
+        const x = 0.1 * w + i * pw;
+        ctx.fillStyle = lin(ctx, 0, wy, 0, wy + wh, [
+          [0, "#f4f7fa"],
+          [1, "#c9d6e2"],
+        ]);
+        ctx.fillRect(x + 0.4 * u, wy, pw - 0.8 * u, wh);
+        ctx.fillStyle = rgba("#7d8894", 0.7);
+        ctx.fillRect(x + 0.4 * u, wy + 0.5 * wh, pw - 0.8 * u, 0.35 * u);
+      }
+      glowAt(ctx, DAY, 0.5 * w, wy + 0.5 * wh, 0.6 * w, 0.35);
+      // Wood panelling on the lower wall behind the stage.
+      const py = p.panel * H;
+      ctx.fillStyle = lin(ctx, 0, py, 0, stage, [
+        [0, "#9a7656"],
+        [1, "#6e5038"],
+      ]);
+      ctx.fillRect(x0, py, W, stage - py);
+      ctx.fillStyle = rgba("#3a2618", 0.3);
+      for (let x = 0.02 * w; x < w; x += 6 * u) ctx.fillRect(x, py, 0.18 * u, stage - py);
+      ctx.fillStyle = rgba("#fff", 0.2);
+      ctx.fillRect(x0, py, W, 0.3 * u);
+      // Two warm wall lights on the panelling, each with its pool on the wood.
+      for (const lx of [0.2, 0.8]) {
+        const x = lx * w,
+          y = py + 0.35 * (stage - py);
+        ctx.fillStyle = "#e8d8b0";
+        rr(ctx, x - 0.8 * u, y - 1.6 * u, 1.6 * u, 3.2 * u, 0.6 * u);
+        ctx.fill();
+        glowAt(ctx, "#ffc98a", x, y, 22 * u, 0.8);
+        pool(ctx, x, y + 3 * u, 16 * u, 1.5, "#ffb870", 0.3);
+      }
+      // Clock on the panelling, centred (hands drawn live).
+      const cx = p.clock[0] * w,
+        cy = p.clock[1] * H,
+        cr = p.clock[2] * u;
+      ctx.fillStyle = rgba("#2a1a10", 0.3);
+      ctx.beginPath();
+      ctx.arc(cx + 0.4 * u, cy + 0.6 * u, cr * 1.1, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = "#2c2c2e";
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr * 1.1, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = "#f6f5ef";
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = "#3b3b3b";
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * TAU;
+        ctx.save();
+        ctx.translate(cx + Math.sin(a) * cr * 0.82, cy - Math.cos(a) * cr * 0.82);
+        ctx.rotate(a);
+        ctx.fillRect(-0.1 * u, -0.4 * u, 0.2 * u, i % 3 ? 0.5 * u : 0.85 * u);
+        ctx.restore();
+      }
+      // Angled side walls closing the hall in at both edges (the hall is a wide pentagon).
+      for (const side of [-1, 1]) {
+        const ex = side < 0 ? x0 : W - f.ox,
+          ix = (side < 0 ? 0.07 : 0.93) * w;
+        ctx.fillStyle = lin(ctx, ex, 0, ix, 0, [
+          [0, "#4c4f58"],
+          [1, "#767c86"],
+        ]);
+        ctx.beginPath();
+        ctx.moveTo(ex, -1);
+        ctx.lineTo(ix, -1);
+        ctx.lineTo(ix, stage);
+        ctx.lineTo(ex, stage + 0.12 * H);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // The stage: a low platform with a lit edge, and the invigilator's long table on it.
+      ctx.fillStyle = lin(ctx, 0, stage, 0, stage + 3 * u, [
+        [0, "#8e6c4c"],
+        [1, "#5a4030"],
+      ]);
+      ctx.fillRect(0.07 * w, stage, 0.86 * w, 3 * u);
+      ctx.fillStyle = rgba("#fff", 0.3);
+      ctx.fillRect(0.07 * w, stage, 0.86 * w, 0.25 * u);
+      const tx = p.table[0] * w,
+        tw = p.table[1] * w;
+      ctx.fillStyle = "#4a3a30";
+      ctx.fillRect(tx, stage - 4.6 * u, tw, 4.4 * u);
+      ctx.fillStyle = "#6d5644";
+      ctx.fillRect(tx - 0.4 * u, stage - 5 * u, tw + 0.8 * u, 0.6 * u);
+      ctx.fillStyle = "#efece4";
+      ctx.fillRect(tx + 0.15 * tw, stage - 5.5 * u, 0.2 * tw, 0.5 * u);
+      ctx.fillRect(tx + 0.6 * tw, stage - 5.4 * u, 0.14 * tw, 0.4 * u);
+      // Daylight reaching down the front of the hall.
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.fillStyle = lin(ctx, 0, wy, 0, stage + 0.1 * H, [
+        [0, DAY, 0.25],
+        [1, DAY, 0],
+      ]);
+      ctx.fillRect(0.1 * w, wy, 0.8 * w, stage + 0.1 * H - wy);
+      ctx.restore();
+      ctx.restore();
+    };
+
+    // The tiered rows, far to near. Each row: a long wooden desk counter, the students behind it seen
+    // from behind, then the tops of the wooden seat backs in front of them. The aisle steps run down
+    // between the left block (ours) and the centre block.
+    BAKE.ehRows = (ctx, W, H, p, S, rnd) => {
+      ctx.save();
+      const f = enter(ctx, W, H),
+        w = f.w,
+        u = f.u,
+        shirts = ["#5a6f8a", "#a8574a", "#d8d2c4", "#4a6a52", "#c9a24a", "#6a7a8a", "#8a6aa0", "#3e5a7a", "#b07a5a", "#2e2e36", "#7a8a5a"],
+        hairs = ["#2a1a12", "#1e1612", "#5a3a22", "#6a4a2a", "#3a2a20", "#14100e", "#8a6a3a"],
+        styles = ["short", "short", "long", "tail", "bun", "short", "long"];
+      // The raked floor under all the rows, darker towards us.
+      ctx.fillStyle = lin(ctx, 0, p.rows[0][0] * H - 3 * u, 0, H, [
+        [0, "#4a4750"],
+        [1, "#2a2830"],
+      ]);
+      ctx.fillRect(-f.ox, p.rows[0][0] * H - 3 * u, W, H);
+      for (const [y0, k, fill] of p.rows) {
+        const y = y0 * H,
+          K = k * u,
+          gap = 1.25 * K;
+        // Carpeted step under the row.
+        ctx.fillStyle = lin(ctx, 0, y, 0, y + 1.1 * K, [
+          [0, "#4a4650"],
+          [1, "#38353d"],
+        ]);
+        ctx.fillRect(-f.ox, y + 0.2 * K, W, 1.1 * K);
+        for (const [a, b] of p.blocks) {
+          const xa = a * w,
+            xb = b * w;
+          // Desk counter.
+          ctx.fillStyle = lin(ctx, 0, y - 0.25 * K, 0, y, [
+            [0, "#d6ab78"],
+            [1, "#b58658"],
+          ]);
+          ctx.fillRect(xa, y - 0.25 * K, xb - xa, 0.25 * K);
+          ctx.fillStyle = "#7a5636";
+          ctx.fillRect(xa, y, xb - xa, 0.32 * K);
+          ctx.fillStyle = rgba("#fff", 0.25);
+          ctx.fillRect(xa, y - 0.25 * K, xb - xa, 0.03 * K + 0.4);
+          // Papers on the counter, then students and seat backs.
+          for (let x = xa + 0.6 * K; x < xb - 0.5 * K; x += gap) {
+            const on = rnd() < fill;
+            if (on) {
+              ctx.fillStyle = "#f4f1e8";
+              ctx.fillRect(x - 0.22 * K, y - 0.2 * K, 0.44 * K, 0.14 * K);
+              const i = (rnd() * 1e3) | 0;
+              student(ctx, x, y - 0.05 * K, 0.9 * K, shirts[i % shirts.length], hairs[i % hairs.length], styles[i % styles.length], rnd() - 0.5);
+            }
+            ctx.fillStyle = lin(ctx, x - 0.5 * K, 0, x + 0.5 * K, 0, [
+              [0, "#a97a4e"],
+              [1, "#7d5a3a"],
+            ]);
+            rr(ctx, x - 0.5 * K, y + 0.55 * K, K, 0.6 * K, 0.18 * K);
+            ctx.fill();
+            ctx.fillStyle = rgba("#fff", 0.18);
+            ctx.fillRect(x - 0.42 * K, y + 0.57 * K, 0.84 * K, 0.06 * K);
+          }
+        }
+        // Aisle steps between the blocks: a lit nosing on each step.
+        const ax = p.aisle[0] * w,
+          aw = p.aisle[1] * w;
+        ctx.fillStyle = "#3d3a42";
+        ctx.fillRect(ax, y - 0.4 * K, aw, 1.7 * K);
+        ctx.fillStyle = rgba("#d8c8a0", 0.5);
+        ctx.fillRect(ax, y + 0.2 * K, aw, 0.08 * K);
+        // A little shade under each row onto the step below.
+        ctx.fillStyle = lin(ctx, 0, y + 1.15 * K, 0, y + 1.6 * K, [
+          [0, "#000", 0.25],
+          [1, "#000", 0],
+        ]);
+        ctx.fillRect(-f.ox, y + 1.15 * K, W, 0.45 * K);
+      }
+      ctx.restore();
+    };
+
+    // My own place: the wooden counter across the bottom, with my exam paper, pencil and eraser.
+    BAKE.ehMine = (ctx, W, H, p, S, rnd) => {
+      ctx.save();
+      const f = enter(ctx, W, H),
+        u = f.u,
+        y = p.y * H;
+      ctx.fillStyle = lin(ctx, 0, y, 0, H, [
+        [0, "#d2a672"],
+        [1, "#a37548"],
+      ]);
+      ctx.fillRect(-f.ox, y, W, H - y);
+      ctx.fillStyle = rgba("#fff", 0.35);
+      ctx.fillRect(-f.ox, y, W, 0.25 * u);
+      ctx.strokeStyle = rgba("#6a4426", 0.18);
+      ctx.lineWidth = 0.2 * u;
+      for (let i = 0; i < 6; i++) {
+        const yy = y + (1 + 2.4 * i) * u;
+        ctx.beginPath();
+        ctx.moveTo(-f.ox, yy);
+        ctx.bezierCurveTo(0.3 * f.w, yy + 0.5 * u, 0.6 * f.w, yy - 0.5 * u, W - f.ox, yy);
+        ctx.stroke();
+      }
+      texture(ctx, 0.08, u / 8);
+      const px = p.paper * f.w,
+        py = y + 2.6 * u;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(0.05);
+      ctx.fillStyle = rgba("#3a2410", 0.25);
+      ctx.fillRect(0.6 * u, 0.8 * u, 28 * u, 24 * u);
+      ctx.fillStyle = "#fbf9f3";
+      ctx.fillRect(0, 0, 28 * u, 24 * u);
+      ctx.fillStyle = rgba("#2a3550", 0.28);
+      for (let l = 0; l < 8; l++) ctx.fillRect(3 * u, (3 + 2.4 * l) * u, (l % 3 === 0 ? 9 : 16 + 7 * rnd()) * u, 0.35 * u);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(px - 4 * u, py + 6 * u);
+      ctx.rotate(0.45);
+      ctx.fillStyle = "#3a5a8a";
+      ctx.fillRect(0, 0, 14 * u, 1 * u);
+      ctx.fillStyle = "#e8e4da";
+      ctx.fillRect(14 * u, 0.1 * u, 1.6 * u, 0.8 * u);
+      ctx.restore();
+      ctx.restore();
+    };
+
+    // The invigilator walking slowly along the front of the hall now and then, there and back.
+    LIVE.ehWalker = {
+      init: (p, S, rnd) => ({ t: -(p.first || 8), dir: 1, rnd }),
+      draw(ctx, W, H, p, st, t, dt, S) {
+        st.t += dt;
+        const span = p.walk || 40;
+        if (st.t < 0) return;
+        if (st.t > span) {
+          st.t = -(p.every || 50) * (0.6 + 0.8 * st.rnd());
+          st.dir = -st.dir;
+          return;
+        }
+        ctx.save();
+        const f = enter(ctx, W, H),
+          u = f.u,
+          q = st.t / span,
+          x = (st.dir > 0 ? p.x0 + (p.x1 - p.x0) * q : p.x1 - (p.x1 - p.x0) * q) * f.w,
+          y = p.y * H,
+          k = p.s * u,
+          bob = Math.abs(Math.sin(st.t * 3.2)) * 0.12 * k,
+          fade = Math.min(1, st.t / 2, (span - st.t) / 2);
+        ctx.globalAlpha = fade;
+        // Legs (alternating), long dark coat, head; seen from the front, so a little lighter face.
+        const sw = Math.sin(st.t * 3.2) * 0.3 * k;
+        ctx.fillStyle = "#2a2a32";
+        ctx.fillRect(x - 0.45 * k + sw * 0.5, y - 3.2 * k, 0.4 * k, 3.2 * k);
+        ctx.fillRect(x + 0.05 * k - sw * 0.5, y - 3.2 * k, 0.4 * k, 3.2 * k);
+        ctx.fillStyle = "#3e4656";
+        rr(ctx, x - 0.85 * k, y - 7.6 * k - bob, 1.7 * k, 4.8 * k, 0.6 * k);
+        ctx.fill();
+        ctx.fillStyle = "#d4a888";
+        ctx.beginPath();
+        ctx.ellipse(x, y - 8.4 * k - bob, 0.5 * k, 0.6 * k, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = "#4a3a2e";
+        ctx.beginPath();
+        ctx.ellipse(x, y - 8.75 * k - bob, 0.52 * k, 0.3 * k, 0, Math.PI, TAU);
+        ctx.fill();
+        ctx.restore();
+      },
+    };
+  })(),
   // == Scenes: QH.GROUPS and QH.SCENES = [{id, name, group, accent, music, sounds:{id:level}, layers:[[layerName, opts]]}].
   (function () {
     "use strict";
@@ -13234,6 +14097,112 @@
           room: { shape: "arch", win: { w: 0.34, h: 0.58, y: 0.08 } },
         },
         {
+          id: "classroom",
+          name: "Classroom",
+          group: "Indoors",
+          accent: "#ffd59a",
+          music: "focus",
+          sounds: { roomtone: 0.3, pencil: 0.26, clock: 0.1, cough: 0.2, pendrop: 0.18, steps: 0.14, chair: 0.14 },
+          layers: [
+            [
+              "clWall",
+              {
+                floor: 0.6,
+                board: [0.16, 0.2, 0.72, 0.3],
+                clock: [0.52, 0.1, 4.6],
+                panes: [
+                  [0.04, 0.07],
+                  [0.17, 0.07],
+                  [0.3, 0.07],
+                ],
+              },
+            ],
+            ["clHands", { x: 0.52, y: 0.1, r: 4.6 }],
+            [
+              "clFloor",
+              {
+                y: 0.6,
+                panes: [
+                  [0.02, 0.06],
+                  [0.13, 0.06],
+                  [0.24, 0.06],
+                ],
+              },
+            ],
+            ["clTeacher", { x: 0.08, y: 0.5, w: 0.2 }],
+            [
+              "clDesks",
+              {
+                list: [
+                  [0.42, 0.6, 0.16, [["#5a6f8a", "#3a2a20", "short", 0.3], null]],
+                  [0.7, 0.6, 0.16, [["#a8574a", "#1e1612", "long", -0.2], ["#d8d2c4", "#6a4a2a", "tail", 0.4]]],
+                  [0.94, 0.6, 0.16, [null, ["#4a6a52", "#2a1e16", "short", 0.2]]],
+                  [0.4, 0.69, 0.22, [["#c9a24a", "#2a1a12", "bun", -0.3], ["#6a7a8a", "#4a3020", "short", 0.2]]],
+                  [0.72, 0.69, 0.22, [null, ["#8a6aa0", "#1a1210", "long", 0.3]]],
+                  [0.05, 0.71, 0.26, [["#3e5a7a", "#5a3a22", "short", 0.4], null]],
+                ],
+              },
+            ],
+            [
+              "clShafts",
+              {
+                a: 0.09,
+                panes: [
+                  [0.04, 0.06],
+                  [0.17, 0.06],
+                  [0.3, 0.06],
+                ],
+                d: 0.45,
+              },
+            ],
+            ["clMine", { y: 0.86, paper: 0.12 }],
+            ["drift", { kind: "dust", n: 26, a: 0.35, d: 0.5 }],
+            ["shadowCorners", { a: 0.28 }],
+          ],
+        },
+        {
+          id: "examhall",
+          name: "Exam hall",
+          group: "Indoors",
+          accent: "#c9dcef",
+          music: "focus",
+          sounds: { roomtone: 0.34, pencil: 0.24, clock: 0.12, cough: 0.22, steps: 0.2, pendrop: 0.16 },
+          layers: [
+            [
+              "ehWall",
+              {
+                stage: 0.47,
+                win: [0.05, 0.12],
+                panel: 0.24,
+                clock: [0.5, 0.33, 4.2],
+                table: [0.38, 0.24],
+              },
+            ],
+            ["clHands", { x: 0.5, y: 0.33, r: 4.2 }],
+            ["ehWalker", { x0: 0.14, x1: 0.86, y: 0.5, s: 0.62, walk: 45, every: 55, first: 6 }],
+            [
+              "ehRows",
+              {
+                blocks: [
+                  [-0.05, 0.4],
+                  [0.47, 1.05],
+                ],
+                aisle: [0.4, 0.07],
+                rows: [
+                  [0.53, 2.1, 0.85],
+                  [0.575, 2.7, 0.8],
+                  [0.635, 3.6, 0.8],
+                  [0.715, 5, 0.7],
+                  [0.825, 7.2, 0.6],
+                ],
+              },
+            ],
+            ["ehMine", { y: 0.9, paper: 0.12 }],
+            ["drift", { kind: "dust", n: 18, a: 0.25, d: 0.5 }],
+            ["shadowCorners", { a: 0.3 }],
+          ],
+        },
+        {
           id: "train",
           name: "Night train",
           group: "Indoors",
@@ -13831,6 +14800,39 @@
           g: 1.9,
         },
         { id: "pencil", n: "Pencil on paper", c: "Indoors", i: "pencil" },
+        { id: "roomtone", n: "Quiet classroom", c: "Indoors", i: "school" },
+        {
+          id: "cough",
+          n: "Coughs",
+          c: "Indoors",
+          i: "head-side-cough",
+          every: [20, 55],
+          first: 8,
+        },
+        {
+          id: "pendrop",
+          n: "Pen drop",
+          c: "Indoors",
+          i: "pen",
+          every: [45, 120],
+          first: 20,
+        },
+        {
+          id: "steps",
+          n: "Footsteps",
+          c: "Indoors",
+          i: "person-walking",
+          every: [40, 100],
+          first: 12,
+        },
+        {
+          id: "chair",
+          n: "Chair creak",
+          c: "Indoors",
+          i: "chair",
+          every: [30, 80],
+          first: 15,
+        },
         {
           id: "clock",
           n: "Ticking clock",
@@ -16524,6 +17526,11 @@
         modes: { chimes: "t" },
         music: "cafe",
       },
+      {
+        n: "Exam",
+        mix: { roomtone: 0.3, pencil: 0.26, clock: 0.12, cough: 0.2, pendrop: 0.16, steps: 0.16, chair: 0.14 },
+        music: "focus",
+      },
       { n: "Study session", mix: { rain: 0.45, cafe: 0.25 }, music: "lofi" },
       {
         n: "Rainy library",
@@ -18061,7 +19068,7 @@
         ]
           .map((e) => "<kbd>" + e[0] + "</kbd><span>" + e[1] + "</span>")
           .join("") +
-        '</div></div><div class="sec"><h3>About this page</h3><div class="credits"><p><a href="#about" data-about>About Earmuff, every sound and scene, and common questions</a></p><p>Everything you see is painted live in your browser, and once a sound has played it keeps working offline.</p><p>Field recordings from the Moodist library (Pixabay Content License and CC0), plus stream and boat recordings by gluckose and Falcet on Freesound (CC0), via the Blanket project. Footsteps in snow (MDRivet), rain on a tin roof (Simon Spiers), rain on an umbrella (BeeProductive), pencil on paper (moai15), espresso machine (timothyd4y), box fan (unfa), dryer (Dinsfire), summer cicadas (felix.blume), blizzard (cobratronik), hot spring (Nox_Sound) and passing train (Soundkrampf), all CC0 on Freesound. Guitar notes from the FreePats Spanish classical guitar (CC0). Noise and the other music are generated.</p><p>Icons by Font Awesome (CC BY 4.0). Type set in Fraunces and Instrument Sans (SIL Open Font License).</p><p>The village and cave scenes are original pieces made in the spirit of cosy games, not copies of any game.</p><p><a href="https://buymeacoffee.com/JanBlomme" target="_blank" rel="noopener">Support Earmuff</a></p></div></div><div class="sec"><button class="btn ghost" id="resetAll">' +
+        '</div></div><div class="sec"><h3>About this page</h3><div class="credits"><p><a href="#about" data-about>About Earmuff, every sound and scene, and common questions</a></p><p>Everything you see is painted live in your browser, and once a sound has played it keeps working offline.</p><p>Field recordings from the Moodist library (Pixabay Content License and CC0), plus stream and boat recordings by gluckose and Falcet on Freesound (CC0), via the Blanket project. Footsteps in snow (MDRivet), rain on a tin roof (Simon Spiers), rain on an umbrella (BeeProductive), pencil on paper (moai15), espresso machine (timothyd4y), box fan (unfa), dryer (Dinsfire), summer cicadas (felix.blume), blizzard (cobratronik), hot spring (Nox_Sound), passing train (Soundkrampf), coughs (kurumiki, OwlStorm), pen drops (VithorMoraes, joseserrano555), footsteps (dynamique, Yin_Yang_Jake007), chair (OverlookHotelRecords) and quiet classroom (justingregoire), all CC0 on Freesound. Guitar notes from the FreePats Spanish classical guitar (CC0). Noise and the other music are generated.</p><p>Icons by Font Awesome (CC BY 4.0). Type set in Fraunces and Instrument Sans (SIL Open Font License).</p><p>The village and cave scenes are original pieces made in the spirit of cosy games, not copies of any game.</p><p><a href="https://buymeacoffee.com/JanBlomme" target="_blank" rel="noopener">Support Earmuff</a></p></div></div><div class="sec"><button class="btn ghost" id="resetAll">' +
         o("rotate-left") +
         "Reset everything</button></div>";
       const r = (e, t) => {

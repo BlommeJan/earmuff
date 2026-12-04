@@ -1,6 +1,6 @@
 # Earmuff: full description
 
-Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 46 living scenes. Pomodoro timer included, no sign-up, works offline.
+Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 48 living scenes. Pomodoro timer included, no sign-up, works offline.
 
 Website: https://earmuff.xyz/
 
@@ -267,6 +267,18 @@ A late night desk by the window: lamp on, notebook open, the city lit up outside
 URL: https://earmuff.xyz/library-nook/
 
 A reading nook between full bookshelves, rain on an arched window and a cat asleep on the sill. Library hush and turning pages. Starts with: light rain, turning pages, library hush, crackling fire.
+
+### Classroom (Indoors)
+
+URL: https://earmuff.xyz/classroom/
+
+A classroom during a test: afternoon sun through the windows on the left, a long green chalkboard and a wall clock, the teacher's desk at the front and classmates bent over their papers. Starts with: pencil on paper, ticking clock, turning pages.
+
+### Exam hall (Indoors)
+
+URL: https://earmuff.xyz/exam-hall/
+
+A tiered exam hall from a seat on the aisle: rows of students bent over their papers, a low stage with the invigilator's table, a big wall clock and daylight from the high windows. Starts with: pencil on paper, ticking clock, library hush.
 
 ### Night train (Indoors)
 
