@@ -9374,6 +9374,120 @@
       },
     };
   })(),
+  (function () {
+    "use strict";
+    const QH = window.QH,
+      BAKE = QH.BAKE,
+      { lin, rad, rgba, texture, shade } = QH;
+
+    // ---- Attic in a storm ----
+    // The sloping roof seen from inside: two ceiling planes that meet above the screen and come down to
+    // the side walls, boarded, with a rafter along each lower edge. Warm lamplight from the right lifts
+    // the right plane and the rafter's underside; the left plane stays in shadow.
+    BAKE.atRoof = (ctx, W, H, p, S, rnd) => {
+      const u = S.U,
+        win = S.room.win,
+        cx = win.x + win.w / 2,
+        // Where each plane meets the wall: lower on phones so the window keeps clear space.
+        foot = (p.foot || 0.52) * H,
+        reach = Math.max(win.w * 0.78, 0.34 * W),
+        lamp = p.lamp || 0.9;
+      for (const side of [-1, 1]) {
+        const x0 = side < 0 ? 0 : W,
+          x1 = cx + side * reach,
+          // The plane: from the wall foot up to the top edge, ending well clear of the window.
+          poly = [
+            [x0, foot],
+            [x0, -2],
+            [x1, -2],
+          ];
+        const path = () => {
+          ctx.beginPath();
+          poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+          ctx.closePath();
+        };
+        const lit = side > 0 ? 1 : 0;
+        ctx.save();
+        path();
+        ctx.clip();
+        ctx.fillStyle = lin(ctx, x0, foot, x1, 0, [
+          [0, lit ? "#2c1b0f" : "#170e08"],
+          [1, lit ? "#140c06" : "#0b0704"],
+        ]);
+        ctx.fillRect(0, -2, W, foot + 4);
+        texture(ctx, 0.14, u / 8);
+        // Boards running down the slope.
+        const dx = x1 - x0,
+          dy = -2 - foot,
+          len = Math.hypot(dx, dy),
+          nx = -dy / len,
+          ny = dx / len,
+          step = 3.2 * u;
+        for (let k = step, i = 0; k < 60 * u; k += step * (0.85 + 0.3 * rnd()), i++) {
+          const ox = nx * k * -side,
+            oy = ny * k * -side;
+          ctx.strokeStyle = rgba("#000", 0.55);
+          ctx.lineWidth = 0.28 * u;
+          ctx.beginPath();
+          ctx.moveTo(x0 + ox - dx, foot + oy - dy);
+          ctx.lineTo(x0 + ox + dx, foot + oy + dy);
+          ctx.stroke();
+          ctx.strokeStyle = rgba(lit ? "#c98a55" : "#8a5a36", 0.12);
+          ctx.lineWidth = 0.15 * u;
+          ctx.beginPath();
+          ctx.moveTo(x0 + ox - dx + 0.3 * u, foot + oy - dy + 0.3 * u);
+          ctx.lineTo(x0 + ox + dx + 0.3 * u, foot + oy + dy + 0.3 * u);
+          ctx.stroke();
+        }
+        // Lamplight reaching up the right plane.
+        if (lit) {
+          ctx.globalCompositeOperation = "screen";
+          ctx.fillStyle = rad(ctx, lamp * W, foot + 0.1 * H, 0, 0.5 * H, [
+            [0, "#ff9a4a", 0.3],
+            [1, "#ff9a4a", 0],
+          ]);
+          ctx.fillRect(0, 0, W, H);
+          ctx.globalCompositeOperation = "source-over";
+        }
+        ctx.restore();
+        // A soft shadow the plane throws onto the wall below it.
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(x0, foot);
+        ctx.lineTo(x1, -2);
+        ctx.lineTo(x1 + side * 4 * u, -2);
+        ctx.lineTo(x0, foot + 5 * u);
+        ctx.closePath();
+        ctx.fillStyle = rgba("#000", 0.22);
+        ctx.filter = `blur(${1.2 * u}px)`;
+        ctx.fill();
+        ctx.filter = "none";
+        ctx.restore();
+        // The rafter: a thick beam along the plane's lower edge, with a lit underside on the right.
+        const bw = 3.4 * u,
+          ang = Math.atan2(-2 - foot, x1 - x0);
+        ctx.save();
+        ctx.translate(x0, foot);
+        ctx.rotate(ang);
+        const L = Math.hypot(x1 - x0, foot + 2) + 4 * u;
+        ctx.fillStyle = lin(ctx, 0, -bw * side, 0, bw * side, [
+          [0, "#4a2f1c"],
+          [0.5, "#2e1c10"],
+          [1, lit ? "#7a4a28" : "#1a0f08"],
+        ]);
+        ctx.fillRect(-4 * u, -bw, L, 2 * bw);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(-4 * u, -bw, L, 2 * bw);
+        ctx.clip();
+        texture(ctx, 0.2, u / 10);
+        ctx.restore();
+        ctx.fillStyle = rgba(lit ? "#ffb070" : "#a06a40", lit ? 0.5 : 0.16);
+        ctx.fillRect(-4 * u, bw - 0.3 * u, L, 0.3 * u);
+        ctx.restore();
+      }
+    };
+  })(),
   // == Scenes: QH.GROUPS and QH.SCENES = [{id, name, group, accent, music, sounds:{id:level}, layers:[[layerName, opts]]}].
   (function () {
     "use strict";
@@ -9767,6 +9881,101 @@
             ["ghLeaves", { d: 0.9 }],
             ["shadowCorners", { a: 0.35, d: 1 }],
           ],
+        },
+        {
+          id: "attic",
+          name: "Attic in a storm",
+          group: "Rain",
+          accent: "#ffbf73",
+          music: "lofi",
+          sounds: { window: 0.32, rain: 0.16, thunder: 0.18, wind: 0.1 },
+          layers: [
+            [
+              "wall",
+              {
+                col: "#2e1e13",
+                top: "#1a110a",
+                bottom: "#1c120b",
+                planks: 7,
+                tex: 0.12,
+              },
+            ],
+            [
+              "view",
+              {
+                blur: 0.35,
+                layers: [
+                  [
+                    "sky",
+                    {
+                      stops: [
+                        [0, "#141a30"],
+                        [0.55, "#2a3452"],
+                        [1, "#4a5474"],
+                      ],
+                    },
+                  ],
+                  [
+                    "wisps",
+                    { n: 26, y: 0.52, h: 0.25, w: 0.3, flat: 0.3, col: "#8a96b6", a: 0.26, mode: "screen" },
+                  ],
+                  [
+                    "wisps",
+                    { n: 26, y: 0.2, h: 0.3, w: 0.3, flat: 0.32, col: "#0a0e1c", a: 0.45 },
+                  ],
+                  [
+                    "city",
+                    { y: 0.92, h: [16, 34], w: [8, 16], col: "#141826", lit: 0.18, haze: "#2a3248" },
+                  ],
+                  [
+                    "city",
+                    { y: 1.04, h: [26, 48], w: [12, 22], col: "#0b0e18", lit: 0.22 },
+                  ],
+                ],
+              },
+            ],
+            ["lightning", { every: 38, y: 0.55, flash: 0.22, clip: "win" }],
+            ["rain", { n: 220, wind: 0.08, a: 0.32, col: "#c8d2e8", clip: "win" }],
+            ["glass", { clip: "win", n: 0.55, run: 0.8 }],
+            ["frame", { col: "#3a2616", t: 2.2, bars: [2, 2] }],
+            ["atRoof", { foot: 0.64, lamp: 0.8 }],
+            ["desk", { col: "#4e3020" }],
+            [
+              "pool",
+              { list: [{ x: 0.74, y: 0.02, r: 0.45, col: "#ffb060", a: 0.32 }] },
+            ],
+            [
+              "props",
+              {
+                list: [
+                  { k: "upright", ax: 0.04, n: 6 },
+                  { k: "candle", ax: 0.17 },
+                  { k: "books", ax: 0.25, n: 3 },
+                  { k: "cat", ax: 0.36, s: 0.85, rim: "#ffcf8a" },
+                  { k: "notebook", ax: 0.53 },
+                  { k: "mug", ax: 0.65, col: "#5f7f9a" },
+                  { k: "lamp", ax: 0.8, dir: -1 },
+                  { k: "plant", ax: 0.93, s: 0.8, n: 7 },
+                ],
+              },
+            ],
+            [
+              "lights",
+              {
+                list: (e) => [
+                  { x: e.store.lamp.x, y: e.store.lamp.y, r: 0.55, col: "#ffc070", a: 0.45, f: 0.05 },
+                  ...(e.store.candles || []).map((c) => ({ x: c.x, y: c.y, r: 0.22, col: "#ffb45a", a: 0.4, f: 0.8 })),
+                ],
+              },
+            ],
+            [
+              "smoke",
+              { from: "mug", rate: 3, life: 4, rise: 10, size: 1.1, a: 0.1 },
+            ],
+            ["drift", { kind: "dust", n: 18, a: 0.25 }],
+            ["shadowCorners", { a: 0.45 }],
+          ],
+          room: { shape: "oval", win: { w: 0.34, h: 0.54, y: 0.07 } },
         },
         {
           id: "aquarium",
@@ -10391,7 +10600,6 @@
           accent: "#ffb66a",
           music: "sleep",
           sounds: { hotspring: 0.34, wind: 0.12, owl: 0.14 },
-          modes: { owl: "t" },
           layers: [
             [
               "sky",
