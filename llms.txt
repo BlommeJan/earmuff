@@ -22,7 +22,7 @@ Each scene has its own page that opens directly into that place with fitting sou
 - [Thunderstorm](https://earmuff.xyz/thunderstorm/): Heavy rain, rolling thunder and wind over a dark field, with lightning on screen. Real thunderstorm recordings for sleep or focus.
 - [Tent at night](https://earmuff.xyz/tent-at-night/): Listen to rain on a tent from inside a cosy camp, lantern glowing, forest outside. Rain on tent sounds for sleeping, reading and studying.
 - [Greenhouse in the rain](https://earmuff.xyz/greenhouse-in-the-rain/): Sit in a warm greenhouse while rain runs down the glass. Steady rain, soft drips and lo-fi music among the plants for calm focus.
-- [Attic in a storm](https://earmuff.xyz/attic-in-a-storm/): Sit under a sloping roof by a round attic window while a storm passes over the town. Rain on the glass, distant thunder and calm lo-fi music.
+- [Attic in a storm](https://earmuff.xyz/attic-in-a-storm/): Sit under a sloping roof by a round attic window while a storm passes over the town. Rain on the glass, distant thunder and a slow, quiet string quartet.
 - [Aquarium](https://earmuff.xyz/aquarium/): A glowing fish tank in a dark room: bubbles, water and slow fish. Calm aquarium sounds for studying, focus and winding down.
 - [Coral reef](https://earmuff.xyz/coral-reef/): Swim through a sunlit coral reef with tropical fish and light rays. Underwater sounds and bubbles for calm focus. Free study ambience.
 - [Deep sea](https://earmuff.xyz/deep-sea/): Drift in the deep ocean with glowing jellyfish, marine snow and distant whale song. Deep, dark underwater sounds for sleep and focus.
@@ -49,7 +49,7 @@ Each scene has its own page that opens directly into that place with fitting sou
 - [Desert night](https://earmuff.xyz/desert-night/): Moonlit sand dunes under a sky full of stars. Desert wind sounds for focus, sleep and calm.
 - [Mountain sunrise](https://earmuff.xyz/mountain-sunrise/): Layer after layer of mountains in sunrise mist. Wind and birdsong with lo-fi beats for a calm start to the day.
 - [Above the clouds](https://earmuff.xyz/above-the-clouds/): Look out of a plane window over a sea of sunset clouds. Airplane cabin noise, one of the most popular sounds for sleep and focus.
-- [Rooftop at dusk](https://earmuff.xyz/rooftop-at-dusk/): Lean on a rooftop wall at dusk while the city lights come on under a pink and violet sky. A distant city hum, a soft wind, chimes now and then and calm focus music.
+- [Rooftop at dusk](https://earmuff.xyz/rooftop-at-dusk/): Lean on a rooftop wall at dusk while the city lights come on under a pink and violet sky. A distant city hum, a soft wind, chimes now and then and soft synthwave.
 - [Fireplace](https://earmuff.xyz/fireplace/): A crackling fireplace in a warm room with candles on the mantel and a ticking clock. Fireplace sounds for reading and study.
 - [Café window](https://earmuff.xyz/cafe-window/): A rainy café window at night: coffee, soft chatter and rain on the glass. Café sounds with lo-fi music, the classic study mix.
 - [Night desk](https://earmuff.xyz/night-desk/): A desk lamp, a notebook and the city at night through the window. Turning pages, a ticking clock and brown noise for late study.

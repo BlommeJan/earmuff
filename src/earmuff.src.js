@@ -10585,7 +10585,7 @@
           name: "Attic in a storm",
           group: "Rain",
           accent: "#ffbf73",
-          music: "lofi",
+          music: "strings",
           sounds: { window: 0.32, rain: 0.16, thunder: 0.18, wind: 0.1 },
           layers: [
             [
@@ -12789,7 +12789,7 @@
           name: "Rooftop at dusk",
           group: "Sky",
           accent: "#ffb08a",
-          music: "focus",
+          music: "midnight",
           sounds: { city: 0.26, wind: 0.14, chimes: 0.08 },
           modes: { chimes: "t" },
           layers: [
@@ -14486,35 +14486,125 @@
           ],
         },
         {
-          // Music box tines drifting over soft pads; no drums, no bass.
+          // Snowfall: a soft felt piano rolling each chord upwards over a warm bass, a quiet pad
+          // holding the harmony, a music box answering high up, and a hushed brush and kick in the
+          // middle of the form. Warmer and lower than the old music box mood, still unhurried.
           id: "snowfall",
           n: "Snowfall",
-          d: "A music box and soft pads",
-          bpm: 64,
-          key: 62,
-          swing: 0.5,
-          lp: 5200,
-          kit: "",
-          keys: "pad",
-          comp: "musicbox",
-          bass: "drone",
+          d: "Felt piano, a music box, a warm low end",
+          bpm: 62,
+          key: 50,
+          swing: 0.54,
+          lp: 4200,
+          kit: "soft",
+          keys: "felt",
+          comp: "snowfall",
+          bass: "warm",
           mel: "musicbox",
-          melP: 0.32,
+          melP: 0.45,
           crackle: 0,
-          rev: 0.6,
-          mg: 1.35,
+          rev: 0.5,
+          mg: 1.3,
           progs: [
             [
-              [0, "add9"],
-              [9, "m7"],
-              [5, "maj7"],
+              [0, "maj9"],
+              [9, "m9"],
+              [5, "maj9"],
               [7, "sus"],
             ],
             [
-              [5, "maj9"],
+              [5, "maj7"],
               [0, "add9"],
+              [4, "m7"],
+              [9, "m9"],
+            ],
+            [
+              [2, "m9"],
+              [7, "9"],
+              [0, "maj9"],
+              [5, "maj7"],
+            ],
+          ],
+        },
+        {
+          // Library strings: a slow quartet. Cello on the root (moving to the fifth now and then),
+          // viola and second violin holding the inner chord tones, first violin with a sparse, long
+          // melody. Bowed swells, no percussion.
+          id: "strings",
+          n: "Library strings",
+          d: "A slow, quiet string quartet",
+          bpm: 54,
+          key: 53,
+          swing: 0.5,
+          lp: 2800,
+          kit: "",
+          keys: "str",
+          comp: "quartet",
+          bass: "",
+          mel: "str",
+          melP: 0.4,
+          crackle: 0,
+          rev: 0.55,
+          mg: 1.7,
+          progs: [
+            [
+              [0, "maj7"],
+              [9, "m7"],
               [2, "m7"],
               [7, "sus"],
+            ],
+            [
+              [5, "maj7"],
+              [4, "m7"],
+              [9, "m7"],
+              [0, "add9"],
+            ],
+            [
+              [2, "m9"],
+              [7, "sus"],
+              [0, "maj9"],
+              [5, "maj7"],
+            ],
+          ],
+        },
+        {
+          // Midnight synth: slow, soft synthwave. A warm analogue-style pad, a filtered arpeggio that
+          // comes and goes with the form, a round pulsing bass, a gentle kick and snare far back,
+          // and a soft lead with late vibrato.
+          id: "midnight",
+          n: "Midnight synth",
+          d: "Soft synthwave, slow and warm",
+          bpm: 84,
+          key: 57,
+          swing: 0.5,
+          lp: 3600,
+          kit: "synth",
+          keys: "spad",
+          comp: "synth",
+          bass: "pulse",
+          mel: "lead",
+          melP: 0.45,
+          crackle: 0,
+          rev: 0.5,
+          mg: 1.45,
+          progs: [
+            [
+              [0, "m9"],
+              [8, "maj7"],
+              [3, "maj7"],
+              [10, "add9"],
+            ],
+            [
+              [8, "maj9"],
+              [10, "add9"],
+              [0, "m9"],
+              [7, "m7"],
+            ],
+            [
+              [5, "maj7"],
+              [3, "add9"],
+              [0, "m9"],
+              [10, "sus"],
             ],
           ],
         },
@@ -14685,6 +14775,38 @@
                 0.07,
               ));
           break;
+        case "snowfall":
+          // The chord rolled upwards on felt piano, a quiet pad underneath, now and then an inner
+          // note on beat three and a music box tine high up.
+          if (0 === a) {
+            f.forEach((v, k) => F(e.keys, v, l + 0.075 * k + 0.012 * Math.random(), 3.4 * d, 0.09 - 0.008 * k));
+            f.forEach((v) => F("pad", v, l, 4.3 * d, 0.026));
+          }
+          4 === a &&
+            Math.random() < 0.5 &&
+            F(e.keys, f[1 + ((Math.random() * (f.length - 1)) | 0)], l, 2 * d, 0.05);
+          (3 === a || 6 === a) &&
+            Math.random() < 0.22 &&
+            F("musicbox", Math.min(84, f[(Math.random() * f.length) | 0] + 24), l, 1.2 * d, 0.04);
+          break;
+        case "quartet": {
+          // Cello: root for half a bar, then root or fifth. Inner voices bowed through the bar.
+          let c = s - 24;
+          for (; c < 36;) c += 12;
+          0 === a && F("str", c, l, 1.95 * d, 0.2);
+          4 === a && F("str", c + (Math.random() < 0.4 ? 7 : 0), l, 1.95 * d, 0.17);
+          0 === a && f.slice(0, 3).forEach((v, k) => F("str", v + (k ? 0 : 12), l + 0.04 * k, 3.95 * d, 0.075));
+          break;
+        }
+        case "synth": {
+          0 === a && f.forEach((v) => F("spad", v, l, 4.2 * d, 0.06));
+          // The arpeggio: steady eighths in the middle of the form, every other eighth at the start,
+          // silent in the last section so the piece breathes.
+          const arp = 1 === n || 2 === n || (a % 2 == 0 && (3 === n || t.bar % 8 >= 2)),
+            notes = f.concat(f[0] + 12);
+          arp && F("spluck", notes[[0, 1, 2, 3, 2, 1, 2, 3][a] % notes.length] + 12, l, 0.9 * o, 0.032);
+          break;
+        }
         case "pad":
           (0 === a && f.forEach((e) => F("pad", e, l, 4.3 * d, 0.06)),
             "bell" === e.mel &&
@@ -14735,6 +14857,14 @@
             break;
           case "drone":
             0 === a && F("drone", t, l, 4.2 * d, 0.12);
+            break;
+          case "warm":
+            (0 === a && F("bass", t, l, 3 * d, 0.22),
+              4 === a && Math.random() < 0.5 && F("bass", t + (Math.random() < 0.5 ? 7 : 12), l, 1.6 * d, 0.14));
+            break;
+          case "pulse":
+            // Round quarter notes on the root, the last one of some bars up an octave.
+            a % 2 == 0 && F("sbass", t + (6 === a && Math.random() < 0.3 ? 12 : 0), l, 0.8 * d, 0 === a ? 0.15 : 0.11);
         }
       }
       if (h)
@@ -14768,6 +14898,17 @@
                 (t.bar % 2 != 1 || (2 !== a && 4 !== a))) ||
                 G("rim", l, 0.16),
               G("shaker", l, a % 2 ? 0.05 : 0.08));
+            break;
+          case "soft":
+            // Barely there: a soft kick on one, a brush on three, a whisper of shaker.
+            (0 === a && G("kick", l, 0.2),
+              4 === a && G("brush", l, 0.1),
+              (2 === a || 6 === a) && G("shaker", l, 0.025));
+            break;
+          case "synth":
+            ((0 !== a && 4 !== a) || G("kick", l, 0.24),
+              (2 !== a && 6 !== a) || G("snare", l + 0.01, 0.11),
+              G("hat", l, a % 2 ? 0.03 : 0.045));
             break;
           case "shaker":
             ((0 !== a && 4 !== a) || G("kick", l, 0.36),
@@ -14947,6 +15088,187 @@
             i.gain.linearRampToValueAtTime(o, a + 0.002),
             i.gain.setTargetAtTime(0, a + 0.01, 0.8),
             N(i, 0.5, !1));
+        } else if ("felt" === e) {
+          // Felt piano: a muted hammer, soft triangle body with a slightly detuned twin for warmth,
+          // few overtones, and a low-pass that closes quickly so the note turns round and soft.
+          const keep = Math.max(0.45, 1.4 - (t - 48) / 34),
+            body = u.createGain();
+          [
+            [1, 1, "triangle"],
+            [1.0016, 0.35, "triangle"],
+            [2.002, 0.18, "sine"],
+            [3.006, 0.05, "sine"],
+          ].forEach(([m, g, w]) => {
+            const osc = D(w, n * m, a, r),
+              og = u.createGain();
+            og.gain.value = g;
+            osc.connect(og);
+            og.connect(body);
+          });
+          const ham = u.createBufferSource(),
+            hf = u.createBiquadFilter(),
+            hg = u.createGain();
+          ham.buffer = z;
+          hf.type = "bandpass";
+          hf.frequency.value = Math.min(2500, 3 * n);
+          hg.gain.setValueAtTime(0.12 * o, a);
+          hg.gain.setTargetAtTime(0, a, 0.012);
+          ham.connect(hf);
+          hf.connect(hg);
+          hg.connect(body);
+          ham.start(a, Math.random());
+          ham.stop(a + 0.06);
+          const lp = u.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.Q.value = 0.3;
+          lp.frequency.setValueAtTime(Math.min(5000, 5 * n), a);
+          lp.frequency.setTargetAtTime(Math.max(300, 1.6 * n), a, 0.45);
+          body.connect(lp);
+          lp.connect(i);
+          B(i, a, 0.014, o, keep, 0, s, 0.4);
+          N(i, 0.4, !0);
+        } else if ("str" === e) {
+          // A bowed string: three detuned saws, a low-pass that brightens a little with pitch, a
+          // vibrato that only starts once the note has settled, and a swell instead of an attack.
+          const atk = Math.min(0.75, 0.3 * l + 0.15),
+            end = s + 2.6,
+            lp = u.createBiquadFilter(),
+            body = u.createBiquadFilter(),
+            vib = D("sine", 4.6 + 0.8 * Math.random(), a, end),
+            vg = u.createGain();
+          lp.type = "lowpass";
+          lp.Q.value = 0.5;
+          lp.frequency.setValueAtTime(Math.min(3400, 1.8 * n + 500), a);
+          body.type = "peaking";
+          body.frequency.value = 420;
+          body.Q.value = 0.8;
+          body.gain.value = 2;
+          vg.gain.setValueAtTime(0, a);
+          vg.gain.setValueAtTime(0, a + atk);
+          vg.gain.linearRampToValueAtTime(9, a + atk + 0.8);
+          vib.connect(vg);
+          [-8, 0, 7].forEach((dt) => {
+            const osc = D("sawtooth", n, a, end),
+              og = u.createGain();
+            osc.detune.value = dt + 3 * (Math.random() - 0.5);
+            vg.connect(osc.detune);
+            og.gain.value = 0.3;
+            osc.connect(og);
+            og.connect(lp);
+          });
+          // Low notes get a sine at the fundamental, the weight a cello has in the room.
+          if (t < 50) {
+            const sub = D("sine", n, a, end),
+              sg = u.createGain();
+            sg.gain.value = 0.55;
+            vg.connect(sub.detune);
+            sub.connect(sg);
+            sg.connect(lp);
+          }
+          lp.connect(body);
+          body.connect(i);
+          i.gain.setValueAtTime(0, a);
+          i.gain.linearRampToValueAtTime(0.6 * o, a + 0.45 * atk);
+          i.gain.linearRampToValueAtTime(o, a + atk);
+          i.gain.setTargetAtTime(0.85 * o, a + atk, 1.2);
+          i.gain.setTargetAtTime(0, s, 0.5);
+          N(i, 0.6, !0);
+        } else if ("spad" === e) {
+          // Synth pad: two detuned saws and a square an octave down through a slightly resonant
+          // low-pass that opens with the swell and settles back.
+          const end = s + 2.6,
+            lp = u.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.Q.value = 2;
+          lp.frequency.setValueAtTime(450, a);
+          lp.frequency.linearRampToValueAtTime(1500, a + 1.3);
+          lp.frequency.setTargetAtTime(900, a + 1.3, 1.5);
+          [
+            ["sawtooth", 1, -11, 0.3],
+            ["sawtooth", 1, 10, 0.3],
+            ["square", 0.5, 0, 0.12],
+          ].forEach(([w, m, dt, g]) => {
+            const osc = D(w, n * m, a, end),
+              og = u.createGain();
+            osc.detune.value = dt;
+            og.gain.value = g;
+            osc.connect(og);
+            og.connect(lp);
+          });
+          lp.connect(i);
+          i.gain.setValueAtTime(0, a);
+          i.gain.linearRampToValueAtTime(o, a + 1);
+          i.gain.setTargetAtTime(0, s, 0.8);
+          N(i, 0.6, !0);
+        } else if ("spluck" === e) {
+          // Arpeggio pluck: saw and a detuned square, a filter that snaps shut, a short soft tail.
+          const lp = u.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.Q.value = 2.5;
+          lp.frequency.setValueAtTime(2400, a);
+          lp.frequency.setTargetAtTime(Math.max(400, 1.2 * n), a, 0.09);
+          [
+            ["sawtooth", 0, 0.5],
+            ["square", 6, 0.25],
+          ].forEach(([w, dt, g]) => {
+            const osc = D(w, n, a, s + 1.2),
+              og = u.createGain();
+            osc.detune.value = dt;
+            og.gain.value = g;
+            osc.connect(og);
+            og.connect(lp);
+          });
+          lp.connect(i);
+          B(i, a, 0.005, o, 0.22, 0, s + 0.3, 0.15);
+          N(i, 0.55, !0);
+        } else if ("sbass" === e) {
+          // Synth bass: saw plus a sine sub through a low low-pass; round, not buzzy.
+          const lp = u.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.Q.value = 0.9;
+          lp.frequency.setValueAtTime(520, a);
+          lp.frequency.setTargetAtTime(260, a, 0.12);
+          const saw = D("sawtooth", n, a, r),
+            sub = D("sine", n, a, r),
+            sg = u.createGain();
+          sg.gain.value = 0.45;
+          saw.connect(sg);
+          sg.connect(lp);
+          sub.connect(lp);
+          lp.connect(i);
+          B(i, a, 0.01, o, 0.6, 0.6, s, 0.09);
+          N(i, 0, !1);
+        } else if ("lead" === e) {
+          // Soft lead: triangle with a quiet octave, a gentle glide in, vibrato after the attack.
+          const end = s + 2,
+            vib = D("sine", 5.2, a, end),
+            vg = u.createGain(),
+            lp = u.createBiquadFilter();
+          vg.gain.setValueAtTime(0, a);
+          vg.gain.setValueAtTime(0, a + 0.35);
+          vg.gain.linearRampToValueAtTime(10, a + 0.9);
+          vib.connect(vg);
+          lp.type = "lowpass";
+          lp.frequency.value = 2200;
+          [
+            ["triangle", 1, 1],
+            ["sine", 2, 0.12],
+          ].forEach(([w, m, g]) => {
+            const osc = D(w, n * m, a, end),
+              og = u.createGain();
+            osc.frequency.setValueAtTime(n * m * 0.985, a);
+            osc.frequency.exponentialRampToValueAtTime(n * m, a + 0.07);
+            vg.connect(osc.detune);
+            og.gain.value = g;
+            osc.connect(og);
+            og.connect(lp);
+          });
+          lp.connect(i);
+          i.gain.setValueAtTime(0, a);
+          i.gain.linearRampToValueAtTime(o, a + 0.05);
+          i.gain.setTargetAtTime(0.7 * o, a + 0.05, 0.5);
+          i.gain.setTargetAtTime(0, s, 0.35);
+          N(i, 0.6, !0);
         } else if ("pad" === e) {
           const e = u.createBiquadFilter();
           ((e.type = "lowpass"),
@@ -16064,7 +16386,7 @@
     // Search (/): sounds, scenes, mixes and music moods by name and mood words.
     // Typed words also match these neighbours, so "study" finds focus music and the library.
     const searchAlso = {
-        study: "focus library cafe pages keyboard",
+        study: "focus library cafe pages keyboard strings",
         work: "focus keyboard brown",
         concentrate: "focus brown",
         relax: "unwind calm waves",
@@ -16077,14 +16399,19 @@
         sleep: "night drift rain brown",
         sleepy: "sleep",
         bed: "sleep",
-        night: "drift moon owl crickets",
+        night: "drift moon owl crickets midnight",
         morning: "birds sunrise",
         sea: "ocean waves gulls",
         ocean: "sea waves",
         beach: "waves gulls",
         storm: "thunder heavy",
         coffee: "cafe",
-        reading: "library pages",
+        reading: "library pages strings",
+        classical: "strings quartet",
+        orchestra: "strings",
+        retro: "synth synthwave",
+        synthwave: "midnight synth",
+        winter: "snowfall snow",
         nature: "forest birds stream",
         water: "stream waves",
       },

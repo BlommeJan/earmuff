@@ -103,7 +103,21 @@ When the number of scenes, sounds or music moods changes, update: `README.md`, t
   - Tests: Chrome's audio focus is turned off in the test browser (`--disable-features=AudioFocusEnforcement,MediaSessionService`); otherwise Chrome pauses one test page when another plays.
 - **Earmuff 2.0 round 2 (the user's second brief: redo 2 scenes, 7 new scenes, 4 moods).** Rules: one item at a time, show it, wait for approval; scenes are shown as the compare sheet, music as a clip beside the closest original; keep the old version until the new one is approved.
   1. Train station redrawn at late dusk (deep blue sky, warm canopy lamps and pools, lit shelter and windows, warm waiting-room light reflected in the glass, natural people, lit passing train timed to the passtrain sound). **Approved by the user.** Branch `step-9-station-dusk`.
-  2. Next: Snowy forest walk redo, then the seven new scenes (Greenhouse in the rain, Mountain hut, Harbour at dawn, Attic in a storm, Autumn porch, Hot spring at night, Rooftop at dusk), then music: Snowfall redo, Warm guitar from real CC0 recorded notes (ask before downloading, audition the raw notes first; never synthesize a guitar), Library strings, Midnight synth.
+  After item 1 the user said to continue with all remaining items and present them together. All of the following are drawn or composed, in the working tree on `step-9-station-dusk`, **not committed and waiting for the user's review**. Comparison sheets and clips: `tests/screenshots/round2/` (git-ignored). Each scene was also saved as a git tree (no commit) so it can become its own commit.
+  2. Snowy forest walk redone at golden late afternoon (three tree depths, warm fog, a trodden path, snow banks round the trunks; footsteps in snow now and then).
+  3. Greenhouse in the rain (Rain group; lamp among plants, rain on the panes, a blurred cottage outside).
+  4. Mountain hut (Indoors; log room, candle and fire light, pink dusk peaks in the window; music Snowfall).
+  5. Harbour at dawn (Water; pink-blue sky, hill town, boats with reflections, jetty and lantern).
+  6. Attic in a storm (Rain; round window under sloping rafters, rain and rare lightning, lamp, candle and cat; music Library strings).
+  7. Autumn porch (Nature; golden back-lit porch, rocking chair with blanket, tea, pumpkins, sun stripes through the railing, falling leaves).
+  8. Hot spring at night (Water; rock-lined pool in snow, stone lantern, rising steam, stars, owl now and then).
+  9. Rooftop at dusk (Sky; graded dusk sky, string lights, a skyline whose windows switch on one by one over five minutes; music Midnight synth).
+  10. Snowfall music redone (felt piano rolling the chords, warm bass, soft pad, music box, hushed brush and kick mid-form). The old version is in commit 1060b57 and as `round2/music/10a-snowfall-OLD.m4a`.
+  11. Warm guitar: **blocked on the user.** Best CC0 source found: FreePats "Spanish classical guitar" (freepats.zenvoid.org/Guitar/acoustic-guitar.html, CC0 1.0 stated on the page), archive `SpanishClassicalGuitar-SFZ+FLAC-20190618.7z`, 4.5 MiB. VCSL is CC0 but has no guitar and no bowed strings. Ask before downloading; audition the raw notes before composing; never synthesize a guitar.
+  12. Library strings (synthesized quartet: cello root and fifth, inner voices, sparse first violin; no percussion). If the user finds it fake, look for CC0 string samples (VCSL has none).
+  13. Midnight synth (soft synthwave: pad, filtered arpeggio that comes and goes, pulsing bass, soft kick and snare, lead with late vibrato).
+  - Also: README gallery shows all nine round 2 scenes; `tools/build.mjs` now counts scenes (not sounds) in README's "There are N of them" under Find your spot, and keeps the badge alt texts in step.
+  - Next: the user reviews sheets and clips; then guitar; then one commit per approved item.
 - Remaining after that: step 11.
 
 Known, not fixed (outside step 0): the About card's "How to use it" still says the café scene is where you start, but new visitors now start on Mountain lake.

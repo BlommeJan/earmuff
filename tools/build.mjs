@@ -78,7 +78,11 @@ const counted = (t) => t
   .replace(/badge\/scenes-\d+-/g, `badge/scenes-${data.scenes.length}-`)
   .replace(/\b\d+( mixable ambient sounds)/g, `${soundCount}$1`)
   .replace(/badge\/sounds-\d+-/g, `badge/sounds-${soundCount}-`)
-  .replace(/There are \d+ of them/g, `There are ${soundCount} of them`);
+  .replace(/alt="\d+ scenes"/g, `alt="${data.scenes.length} scenes"`)
+  .replace(/alt="\d+ sounds"/g, `alt="${soundCount} sounds"`)
+  // README: the first "There are N of them" counts scenes (Find your spot), the second sounds.
+  .replace(/(drift past in the deep sea\. There are )\d+( of them)/g, `$1${data.scenes.length}$2`)
+  .replace(/(mixed your way\.\*\* There are )\d+( of them)/g, `$1${soundCount}$2`);
 for (const f of ['README.md', 'llms.txt', 'llms-full.txt', 'manifest.webmanifest', 'src/page.html', 'src/pages.json']) edit(f, counted);
 const plainText = (s) => s.replace(/<[^>]+>/g, '');
 edit('llms.txt', (t) => {

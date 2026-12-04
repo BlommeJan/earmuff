@@ -9,7 +9,7 @@ Website: https://earmuff.xyz/
 - Living scenes painted live in the browser, with gentle depth when you move the pointer.
 - 47 ambient sounds, each with its own volume, layered freely. Real recordings loop seamlessly; thunder, owl calls, page turns, whale song, a singing bowl, footsteps in snow and an espresso machine play now and then. Birds, seagulls, frogs, crickets, wind chimes, the cat, cave drips, the creaking boat, the keyboard and a passing train can play steadily or now and then.
 - Mixes: ten built-in mixes (for example Study session: lo-fi with light rain and café chatter) and your own saved mixes.
-- Music generated live in eight moods, or your own songs from your device.
+- Music generated live in ten moods, or your own songs from your device.
 - Focus timer with 25/5, 50/10 and 90/20 sessions or custom lengths, a chime, and a short task list.
 - Settings for brightness, warmth, motion, picture quality, an always-on clock, an always-on timer and a sleep timer that fades sound out.
 - Works on phones, tablets and computers, installable as an app, and keeps working offline once sounds have played.
@@ -33,7 +33,9 @@ Website: https://earmuff.xyz/
 - Quiet caves: Sparse piano and a lot of space
 - Deep focus: Slow pads, nothing to distract
 - Night drift: Barely there, for winding down
-- Snowfall: A music box and soft pads
+- Snowfall: Felt piano, a music box, a warm low end
+- Library strings: A slow, quiet string quartet
+- Midnight synth: Soft synthwave, slow and warm
 
 ## Scenes
 

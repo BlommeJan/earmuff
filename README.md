@@ -9,8 +9,8 @@
 <a href="https://earmuff.xyz/"><img src="readme/listen-now.png" width="251" alt="Listen now at earmuff.xyz"></a>
 
 <p>
-  <img src="https://img.shields.io/badge/scenes-46-ffb86b?style=flat-square&labelColor=241d19" alt="37 scenes">
-  <img src="https://img.shields.io/badge/sounds-47-ffb86b?style=flat-square&labelColor=241d19" alt="36 sounds">
+  <img src="https://img.shields.io/badge/scenes-46-ffb86b?style=flat-square&labelColor=241d19" alt="46 scenes">
+  <img src="https://img.shields.io/badge/sounds-47-ffb86b?style=flat-square&labelColor=241d19" alt="47 sounds">
   <img src="https://img.shields.io/badge/ads-none-ffb86b?style=flat-square&labelColor=241d19" alt="No ads">
   <img src="https://img.shields.io/badge/sign--up-not%20needed-ffb86b?style=flat-square&labelColor=241d19" alt="No sign-up needed">
   <img src="https://img.shields.io/badge/works-offline%2A-ffb86b?style=flat-square&labelColor=241d19" alt="Works offline*">
@@ -37,7 +37,7 @@ It's late. Rain runs down the window, the lamp is on, and a cup is going cold be
 
 ## Find your spot
 
-Every scene is a small living place with its own sounds already playing. Sit by a campfire, ride a night train, or watch jellyfish drift past in the deep sea. There are 47 of them.
+Every scene is a small living place with its own sounds already playing. Sit by a campfire, ride a night train, or watch jellyfish drift past in the deep sea. There are 46 of them.
 
 <table>
   <tr>
@@ -56,8 +56,19 @@ Every scene is a small living place with its own sounds already playing. Sit by 
     <td width="33%"><a href="https://earmuff.xyz/pixel-sunset/"><img src="readme/scenes/pixel-sunset.jpg" alt="Pixel sunset scene: a big retro sun setting behind mountains over a glowing purple grid"></a><br><sub><b>Pixel sunset</b> · a retro sunset over a glowing grid</sub></td>
   </tr>
   <tr>
-    <td width="33%"><a href="https://earmuff.xyz/train-station/"><img src="readme/scenes/train-station.jpg" alt="Train station scene: perforated metal benches in a glass waiting room at blue dusk, a teal shelter, a yellow bin and a pale train beyond the tracks"></a><br><sub><b>Train station</b> · a glass waiting room at dusk</sub></td>
+    <td width="33%"><a href="https://earmuff.xyz/train-station/"><img src="readme/scenes/train-station.jpg" alt="Train station scene: a platform at late dusk under warm canopy lamps, people waiting on benches and a lit train passing"></a><br><sub><b>Train station</b> · warm lamps on a platform at dusk</sub></td>
     <td width="33%"><a href="https://earmuff.xyz/snowy-forest-walk/"><img src="readme/scenes/snowy-forest-walk.jpg" alt="Snowy forest walk scene: a trodden path with footprints winding between snowy pines toward a low winter sun"></a><br><sub><b>Snowy forest walk</b> · footsteps on a path through snowy pines</sub></td>
+    <td width="33%"><a href="https://earmuff.xyz/greenhouse-in-the-rain/"><img src="readme/scenes/greenhouse-in-the-rain.jpg" alt="Greenhouse in the rain scene: a lamp glowing among potted plants and big leaves, rain running down the glass panes"></a><br><sub><b>Greenhouse in the rain</b> · a warm lamp among plants under wet glass</sub></td>
+  </tr>
+  <tr>
+    <td width="33%"><a href="https://earmuff.xyz/mountain-hut/"><img src="readme/scenes/mountain-hut.jpg" alt="Mountain hut scene: a log-walled room with a candle and a red mug by a window onto pink snowy peaks at dusk"></a><br><sub><b>Mountain hut</b> · firelight and dusk peaks outside</sub></td>
+    <td width="33%"><a href="https://earmuff.xyz/harbour-at-dawn/"><img src="readme/scenes/harbour-at-dawn.jpg" alt="Harbour at dawn scene: small boats on still water under a pink and blue sky, a hill town and a wooden jetty"></a><br><sub><b>Harbour at dawn</b> · boats on still water at first light</sub></td>
+    <td width="33%"><a href="https://earmuff.xyz/attic-in-a-storm/"><img src="readme/scenes/attic-in-a-storm.jpg" alt="Attic in a storm scene: a round window streaked with rain under sloping rafters, a desk lamp, a candle and a sleeping cat"></a><br><sub><b>Attic in a storm</b> · a round window, rain and a lamp</sub></td>
+  </tr>
+  <tr>
+    <td width="33%"><a href="https://earmuff.xyz/autumn-porch/"><img src="readme/scenes/autumn-porch.jpg" alt="Autumn porch scene: a rocking chair with a plaid blanket and a cup of tea on a wooden porch, orange trees and a low sun beyond the railing"></a><br><sub><b>Autumn porch</b> · golden evening and falling leaves</sub></td>
+    <td width="33%"><a href="https://earmuff.xyz/hot-spring-at-night/"><img src="readme/scenes/hot-spring-at-night.jpg" alt="Hot spring at night scene: steam rising from a rock-lined pool in the snow beside a stone lantern, pines and peaks under the stars"></a><br><sub><b>Hot spring at night</b> · steam, stars and a stone lantern</sub></td>
+    <td width="33%"><a href="https://earmuff.xyz/rooftop-at-dusk/"><img src="readme/scenes/rooftop-at-dusk.jpg" alt="Rooftop at dusk scene: string lights over a brick wall with potted plants, a city skyline lighting up under a pink and violet sky"></a><br><sub><b>Rooftop at dusk</b> · city lights coming on under a pink sky</sub></td>
   </tr>
 </table>
 
