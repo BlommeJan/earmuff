@@ -88,9 +88,9 @@
  ],
  "home": {
   "title": "Earmuff: Lo-fi, Rain Sounds and Ambient Noise for Studying",
-  "description": "Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 42 living scenes. Pomodoro timer included, no sign-up, works offline.",
+  "description": "Free study ambience. Mix real rain, café, fireplace and nature sounds with lo-fi music over 43 living scenes. Pomodoro timer included, no sign-up, works offline.",
   "imageAlt": "Earmuff: a rainy café window at night with lo-fi and rain sounds",
-  "aboutIntro": "<h2>Lo-fi, rain and ambient sounds for studying</h2>\n<p>Earmuff is a free place to study, read and focus. Pick one of 42 living scenes, from a rainy café window to a night train or a campfire under the stars, then layer real ambient sounds the way you like them. Everything runs in your browser, with no account and no ads.</p>\n<h3>How to use it</h3>\n<ol><li>Press <em>Start listening</em>. The café scene starts with light rain, café chatter and lo-fi music.</li>\n<li>Open <em>Sounds</em> to add or remove sounds and set each volume. Save mixes you like.</li>\n<li>Open <em>Focus</em> for a Pomodoro timer with breaks and a short task list.</li>\n<li>Leave the screen alone and the controls fade away, so only the scene and the clock stay.</li></ol>",
+  "aboutIntro": "<h2>Lo-fi, rain and ambient sounds for studying</h2>\n<p>Earmuff is a free place to study, read and focus. Pick one of 43 living scenes, from a rainy café window to a night train or a campfire under the stars, then layer real ambient sounds the way you like them. Everything runs in your browser, with no account and no ads.</p>\n<h3>How to use it</h3>\n<ol><li>Press <em>Start listening</em>. The café scene starts with light rain, café chatter and lo-fi music.</li>\n<li>Open <em>Sounds</em> to add or remove sounds and set each volume. Save mixes you like.</li>\n<li>Open <em>Focus</em> for a Pomodoro timer with breaks and a short task list.</li>\n<li>Leave the screen alone and the controls fade away, so only the scene and the clock stay.</li></ol>",
   "music": "<p>Music is written live in your browser in eight moods: lo-fi beats, rainy jazz, café piano, village days, quiet caves, deep focus, night drift, snowfall. Or play your own songs from your device.</p>",
   "introText": "A little warmth for your focus. Background sounds without the feed."
  },
@@ -274,6 +274,17 @@
    "description": "Watch a quiet harbour wake up under a pink sky, boats resting on still water. Gentle waves, gulls now and then and calm focus music.",
    "text": "A small harbour at first light: a hill town, a harbour light, boats moored on still water and a wooden jetty with a lantern still on.",
    "starts": "waves, gulls now and then, boat now and then, wind"
+  },
+  {
+   "slug": "hot-spring-at-night",
+   "id": "hotspring",
+   "group": "Water",
+   "name": "Hot spring at night",
+   "line": "Steam, stars and a stone lantern",
+   "title": "Hot Spring at Night Ambience",
+   "description": "Rest beside a steaming hot spring in the snow under a sky full of stars. Bubbling water, a soft wind, an owl now and then and calm sleep music.",
+   "text": "A rock-lined hot spring in the snow at night: steam rising past a stone lantern, pines and moonlit peaks behind, and a few flakes falling.",
+   "starts": "hot spring, wind, owl now and then"
   },
   {
    "slug": "misty-pines",

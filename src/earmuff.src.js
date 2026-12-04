@@ -8964,6 +8964,416 @@
       glowAt(ctx, "#ffc070", lxx, lyy - 4.5 * u, 5 * u, 0.6);
     };
   })(),
+  (function () {
+    "use strict";
+    const QH = window.QH,
+      BAKE = QH.BAKE,
+      LIVE = QH.LIVE,
+      { lin, rad, rgba, texture, shade } = QH,
+      { glowAt, pool } = QH.R2,
+      TAU = QH.TAU;
+
+    // ---- Hot spring at night ----
+    const WARM = "#ffb66a";
+    // The pool's size: wide on screens, and never wider than about the height on tall phones.
+    const poolSize = (W, H, p) => {
+      const rx = Math.min(p.rx * W, 0.62 * H);
+      return [rx, Math.min(p.ry * H, 0.34 * rx)];
+    };
+
+    // A rounded rock: dark body lit from the moon (top left) and warmed on the side facing the lantern
+    // (lx, ly), with an optional snow cap.
+    function rock(ctx, x, y, rw, rh, col, lx, ly, snow, rnd) {
+      const pts = [],
+        n = 9,
+        tilt = (rnd() - 0.5) * 0.35;
+      for (let i = 0; i < n; i++) {
+        const a = Math.PI + (i / (n - 1)) * Math.PI,
+          j = 0.82 + 0.3 * rnd();
+        pts.push([x + Math.cos(a) * rw * j, y + Math.sin(a) * rh * j * (1 + tilt * Math.cos(a))]);
+      }
+      const path = () => {
+        ctx.beginPath();
+        ctx.moveTo(x - rw, y);
+        for (let i = 0; i < n - 1; i++) {
+          const [ax, ay] = pts[i],
+            [bx, by] = pts[i + 1];
+          ctx.quadraticCurveTo(ax, ay, (ax + bx) / 2, (ay + by) / 2);
+        }
+        ctx.lineTo(x + rw, y);
+        ctx.quadraticCurveTo(x, y + 0.3 * rh, x - rw, y);
+        ctx.closePath();
+      };
+      // Contact shadow.
+      ctx.save();
+      ctx.translate(x, y + 0.08 * rh);
+      ctx.scale(1, 0.22);
+      ctx.fillStyle = rad(ctx, 0, 0, 0, 1.3 * rw, [
+        [0, "#05070e", 0.5],
+        [1, "#05070e", 0],
+      ]);
+      ctx.fillRect(-1.3 * rw, -1.3 * rw, 2.6 * rw, 2.6 * rw);
+      ctx.restore();
+      path();
+      ctx.fillStyle = lin(ctx, x - rw, y - rh, x + 0.6 * rw, y, [
+        [0, shade(col, 0.22)],
+        [0.55, col],
+        [1, shade(col, -0.4)],
+      ]);
+      ctx.fill();
+      ctx.save();
+      path();
+      ctx.clip();
+      texture(ctx, 0.35, rw / 50);
+      // Warm lamplight on the face that looks at the lantern, fading with distance.
+      const dx = lx - x,
+        dy = ly - y,
+        dl = Math.hypot(dx, dy) || 1,
+        k = Math.max(0, 1 - dl / (p_reach * rw + 1));
+      if (k > 0) {
+        ctx.globalCompositeOperation = "screen";
+        ctx.fillStyle = rad(ctx, x + (dx / dl) * rw, y - 0.3 * rh, 0, 1.5 * rw, [
+          [0, WARM, 0.42 * k],
+          [1, WARM, 0],
+        ]);
+        ctx.fillRect(x - 2 * rw, y - 2 * rh, 4 * rw, 3 * rh);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      if (snow) {
+        const cap = 0.25 + 0.2 * rnd();
+        ctx.fillStyle = lin(ctx, 0, y - rh, 0, y - (1 - cap - 0.2) * rh, [
+          [0, "#eef2fb"],
+          [0.7, "#c3cce4"],
+          [1, "#8e9aba"],
+        ]);
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1] - 0.05 * rh);
+        for (let i = 0; i < n; i++) ctx.lineTo(pts[i][0], pts[i][1] - 0.06 * rh);
+        for (let i = n - 1; i >= 0; i--) {
+          const [px, py] = pts[i],
+            e = Math.sin((i / (n - 1)) * Math.PI);
+          ctx.lineTo(px, py + (cap * e + 0.06 * Math.sin(i * 2.3)) * rh * 1.4);
+        }
+        ctx.fill();
+        if (k > 0) {
+          ctx.globalCompositeOperation = "screen";
+          ctx.fillStyle = rad(ctx, x + (dx / dl) * rw, y - rh, 0, 1.4 * rw, [
+            [0, WARM, 0.32 * k],
+            [1, WARM, 0],
+          ]);
+          ctx.fillRect(x - 2 * rw, y - 2 * rh, 4 * rw, 3 * rh);
+          ctx.globalCompositeOperation = "source-over";
+        }
+      }
+      ctx.restore();
+    }
+    let p_reach = 9;
+    QH.R2.rock = rock;
+
+    // The pool. Order, back to front: far rim rocks, water (milky blue-green, the lantern and the moon
+    // reflected as soft blurred columns, a few ripple glints), a low steam blanket, near rim rocks.
+    BAKE.hsPool = (ctx, W, H, p, S, rnd) => {
+      const u = S.U,
+        cx = p.x * W,
+        cy = p.y * H,
+        [rx, ry] = poolSize(W, H, p),
+        lx = p.lx * W,
+        ly = p.ly * H;
+      p_reach = 6;
+      // An irregular, natural rim.
+      const edge = [],
+        m = 64,
+        ph = [rnd() * TAU, rnd() * TAU];
+      for (let i = 0; i < m; i++) {
+        const a = (i / m) * TAU,
+          k = 1 + 0.06 * Math.sin(3 * a + ph[0]) + 0.04 * Math.sin(5 * a + ph[1]);
+        edge.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]);
+      }
+      const at = (a) => edge[((Math.round((a / TAU) * m) % m) + m) % m];
+      // Snow lying around the pool, brighter towards the light.
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1, ry / rx);
+      ctx.fillStyle = rad(ctx, 0, 0, 0.8 * rx, 1.6 * rx, [
+        [0, "#7d8ab4", 0.5],
+        [1, "#7d8ab4", 0],
+      ]);
+      ctx.fillRect(-1.6 * rx, -1.6 * rx, 3.2 * rx, 3.2 * rx);
+      ctx.restore();
+      // Far rim: smaller rocks, packed, on the back half.
+      for (let a = Math.PI * 1.02; a < Math.PI * 1.98; ) {
+        const r = (1.6 + 1.6 * rnd()) * u,
+          [x, y] = at(a);
+        rock(ctx, x, y + 0.3 * r, r * 1.3, r * 0.85, "#3c4258", lx, ly, rnd() < 0.85, rnd);
+        a += (1.8 * r) / Math.hypot(rx * Math.sin(a), ry * Math.cos(a) + 1);
+      }
+      // Water, drawn on its own canvas so the reflections can be softened.
+      const c = QH.cv(W, H),
+        g = c.getContext("2d");
+      g.beginPath();
+      edge.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.closePath();
+      g.save();
+      g.clip();
+      g.fillStyle = lin(g, 0, cy - ry, 0, cy + ry, [
+        [0, "#3d6474"],
+        [0.25, "#1f4250"],
+        [1, "#0d1e28"],
+      ]);
+      g.fillRect(cx - 1.2 * rx, cy - 1.2 * ry, 2.4 * rx, 2.4 * ry);
+      // Milky water lit from inside by the steam.
+      g.fillStyle = rad(g, cx - 0.1 * rx, cy - 0.2 * ry, 0, 0.9 * rx, [
+        [0, "#5fa3a4", 0.32],
+        [1, "#5fa3a4", 0],
+      ]);
+      g.fillRect(cx - 1.2 * rx, cy - 1.2 * ry, 2.4 * rx, 2.4 * ry);
+      // Reflected columns: the lantern (warm) and the moon (cool).
+      for (const [x, y0, col, a, w] of [
+        [lx, cy - 0.8 * ry, WARM, 0.9, 2.8 * u],
+        [p.mx * W, cy - 0.85 * ry, "#dfe6ff", 0.5, 3.2 * u],
+      ]) {
+        g.save();
+        g.translate(x, y0);
+        g.scale(1, 5);
+        g.fillStyle = rad(g, 0, 0, 0, w, [
+          [0, col, a],
+          [0.4, col, a * 0.4],
+          [1, col, 0],
+        ]);
+        g.fillRect(-w, -w, 2 * w, 2 * w);
+        g.restore();
+        // Broken by ripples into short bright dashes.
+        for (let y = y0 - 0.1 * ry; y < y0 + 1.3 * ry; y += (0.7 + 0.5 * rnd()) * u) {
+          const t = (y - y0) / (1.3 * ry),
+            ww = w * (0.4 + 1.2 * t) * (0.5 + rnd());
+          g.fillStyle = rgba(col, a * 0.8 * (1 - t));
+          g.fillRect(x - ww / 2 + (rnd() - 0.5) * 2 * u, y, ww, 0.28 * u);
+        }
+      }
+      g.restore();
+      ctx.drawImage(QH.blurred(c, 0.35 * u), 0, 0);
+      // A thin sharp line of light where the far rim meets the water, and a few glints.
+      ctx.save();
+      ctx.beginPath();
+      edge.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.closePath();
+      ctx.clip();
+      ctx.strokeStyle = rgba("#bfe0e4", 0.08);
+      ctx.lineWidth = 0.14 * u;
+      for (let i = 0; i < 14; i++) {
+        const x = cx + (rnd() - 0.5) * 1.5 * rx,
+          y = cy + (rnd() - 0.35) * 1.3 * ry,
+          r = (2 + 5 * rnd()) * u;
+        ctx.beginPath();
+        ctx.ellipse(x, y, r, 0.22 * r, 0, Math.PI * 1.1, Math.PI * 1.9);
+        ctx.stroke();
+      }
+      ctx.restore();
+      // Lantern light lying on the water by its rock.
+      pool(ctx, lx - 0.04 * rx, cy - 0.35 * ry, 0.5 * rx, 0.3, WARM, 0.28);
+      // A low steam blanket over the water.
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.translate(cx, cy - 0.35 * ry);
+      ctx.scale(1, 0.32);
+      ctx.fillStyle = rad(ctx, 0, 0, 0, 1.1 * rx, [
+        [0, "#cfd8ea", 0.18],
+        [0.6, "#cfd8ea", 0.08],
+        [1, "#cfd8ea", 0],
+      ]);
+      ctx.fillRect(-1.1 * rx, -1.1 * rx, 2.2 * rx, 2.2 * rx);
+      ctx.restore();
+      // Near rim: two rows of bigger rocks, the inner row first so the outer one overlaps it.
+      for (const [row, s0, s1, out] of [
+        [0, 2.4, 2.4, 1.0],
+        [1, 3, 3.2, 1.05],
+      ]) {
+        for (let a = -0.04 * Math.PI; a < Math.PI * 1.04; ) {
+          const r = (s0 + s1 * rnd()) * u,
+            [ex, ey] = at(a),
+            x = cx + (ex - cx) * out,
+            y = cy + (ey - cy) * out + (row ? 0.8 : 0.3) * r * Math.sin(a);
+          rock(ctx, x, y, r * (1.15 + 0.35 * rnd()), r * (0.7 + 0.2 * rnd()), row ? "#323849" : "#3a4054", lx, ly, rnd() < 0.75, rnd);
+          a += (row ? 1.5 : 1.25) * r / Math.hypot(rx * Math.sin(a), ry * Math.cos(a) + 1);
+        }
+      }
+    };
+
+    // Night snow: the ground behind the pool, moonlit towards the back, with soft drifts.
+    BAKE.hsSnow = (ctx, W, H, p, S, rnd) => {
+      const u = S.U,
+        y0 = p.y * H;
+      ctx.fillStyle = lin(ctx, 0, y0, 0, H, [
+        [0, "#6f7ca6"],
+        [0.35, "#4c5884"],
+        [1, "#232b4c"],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(-0.1 * W, y0);
+      for (let x = -0.1 * W; x <= 1.1 * W; x += 4 * u)
+        ctx.lineTo(x, y0 - (0.4 + 0.4 * Math.sin(x / (17 * u)) + 0.3 * Math.sin(x / (7 * u) + 1)) * u);
+      ctx.lineTo(1.1 * W, H);
+      ctx.lineTo(-0.1 * W, H);
+      ctx.fill();
+      texture(ctx, 0.05, (1.5 * u) / 9);
+      // Moonlit sheen and soft drift shadows.
+      for (let i = 0; i < 7; i++) {
+        const x = rnd() * W,
+          y = y0 + (0.05 + 0.4 * rnd()) * (H - y0),
+          r = (14 + 16 * rnd()) * u;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(1, 0.12);
+        ctx.fillStyle = rad(ctx, 0, -0.3 * r, 0, r, [
+          [0, "#a9b6dc", 0.16],
+          [1, "#a9b6dc", 0],
+        ]);
+        ctx.fillRect(-r, -r, 2 * r, 2 * r);
+        ctx.fillStyle = rad(ctx, 0, 0.5 * r, 0, r, [
+          [0, "#141a33", 0.18],
+          [1, "#141a33", 0],
+        ]);
+        ctx.fillRect(-r, -r, 2 * r, 2 * r);
+        ctx.restore();
+      }
+    };
+
+    // Rounded snow drifts in the near corners; each is a lit top over a shaded foot.
+    BAKE.hsDrifts = (ctx, W, H, p, S) => {
+      for (const [x, y, r] of p.list) {
+        const cx = x * W,
+          cy = y * H,
+          R = r * Math.max(W, 1.5 * H);
+        ctx.fillStyle = lin(ctx, cx - R, cy - 0.5 * R, cx + 0.3 * R, cy + 0.4 * R, [
+          [0, "#9aa6cc"],
+          [0.5, "#5d6894"],
+          [1, "#2a3256"],
+        ]);
+        ctx.beginPath();
+        ctx.moveTo(cx - 1.4 * R, cy + 0.5 * R);
+        ctx.bezierCurveTo(cx - 1.1 * R, cy - 0.3 * R, cx - 0.4 * R, cy - 0.55 * R, cx, cy - 0.5 * R);
+        ctx.bezierCurveTo(cx + 0.6 * R, cy - 0.45 * R, cx + 1.1 * R, cy - 0.1 * R, cx + 1.5 * R, cy + 0.5 * R);
+        ctx.lineTo(cx + 1.5 * R, H + R);
+        ctx.lineTo(cx - 1.4 * R, H + R);
+        ctx.fill();
+        texture(ctx, 0.05, (1.5 * S.U) / 9);
+      }
+    };
+
+    // A stone lantern (a squat Japanese style one) with a warm light in its firebox.
+    BAKE.hsLantern = (ctx, W, H, p, S) => {
+      const u = S.U,
+        x = p.x * W,
+        y = p.y * H,
+        k = (p.s || 1) * u,
+        stone = (y0, h0, w0, w1) => {
+          ctx.fillStyle = lin(ctx, x - w0, 0, x + w0, 0, [
+            [0, "#6a6c82"],
+            [0.45, "#55576c"],
+            [1, "#2c2e3c"],
+          ]);
+          ctx.beginPath();
+          ctx.moveTo(x - w1, y0);
+          ctx.lineTo(x + w1, y0);
+          ctx.lineTo(x + w0, y0 + h0);
+          ctx.lineTo(x - w0, y0 + h0);
+          ctx.fill();
+          // The lit side faces left, towards the pool.
+          ctx.fillStyle = rgba(WARM, 0.22);
+          ctx.fillRect(x - w0, y0, 0.35 * w0, h0);
+        };
+      ctx.fillStyle = rgba("#05070e", 0.45);
+      ctx.beginPath();
+      ctx.ellipse(x, y, 5 * k, 1 * k, 0, 0, TAU);
+      ctx.fill();
+      stone(y - 2 * k, 2 * k, 4 * k, 3.4 * k); // base
+      stone(y - 9 * k, 7 * k, 1.1 * k, 1.1 * k); // post
+      stone(y - 10.6 * k, 1.6 * k, 3.6 * k, 3 * k); // platform
+      stone(y - 15 * k, 4.4 * k, 2.6 * k, 2.6 * k); // firebox
+      ctx.fillStyle = "#ffcf86";
+      ctx.fillRect(x - 1.4 * k, y - 14.2 * k, 2.8 * k, 2.8 * k);
+      ctx.fillStyle = "#fff0d4";
+      ctx.fillRect(x - 0.6 * k, y - 13.6 * k, 1.2 * k, 1.6 * k);
+      // Roof: a wide sweeping cap with snow on it, and a knob.
+      ctx.fillStyle = lin(ctx, 0, y - 18.5 * k, 0, y - 15 * k, [
+        [0, "#5e6076"],
+        [1, "#2c2e3c"],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(x - 6 * k, y - 15 * k);
+      ctx.quadraticCurveTo(x - 3 * k, y - 16 * k, x - 1.2 * k, y - 18.6 * k);
+      ctx.lineTo(x + 1.2 * k, y - 18.6 * k);
+      ctx.quadraticCurveTo(x + 3 * k, y - 16 * k, x + 6 * k, y - 15 * k);
+      ctx.quadraticCurveTo(x, y - 15.8 * k, x - 6 * k, y - 15 * k);
+      ctx.fill();
+      ctx.fillStyle = lin(ctx, 0, y - 19 * k, 0, y - 15.6 * k, [
+        [0, "#eef2fb"],
+        [1, "#b7c1dc"],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(x - 5.4 * k, y - 15.5 * k);
+      ctx.quadraticCurveTo(x - 2.6 * k, y - 16.7 * k, x - 1.1 * k, y - 18.9 * k);
+      ctx.lineTo(x + 1.1 * k, y - 18.9 * k);
+      ctx.quadraticCurveTo(x + 2.6 * k, y - 16.7 * k, x + 5.4 * k, y - 15.5 * k);
+      ctx.quadraticCurveTo(x, y - 16.5 * k, x - 5.4 * k, y - 15.5 * k);
+      ctx.fill();
+      ctx.fillStyle = "#3c3e50";
+      ctx.beginPath();
+      ctx.arc(x, y - 19.5 * k, 0.9 * k, 0, TAU);
+      ctx.fill();
+      // Warm light on the firebox, under the roof and on the snow around it.
+      glowAt(ctx, "#ffcf8a", x, y - 12.8 * k, 5 * k, 0.9);
+      pool(ctx, x - 2 * k, y + 0.5 * k, 16 * k, 0.28, WARM, 0.4);
+    };
+
+    // Steam: soft puffs rising off the water, drifting with the air and thinning out.
+    LIVE.hsSteam = {
+      init(p, S, rnd) {
+        const st = { a: [], rnd };
+        for (let i = 0; i < (p.n || 30); i++) st.a.push([rnd(), rnd(), 0.6 + 0.8 * rnd(), rnd() * TAU, rnd()]);
+        return st;
+      },
+      draw(ctx, W, H, p, st, t, dt, S) {
+        const u = S.U,
+          cx = p.x * W,
+          cy = p.y * H,
+          [rx, ry] = poolSize(W, H, p),
+          lx = p.lx * W;
+        if (!st.spr) {
+          // One soft puff sprite, tinted once; drawn scaled and faded.
+          const c = QH.cv(128, 128),
+            g = c.getContext("2d");
+          g.fillStyle = rad(g, 64, 64, 0, 64, [
+            [0, "#dde4f2", 1],
+            [0.45, "#dde4f2", 0.45],
+            [1, "#dde4f2", 0],
+          ]);
+          g.fillRect(0, 0, 128, 128);
+          st.spr = c;
+        }
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        for (const s of st.a) {
+          s[1] += dt * 0.03 * s[2];
+          if (s[1] > 1) {
+            s[1] = 0;
+            s[0] = st.rnd();
+            s[4] = st.rnd();
+          }
+          const life = s[1],
+            ox = (s[0] - 0.5) * 1.6 * rx,
+            x = cx + ox + Math.sin(t * 0.25 + s[3]) * 2.5 * u + life * 8 * u,
+            y = cy + (s[4] - 0.6) * ry - life * (p.rise || 30) * u,
+            r = (6 + 16 * life) * u * s[2],
+            near = Math.max(0, 1 - Math.abs(x - lx) / (0.5 * rx)),
+            a = (p.a || 0.2) * Math.sin(Math.PI * Math.min(1, life * 1.3)) * (1 - life * 0.4) * (1 + 0.4 * near);
+          ctx.globalAlpha = Math.min(1, a);
+          ctx.drawImage(st.spr, x - r, y - r, 2 * r, 2 * r);
+        }
+        ctx.restore();
+      },
+    };
+  })(),
   // == Scenes: QH.GROUPS and QH.SCENES = [{id, name, group, accent, music, sounds:{id:level}, layers:[[layerName, opts]]}].
   (function () {
     "use strict";
@@ -9972,6 +10382,127 @@
             ],
             ["hbJetty", { d: 0.6 }],
             ["birds", { col: "#5a4a68" }],
+          ],
+        },
+        {
+          id: "hotspring",
+          name: "Hot spring at night",
+          group: "Water",
+          accent: "#ffb66a",
+          music: "sleep",
+          sounds: { hotspring: 0.34, wind: 0.12, owl: 0.14 },
+          modes: { owl: "t" },
+          layers: [
+            [
+              "sky",
+              {
+                stops: [
+                  [0, "#060a1a"],
+                  [0.45, "#101834"],
+                  [0.8, "#1f2a52"],
+                  [1, "#2e3a66"],
+                ],
+              },
+            ],
+            ["stars", { n: 420, y1: 0.55 }],
+            ["twinkle", { n: 26, y1: 0.45 }],
+            ["moon", { x: 0.2, y: 0.16, r: 3.2, ha: 0.28 }],
+            [
+              "mountains",
+              {
+                y: 0.33,
+                h: 0.2,
+                col: "#3a4470",
+                top: "#6672a0",
+                sharp: 0.7,
+                snow: 0.45,
+                snowCol: "#aab4d8",
+                mist: 0.45,
+                mistCol: "#2c3660",
+                d: 0.04,
+              },
+            ],
+            [
+              "fog",
+              {
+                bands: [{ y: 0.53, h: 0.08, a: 0.22, sp: 0.003 }],
+                col: "#7884b4",
+                d: 0.08,
+              },
+            ],
+            [
+              "trees",
+              {
+                kind: "pine",
+                y: 0.6,
+                h: [9, 20],
+                n: 90,
+                col: "#141a2e",
+                snow: "#5c6894",
+                lit: !1,
+                d: 0.1,
+              },
+            ],
+            ["hsSnow", { y: 0.595, d: 0.15 }],
+            [
+              "fog",
+              {
+                bands: [{ y: 0.6, h: 0.05, a: 0.25, sp: 0.002 }],
+                col: "#8a96c4",
+                d: 0.16,
+              },
+            ],
+            [
+              "trees",
+              {
+                kind: "pine",
+                y: 0.84,
+                h: [34, 48],
+                n: 3,
+                x0: -0.05,
+                x1: 0.09,
+                col: "#0b0f1c",
+                snow: "#56628c",
+                lit: !1,
+                d: 0.3,
+              },
+            ],
+            [
+              "trees",
+              {
+                kind: "pine",
+                y: 0.7,
+                h: [22, 30],
+                n: 2,
+                x0: 0.93,
+                x1: 1.04,
+                col: "#0b0f1c",
+                snow: "#56628c",
+                lit: !1,
+                d: 0.3,
+              },
+            ],
+            [
+              "hsPool",
+              { x: 0.47, y: 0.745, rx: 0.3, ry: 0.09, lx: 0.66, ly: 0.6, mx: 0.2, d: 0.35 },
+            ],
+            ["hsLantern", { x: 0.665, y: 0.655, s: 0.85, d: 0.36 }],
+            [
+              "lights",
+              {
+                list: [{ x: 0.665, y: 0.57, r: 0.22, col: "#ffb66a", a: 0.32, f: 0.2 }],
+                d: 0.38,
+              },
+            ],
+            [
+              "hsSteam",
+              { x: 0.47, y: 0.745, rx: 0.3, ry: 0.09, lx: 0.66, n: 36, a: 0.34, rise: 34, d: 0.42 },
+            ],
+            [
+              "hsDrifts",
+              { list: [[0.03, 0.89, 0.085], [0.98, 0.93, 0.07]], d: 0.5 },
+            ],
+            ["snow", { n: 40, wind: 0.04, size: 0.7, speed: 0.5, d: 0.6 }],
           ],
         },
         {
