@@ -6446,7 +6446,10 @@
         }
       }));
   })(),
-  // == Train station layers: a glass waiting room at blue-grey dusk, looking out over the tracks.
+  // == Train station layers: a glass waiting room at late dusk, looking out over the tracks.
+  // One light story: a deep blue sky outside, warm lamps under the platform canopy, a lit shelter and
+  // lit windows across the tracks, and the waiting room's own warm ceiling lights, which fall on the
+  // floor and benches and come back as reflections in the glass.
   // The view is laid out on a virtual landscape frame (at least 1.5 x the height wide), so phones
   // show the middle of it (shelter, bin, benches) instead of a squeezed station.
   (function () {
@@ -6471,7 +6474,9 @@
       ctx.translate(f.ox, 0);
       return f;
     }
-    const SKY = "#a6b7d4";
+    // Blue dusk air between the planes.
+    const AIR = "#3b4877";
+    const WARM = "#ffcf8a";
     // Geometry shared by the layers (fractions of the virtual frame).
     const G = {
       canopyY: 0.262,
@@ -6482,62 +6487,120 @@
       baseY: 0.69,
       floorY: 0.918,
       mullions: [0.022, 0.342, 0.664, 0.786],
+      // Strip lights under the canopy (left edge of each, as a fraction of the frame width).
+      lamps: [0.07, 0.24, 0.41, 0.565, 0.68],
     };
     function haze(ctx, w, y0, y1, a) {
       ctx.fillStyle = lin(ctx, 0, y0, 0, y1, [
-        [0, SKY, 0],
-        [0.5, SKY, a],
-        [1, SKY, a * 0.6],
+        [0, AIR, 0],
+        [0.5, AIR, a],
+        [1, AIR, a * 0.6],
       ]);
       ctx.fillRect(-0.1 * w, y0, 1.2 * w, y1 - y0);
     }
-    // A train carriage side: pale body, rounded dark windows with a soft reflection, door panels.
+    // QH.dot leaves globalAlpha changed, so it is wrapped in save/restore.
+    function screenDot(ctx, col, x, y, r, a) {
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      dot(ctx, glow(col), x, y, r, a);
+      ctx.restore();
+    }
+    // A flattened warm pool of light on a floor or platform.
+    function pool(ctx, x, y, r, sy, col, a) {
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.translate(x, y);
+      ctx.scale(1, sy);
+      ctx.fillStyle = rad(ctx, 0, 0, 0, r, [
+        [0, col, a],
+        [0.5, col, a * 0.45],
+        [1, col, 0],
+      ]);
+      ctx.fillRect(-r, -r, 2 * r, 2 * r);
+      ctx.restore();
+    }
+    // A train carriage side at dusk: blue-grey body lit from above, warm lit windows with seat backs
+    // and the odd passenger, door panels. opt.dim fades the interior light (far train).
     function carriage(ctx, x, top, len, height, u, opt) {
-      const bot = top + height;
+      const bot = top + height,
+        dim = opt.dim == null ? 1 : opt.dim;
       ctx.fillStyle = lin(ctx, 0, top, 0, bot, [
-        [0, "#eceeea"],
-        [0.55, "#d5d8d4"],
-        [1, "#a9aca9"],
+        [0, "#a3a8b3"],
+        [0.5, "#838894"],
+        [1, "#4f535e"],
       ]);
       ctx.fillRect(x, top, len, height);
       const winH = 0.3 * height,
         winY = top + 0.18 * height,
         winW = 0.32 * height * 1.6;
+      let i = 0;
       for (
         let wx = x + 0.06 * height;
         wx < x + len - winW;
-        wx += winW + 0.12 * height
+        wx += winW + 0.12 * height, i++
       ) {
         if (opt.door && ((wx - x) / len) % 0.5 > 0.4) continue;
         rr(ctx, wx, winY, winW, winH, 0.22 * winH);
         ctx.fillStyle = lin(ctx, 0, winY, 0, winY + winH, [
-          [0, "#46525d"],
-          [1, "#262c33"],
+          [0, "#fff1cf"],
+          [0.6, "#f6c983"],
+          [1, "#d99a56"],
         ]);
+        ctx.globalAlpha = 0.35 + 0.65 * dim;
         ctx.fill();
-        ctx.fillStyle = rgba("#dfe9f2", 0.16);
+        ctx.globalAlpha = 1;
+        // Seat backs, and a head in every few windows.
+        ctx.fillStyle = rgba("#6b4a33", 0.55);
+        ctx.fillRect(wx, winY + 0.64 * winH, winW, 0.36 * winH);
+        if (i % 3 === 1) {
+          // A passenger: head and shoulders above the seat backs.
+          const px = wx + (0.25 + 0.5 * (((i * 7) % 5) / 4)) * winW;
+          ctx.fillStyle = rgba("#4a3428", 0.42);
+          ctx.beginPath();
+          ctx.ellipse(px, winY + 0.5 * winH, 0.1 * winH, 0.13 * winH, 0, 0, TAU);
+          ctx.fill();
+          rr(ctx, px - 0.24 * winH, winY + 0.62 * winH, 0.48 * winH, 0.3 * winH, 0.12 * winH);
+          ctx.fill();
+        }
+        ctx.fillStyle = rgba("#ffffff", 0.18);
         ctx.fillRect(
           wx + 0.12 * winW,
-          winY + 0.15 * winH,
+          winY + 0.12 * winH,
           0.45 * winW,
-          0.12 * winH,
+          0.08 * winH,
         );
-        if (opt.lit) {
-          ctx.fillStyle = rgba("#ffe6b0", 0.16);
-          ctx.fillRect(wx, winY + 0.62 * winH, winW, 0.38 * winH);
-        }
       }
-      ctx.fillStyle = rgba("#1f2329", 0.55);
+      // Window light washing the body just below the windows.
+      ctx.fillStyle = lin(ctx, 0, winY + winH, 0, winY + winH + 0.18 * height, [
+        [0, WARM, 0.22 * dim],
+        [1, WARM, 0],
+      ]);
+      ctx.fillRect(x, winY + winH, len, 0.18 * height);
+      ctx.fillStyle = rgba("#1a1d24", 0.6);
       ctx.fillRect(x, top + 0.58 * height, len, 0.035 * height);
-      ctx.fillStyle = rgba("#000", 0.18);
+      ctx.fillStyle = rgba("#000", 0.25);
       ctx.fillRect(x, bot - 0.14 * height, len, 0.14 * height);
-      ctx.fillStyle = rgba("#ffffff", 0.35);
+      ctx.fillStyle = rgba("#ffe7c0", 0.4);
       ctx.fillRect(x, top, len, 0.025 * height);
+    }
+    // Soft warm glow over a carriage's windows (screen), kept separate so a clipped train can use it.
+    function carriageGlow(ctx, x, top, len, height, a) {
+      const winY = top + 0.18 * height,
+        winH = 0.3 * height;
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.fillStyle = lin(ctx, 0, winY - 0.3 * height, 0, winY + winH + 0.3 * height, [
+        [0, WARM, 0],
+        [0.5, WARM, a],
+        [1, WARM, 0],
+      ]);
+      ctx.fillRect(x, winY - 0.3 * height, len, winH + 0.6 * height);
+      ctx.restore();
     }
 
     BAKE.stWires = (ctx, W, H) => {
       const { w, h, u } = enter(ctx, W, H);
-      ctx.strokeStyle = rgba("#27303f", 0.5);
+      ctx.strokeStyle = rgba("#0c1124", 0.6);
       ctx.lineWidth = 0.12 * u;
       for (const [y, sag] of [
         [0.026, 0.5],
@@ -6560,7 +6623,7 @@
         ctx.lineTo(x * w, 0.113 * h);
         ctx.stroke();
       }
-      // Masts and catenary on the right, softened by distance.
+      // Masts and catenary on the right, dark against the sky.
       for (const [x, top, wd] of [
         [0.955, 0.155, 0.6],
         [0.988, 0.205, 0.75],
@@ -6568,12 +6631,12 @@
         [0.83, 0.34, 0.35],
       ]) {
         ctx.fillStyle = lin(ctx, x * w, 0, x * w + wd * u, 0, [
-          [0, "#9aa1aa"],
-          [1, "#5f6670"],
+          [0, "#4c556c"],
+          [1, "#262c3c"],
         ]);
         ctx.fillRect(x * w, top * h, wd * u, (G.platY - top + 0.02) * h);
       }
-      ctx.strokeStyle = rgba("#2a313d", 0.42);
+      ctx.strokeStyle = rgba("#0e1326", 0.5);
       ctx.lineWidth = 0.1 * u;
       ctx.beginPath();
       ctx.moveTo(0.955 * w, 0.17 * h);
@@ -6585,13 +6648,28 @@
       ctx.moveTo(0.62 * w, 0.39 * h);
       ctx.quadraticCurveTo(0.85 * w, 0.395 * h, 1.1 * w, 0.388 * h);
       ctx.stroke();
-      // A tall lamp on the right, softly lit.
-      ctx.fillStyle = "#737a84";
+      // A tall platform lamp on the right: a warm head, a halo and a faint cone of light.
+      const lx = 0.962 * w + 0.8 * u,
+        ly = 0.222 * h;
+      ctx.fillStyle = "#2a303e";
       ctx.fillRect(0.972 * w, 0.215 * h, 0.45 * u, 0.3 * h);
       ctx.fillRect(0.962 * w, 0.215 * h, 3 * u, 0.45 * u);
+      ctx.save();
       ctx.globalCompositeOperation = "screen";
-      dot(ctx, glow("#fff1d0"), 0.962 * w + 0.8 * u, 0.222 * h, 3.4 * u, 0.5);
-      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = lin(ctx, 0, ly, 0, G.platY * h, [
+        [0, "#ffd9a0", 0.16],
+        [1, "#ffd9a0", 0],
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(lx - 0.6 * u, ly);
+      ctx.lineTo(lx + 0.6 * u, ly);
+      ctx.lineTo(lx + 7 * u, G.platY * h);
+      ctx.lineTo(lx - 7 * u, G.platY * h);
+      ctx.fill();
+      ctx.restore();
+      screenDot(ctx, "#ffd9a0", lx, ly + 0.3 * u, 7 * u, 0.55);
+      screenDot(ctx, "#fff4dc", lx, ly + 0.3 * u, 1.6 * u, 1);
+      pool(ctx, lx, G.platY * h + 0.4 * u, 7 * u, 0.2, "#ffd59a", 0.35);
     };
 
     BAKE.stBuilding = (ctx, W, H, p, S, rnd) => {
@@ -6601,70 +6679,85 @@
         x1 = 1.1 * w,
         y1 = 0.495 * h;
       ctx.fillStyle = lin(ctx, 0, y0, 0, y1, [
-        [0, "#8b8287"],
-        [1, "#776f74"],
+        [0, "#463f55"],
+        [1, "#332e40"],
       ]);
       ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
       ctx.beginPath();
       ctx.rect(x0, y0, x1 - x0, y1 - y0);
       texture(ctx, 0.14, u / 7);
-      // Window grid: mostly dim, a few warm, some with a thin orange frame.
+      // Last of the sky on the roof edge.
+      ctx.fillStyle = rgba("#8d8fb8", 0.35);
+      ctx.fillRect(x0, y0, x1 - x0, 0.3 * u);
+      // Window grid: about a third lit in different warm tints, a few with a curtain half drawn.
       const cw = 1.1 * u,
-        ch = 1.9 * u;
+        ch = 1.9 * u,
+        tints = ["#ffd690", "#ffc677", "#f9e2b4", "#ffb868", "#ffd690"];
       for (let y = y0 + 1.4 * u; y < y1 - 6.5 * u; y += 2.9 * u)
         for (let x = x0 + 1 * u; x < x1 - cw; x += 2.15 * u) {
           const r = rnd();
-          if (r < 0.05) {
-            ctx.fillStyle = "#ffd890";
+          if (r < 0.34) {
+            const c = r < 0.02 ? "#bcd2ff" : tints[(rnd() * tints.length) | 0];
+            ctx.fillStyle = c;
             ctx.fillRect(x, y, cw, ch);
-            ctx.globalCompositeOperation = "screen";
-            dot(ctx, glow("#ffcf85"), x + cw / 2, y + ch / 2, 2.2 * u, 0.28);
-            ctx.globalCompositeOperation = "source-over";
+            if (rnd() < 0.3) {
+              ctx.fillStyle = rgba("#5a3b2c", 0.55);
+              ctx.fillRect(x, y, cw * (0.3 + 0.4 * rnd()), ch);
+            }
+            if (rnd() < 0.45) screenDot(ctx, c, x + cw / 2, y + ch / 2, 2.4 * u, 0.3);
           } else {
-            ctx.fillStyle = rgba("#3d3842", 0.45 + 0.2 * rnd());
+            ctx.fillStyle = rgba("#1e1b29", 0.55 + 0.25 * rnd());
             ctx.fillRect(x, y, cw, ch);
-            if (r < 0.14) {
-              ctx.fillStyle = rgba("#d8703c", 0.8);
+            if (r < 0.42) {
+              ctx.fillStyle = rgba("#b8643a", 0.55);
               ctx.fillRect(x - 0.2 * u, y, 0.25 * u, ch);
             }
           }
         }
-      // Ground floor: a lit glass front.
-      ctx.fillStyle = "#545664";
+      // Ground floor: a lit glass front that spills light onto the pavement.
+      ctx.fillStyle = "#2c2b38";
       ctx.fillRect(x0, y1 - 5.6 * u, x1 - x0, 5.6 * u);
       for (let x = x0 + 3 * u; x < x1; x += 7.5 * u) {
-        const lit = rnd() < 0.5;
-        ctx.fillStyle = lit ? "#eec07c" : "#414450";
+        const lit = rnd() < 0.65;
+        ctx.fillStyle = lin(ctx, 0, y1 - 4.3 * u, 0, y1 - 1.4 * u, lit
+          ? [
+              [0, "#ffe2a6"],
+              [1, "#f0b56c"],
+            ]
+          : [
+              [0, "#2a2a36"],
+              [1, "#22222c"],
+            ]);
         ctx.fillRect(x, y1 - 4.3 * u, 4 * u, 2.9 * u);
         if (lit) {
-          ctx.globalCompositeOperation = "screen";
-          dot(ctx, glow("#ffcf8a"), x + 2 * u, y1 - 2.9 * u, 4 * u, 0.26);
-          ctx.globalCompositeOperation = "source-over";
+          screenDot(ctx, "#ffcf8a", x + 2 * u, y1 - 2.9 * u, 5 * u, 0.4);
+          pool(ctx, x + 2 * u, y1 + 0.2 * u, 4 * u, 0.25, "#ffcf8a", 0.3);
         }
       }
-      haze(ctx, w, y0 - 2 * u, y1, 0.32);
+      haze(ctx, w, y0 - 2 * u, y1, 0.28);
     };
 
-    // Far track with a pale train standing at the far platform.
+    // Far track with a train standing at the far platform, its windows lit.
     BAKE.stFarTrain = (ctx, W, H) => {
       const { w, h, u } = enter(ctx, W, H);
       const top = 0.392 * h,
         bot = G.farTrackY * h,
         end = 0.605 * w;
-      ctx.fillStyle = "#6d6b69";
+      ctx.fillStyle = "#26262f";
       ctx.fillRect(-0.1 * w, bot - 0.3 * u, 1.2 * w, 1.4 * u);
       ctx.save();
       rr(ctx, -0.1 * w, top, end + 0.1 * w, bot - top, 1.4 * u);
       ctx.clip();
-      carriage(ctx, -0.1 * w, top, end + 0.1 * w, bot - top, u, {});
-      ctx.fillStyle = rgba("#2f333a", 0.6);
+      carriage(ctx, -0.1 * w, top, end + 0.1 * w, bot - top, u, { dim: 0.7 });
+      ctx.fillStyle = rgba("#22262e", 0.7);
       for (let x = 0.15 * w; x < end; x += 0.22 * w)
         ctx.fillRect(x, top, 0.25 * u, bot - top);
       ctx.restore();
-      // Rounded cab at its right end, with a small lamp.
+      carriageGlow(ctx, -0.1 * w, top, end + 0.1 * w, bot - top, 0.12);
+      // Rounded cab at its right end, with a headlight.
       ctx.fillStyle = lin(ctx, end - 4 * u, 0, end + 2.5 * u, 0, [
-        [0, "#dfe1dd"],
-        [1, "#b4b7b3"],
+        [0, "#a7acb5"],
+        [1, "#757a84"],
       ]);
       ctx.beginPath();
       ctx.moveTo(end - 4 * u, top);
@@ -6679,28 +6772,112 @@
       ctx.lineTo(end - 4 * u, bot);
       ctx.fill();
       rr(ctx, end - 2.6 * u, top + 1.3 * u, 3 * u, 2.2 * u, 0.6 * u);
-      ctx.fillStyle = "#2f363d";
+      ctx.fillStyle = "#1d2229";
       ctx.fill();
-      ctx.globalCompositeOperation = "screen";
-      dot(ctx, glow("#fff4d6"), end + 1.6 * u, bot - 1.6 * u, 1.4 * u, 0.5);
-      ctx.globalCompositeOperation = "source-over";
-      haze(ctx, w, top - 2 * u, bot + 1 * u, 0.2);
+      screenDot(ctx, "#fff1d0", end + 1.6 * u, bot - 1.6 * u, 2.4 * u, 0.7);
+      haze(ctx, w, top - 2 * u, bot + 1 * u, 0.16);
     };
 
-    // Canopy, pillars, far platform, the teal shelter and the yellow bin.
+    // A seated figure, front-on: head, neck, coat with shoulders, knees and shoes on the floor.
+    function sitter(ctx, bx, by, u, s, c, lean, extra) {
+      const k = u * s;
+      ctx.fillStyle = c;
+      // Legs and shoes below the seat.
+      ctx.fillRect(bx - 1.05 * k, by - 0.2 * k, 0.8 * k, 2.1 * k);
+      ctx.fillRect(bx + 0.25 * k, by - 0.2 * k, 0.8 * k, 2.1 * k);
+      ctx.beginPath();
+      ctx.ellipse(bx - 0.7 * k, by + 1.9 * k, 0.6 * k, 0.28 * k, 0, 0, TAU);
+      ctx.ellipse(bx + 0.7 * k, by + 1.9 * k, 0.6 * k, 0.28 * k, 0, 0, TAU);
+      ctx.fill();
+      // Coat: rounded shoulders, narrowing a little to the lap.
+      ctx.beginPath();
+      ctx.moveTo(bx - 1.35 * k, by + 0.2 * k);
+      ctx.lineTo(bx - 1.45 * k, by - 2.6 * k);
+      ctx.quadraticCurveTo(
+        bx - 1.45 * k + lean * 0.3 * k,
+        by - 3.7 * k,
+        bx + lean * 0.5 * k,
+        by - 3.75 * k,
+      );
+      ctx.quadraticCurveTo(
+        bx + 1.45 * k + lean * 0.3 * k,
+        by - 3.7 * k,
+        bx + 1.45 * k,
+        by - 2.6 * k,
+      );
+      ctx.lineTo(bx + 1.35 * k, by + 0.2 * k);
+      ctx.closePath();
+      ctx.fill();
+      // Neck and head, tipped forward by lean.
+      const hx = bx + lean * 0.7 * k,
+        hy = by - 4.5 * k + Math.abs(lean) * 0.25 * k;
+      ctx.fillRect(hx - 0.3 * k, hy + 0.4 * k, 0.6 * k, 0.6 * k);
+      ctx.beginPath();
+      ctx.ellipse(hx, hy, 0.78 * k, 0.92 * k, lean * 0.15, 0, TAU);
+      ctx.fill();
+      if (extra === "phone") {
+        // Looking down at a phone: a small cool glow at the hands, lighting the face from below.
+        ctx.fillStyle = rgba("#cfe4ff", 0.7);
+        ctx.fillRect(hx - 0.25 * k, by - 2.15 * k, 0.5 * k, 0.3 * k);
+        screenDot(ctx, "#bcd8ff", hx, by - 2.3 * k, 2 * k, 0.35);
+      } else if (extra === "bag") {
+        ctx.fillStyle = rgba("#000", 0.15);
+        rr(ctx, bx + 1.4 * k, by - 1.4 * k, 1.8 * k, 1.6 * k, 0.4 * k);
+        ctx.fill();
+        ctx.fillStyle = c;
+        rr(ctx, bx + 1.3 * k, by - 1.5 * k, 1.8 * k, 1.6 * k, 0.4 * k);
+        ctx.fill();
+      }
+      // The shelter light from above catches the top of the head and the shoulders.
+      ctx.fillStyle = rgba("#ffe1a8", 0.28);
+      ctx.beginPath();
+      ctx.ellipse(hx, hy - 0.62 * k, 0.5 * k, 0.18 * k, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillRect(bx - 1.2 * k, by - 3.55 * k, 2.4 * k, 0.16 * k);
+    }
+    // A standing figure in a long coat with a backpack, seen from behind.
+    function stander(ctx, bx, by, u, s, c) {
+      const k = u * s;
+      ctx.fillStyle = c;
+      ctx.fillRect(bx - 0.95 * k, by - 3.2 * k, 0.8 * k, 3.2 * k);
+      ctx.fillRect(bx + 0.15 * k, by - 3.2 * k, 0.8 * k, 3.2 * k);
+      ctx.beginPath();
+      ctx.moveTo(bx - 1.35 * k, by - 2.6 * k);
+      ctx.lineTo(bx - 1.5 * k, by - 7.6 * k);
+      ctx.quadraticCurveTo(bx - 1.55 * k, by - 9.3 * k, bx, by - 9.45 * k);
+      ctx.quadraticCurveTo(bx + 1.55 * k, by - 9.3 * k, bx + 1.5 * k, by - 7.6 * k);
+      ctx.lineTo(bx + 1.35 * k, by - 2.6 * k);
+      ctx.closePath();
+      ctx.fill();
+      rr(ctx, bx - 1.1 * k, by - 8.9 * k, 2.2 * k, 3 * k, 0.6 * k);
+      ctx.fillStyle = rgba("#000", 0.25);
+      ctx.fill();
+      ctx.fillStyle = c;
+      ctx.fillRect(bx - 0.32 * k, by - 10.1 * k, 0.64 * k, 0.8 * k);
+      ctx.beginPath();
+      ctx.ellipse(bx, by - 10.55 * k, 0.8 * k, 0.95 * k, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = rgba("#ffe1a8", 0.3);
+      ctx.beginPath();
+      ctx.ellipse(bx, by - 11.15 * k, 0.52 * k, 0.18 * k, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillRect(bx - 1.3 * k, by - 9.35 * k, 2.6 * k, 0.16 * k);
+    }
+
+    // Canopy, pillars, far platform, the lit teal shelter with its people, and the yellow bin.
     BAKE.stCanopy = (ctx, W, H, p, S, rnd) => {
       const { w, h, u } = enter(ctx, W, H);
       const left = -0.1 * w,
         right = 0.762 * w,
         cy = G.canopyY * h,
         fy = G.fasciaY * h;
-      // Platform slab: pale paving with fine joints, then its front edge wall.
+      // Platform slab: dusk-blue paving with fine joints, then its front edge wall in shade.
       ctx.fillStyle = lin(ctx, 0, G.platY * h, 0, G.edgeY * h, [
-        [0, "#bab5ae"],
-        [1, "#a8a29b"],
+        [0, "#434257"],
+        [1, "#38374a"],
       ]);
       ctx.fillRect(-0.1 * w, G.platY * h, 1.2 * w, (G.edgeY - G.platY) * h);
-      ctx.strokeStyle = rgba("#6e6862", 0.2);
+      ctx.strokeStyle = rgba("#22212c", 0.3);
       ctx.lineWidth = 0.08 * u;
       for (let x = -0.1 * w; x < 1.1 * w; x += 2.6 * u) {
         ctx.beginPath();
@@ -6714,17 +6891,20 @@
         ctx.lineTo(1.1 * w, y * h);
         ctx.stroke();
       }
-      ctx.fillStyle = "#dedad2";
+      // Lamp light lying on the paving, under each strip light.
+      for (const x of G.lamps)
+        pool(ctx, (x + 0.03) * w, G.platY * h + 2.4 * u, 0.11 * w, 0.24, "#ffcf8a", 0.65);
+      ctx.fillStyle = "#c9b28a";
       ctx.fillRect(-0.1 * w, G.edgeY * h - 0.45 * u, 1.2 * w, 0.45 * u);
       ctx.fillStyle = lin(ctx, 0, G.edgeY * h, 0, 0.6 * h, [
-        [0, "#a9a6a1"],
-        [1, "#8e8b87"],
+        [0, "#3b3a49"],
+        [1, "#2b2a37"],
       ]);
       ctx.fillRect(-0.1 * w, G.edgeY * h, 1.2 * w, 0.6 * h - G.edgeY * h);
       ctx.beginPath();
       ctx.rect(-0.1 * w, G.edgeY * h, 1.2 * w, 0.6 * h - G.edgeY * h);
       texture(ctx, 0.2, u / 7);
-      ctx.strokeStyle = rgba("#5f5b56", 0.3);
+      ctx.strokeStyle = rgba("#16151d", 0.4);
       ctx.lineWidth = 0.1 * u;
       for (let x = -0.08 * w; x < 1.1 * w; x += 7.5 * u) {
         ctx.beginPath();
@@ -6735,9 +6915,9 @@
       // A small warning plate on the edge wall: a red mark and blank lines, nothing readable.
       const px = 0.592 * w,
         py = 0.557 * h;
-      ctx.fillStyle = "#ecebe6";
+      ctx.fillStyle = "#a9a8a6";
       ctx.fillRect(px, py, 4.8 * u, 2.2 * u);
-      ctx.fillStyle = rgba("#a5372f", 0.8);
+      ctx.fillStyle = rgba("#8d3129", 0.85);
       ctx.beginPath();
       ctx.arc(px + 1 * u, py + 1.1 * u, 0.6 * u, 0, TAU);
       ctx.fill();
@@ -6745,27 +6925,32 @@
       for (let i = 0; i < 4; i++)
         ctx.fillRect(px + 2 * u, py + (0.4 + 0.42 * i) * u, 2.4 * u, 0.14 * u);
 
-      // Pillars.
+      // Pillars: shaded concrete, lit warm near the top by the strip lights.
       for (const x of [0.089, 0.611]) {
         ctx.fillStyle = lin(ctx, x * w, 0, x * w + 2.2 * u, 0, [
-          [0, "#b1aea8"],
-          [0.45, "#c2bfb9"],
-          [1, "#8b8883"],
+          [0, "#4c4b5a"],
+          [0.45, "#615f6e"],
+          [1, "#36353f"],
         ]);
         ctx.fillRect(x * w, fy, 2.2 * u, G.platY * h - fy + 0.5 * u);
-        ctx.fillStyle = rgba("#000", 0.1);
+        ctx.fillStyle = lin(ctx, 0, fy, 0, fy + 10 * u, [
+          [0, WARM, 0.3],
+          [1, WARM, 0],
+        ]);
+        ctx.fillRect(x * w, fy, 2.2 * u, 10 * u);
+        ctx.fillStyle = rgba("#000", 0.2);
         ctx.fillRect(x * w - 0.8 * u, G.platY * h, 3.8 * u, 0.6 * u);
       }
 
-      // Shelter: teal glass box with pale benches and a few quiet silhouettes.
+      // Shelter: a teal glass box lit from inside, with pale benches and a few quiet people.
       const sx0 = 0.158 * w,
         sx1 = 0.53 * w,
         sy0 = 0.342 * h,
         sy1 = G.platY * h;
       ctx.fillStyle = lin(ctx, 0, sy0, 0, sy1, [
-        [0, "#2d8783"],
-        [0.55, "#3c9f98"],
-        [1, "#62b4a9"],
+        [0, "#2f8c84"],
+        [0.5, "#4aa89a"],
+        [1, "#7dc0ad"],
       ]);
       ctx.fillRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
       // The parked train, seen through the glass.
@@ -6773,91 +6958,39 @@
       ctx.beginPath();
       ctx.rect(sx0, sy0, sx1 - sx0, sy1 - sy0);
       ctx.clip();
-      ctx.globalAlpha = 0.32;
-      carriage(ctx, sx0, 0.392 * h, sx1 - sx0, 0.078 * h, u, {});
+      ctx.globalAlpha = 0.3;
+      carriage(ctx, sx0, 0.392 * h, sx1 - sx0, 0.078 * h, u, { dim: 0.7 });
       ctx.restore();
-      ctx.fillStyle = rgba("#2d8783", 0.35);
+      ctx.fillStyle = rgba("#2f8c84", 0.3);
       ctx.fillRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+      // Its own warm ceiling light, brightest near the top.
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.fillStyle = lin(ctx, 0, sy0, 0, sy1, [
+        [0, "#ffe2a6", 0.32],
+        [0.6, "#ffe2a6", 0.08],
+        [1, "#ffe2a6", 0.14],
+      ]);
+      ctx.fillRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+      ctx.restore();
+      ctx.fillStyle = "#fff4d8";
+      ctx.fillRect(sx0 + 0.08 * (sx1 - sx0), sy0 + 0.6 * u, 0.84 * (sx1 - sx0), 0.3 * u);
       // Inner benches.
       for (let x = sx0 + 3 * u; x < sx1 - 3 * u; x += 5.6 * u) {
         rr(ctx, x, 0.457 * h, 3.4 * u, 2.6 * u, 0.4 * u);
-        ctx.fillStyle = rgba("#eaf3ec", 0.7);
+        ctx.fillStyle = rgba("#f6f1e2", 0.78);
         ctx.fill();
-        ctx.fillStyle = rgba("#9fc9c1", 0.6);
+        ctx.fillStyle = rgba("#8fbdb2", 0.6);
         ctx.fillRect(x, 0.457 * h + 2.2 * u, 3.4 * u, 0.4 * u);
       }
-      // People: two sitting, one standing in a long coat, one leaning forward.
-      const coat = ["#1d272d", "#262a33", "#1b2228", "#2b2826"];
-      const sitter = (x, s, c, lean) => {
-        const bx = x * w,
-          by = 0.475 * h;
-        ctx.fillStyle = c;
-        ctx.beginPath();
-        ctx.ellipse(
-          bx + lean * u,
-          by - 4.6 * u * s,
-          0.85 * u * s,
-          0.95 * u * s,
-          0,
-          0,
-          TAU,
-        );
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(bx - 1.3 * u * s, by);
-        ctx.quadraticCurveTo(
-          bx - 1.5 * u * s,
-          by - 3.4 * u * s,
-          bx + lean * 0.6 * u,
-          by - 3.7 * u * s,
-        );
-        ctx.quadraticCurveTo(
-          bx + 1.5 * u * s + lean * 0.4 * u,
-          by - 3.4 * u * s,
-          bx + 1.4 * u * s,
-          by,
-        );
-        ctx.fill();
-      };
-      sitter(0.272, 1, coat[0], 0.3);
-      sitter(0.301, 0.95, coat[1], 1.0);
-      sitter(0.487, 0.95, coat[3], 0.2);
-      {
-        const bx = 0.412 * w,
-          by = 0.503 * h,
-          s = 1.15;
-        ctx.fillStyle = coat[2];
-        ctx.beginPath();
-        ctx.ellipse(
-          bx,
-          by - 10.6 * u * s,
-          0.85 * u * s,
-          0.95 * u * s,
-          0,
-          0,
-          TAU,
-        );
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(bx - 1.2 * u * s, by);
-        ctx.lineTo(bx - 1.45 * u * s, by - 6 * u * s);
-        ctx.quadraticCurveTo(
-          bx - 1.6 * u * s,
-          by - 9.4 * u * s,
-          bx,
-          by - 9.6 * u * s,
-        );
-        ctx.quadraticCurveTo(
-          bx + 1.6 * u * s,
-          by - 9.4 * u * s,
-          bx + 1.45 * u * s,
-          by - 6 * u * s,
-        );
-        ctx.lineTo(bx + 1.2 * u * s, by);
-        ctx.fill();
-      }
+      // People: three sitting (one on a phone, one with a bag), one standing with a backpack.
+      const by = 0.475 * h;
+      sitter(ctx, 0.272 * w, by, u, 1, "#1a2229", -0.4, "phone");
+      sitter(ctx, 0.304 * w, by, u, 0.95, "#2a2430", 0.6, "");
+      sitter(ctx, 0.487 * w, by, u, 0.95, "#262019", 0.2, "bag");
+      stander(ctx, 0.412 * w, 0.503 * h, u, 1.15, "#161c22");
       // Mullions, top rail, a dotted manifestation band, reflections.
-      ctx.fillStyle = rgba("#1d5755", 0.6);
+      ctx.fillStyle = rgba("#174a48", 0.65);
       for (let i = 0; i <= 8; i++)
         ctx.fillRect(
           sx0 + ((sx1 - sx0) * i) / 8 - 0.12 * u,
@@ -6866,70 +6999,72 @@
           sy1 - sy0,
         );
       ctx.fillRect(sx0, sy0, sx1 - sx0, 0.35 * u);
-      ctx.fillStyle = rgba("#ffffff", 0.32);
+      ctx.fillStyle = rgba("#ffffff", 0.35);
       for (let x = sx0 + 0.8 * u; x < sx1; x += 1.25 * u)
         ctx.fillRect(x, 0.447 * h, 0.28 * u, 0.28 * u);
       ctx.fillStyle = lin(ctx, sx0, sy0, sx1, sy1, [
         [0, "#ffffff", 0],
-        [0.36, "#ffffff", 0.1],
+        [0.36, "#ffffff", 0.08],
         [0.46, "#ffffff", 0],
-        [0.8, "#ffffff", 0.06],
+        [0.8, "#ffffff", 0.05],
         [1, "#ffffff", 0],
       ]);
       ctx.fillRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
-      // Low concrete wall at its foot.
+      // The shelter's glow on the platform around it.
+      screenDot(ctx, "#7fd0bf", (sx0 + sx1) / 2, sy1 - 3 * u, 0.24 * w, 0.14);
+      // Low concrete wall at its foot, lit along the top.
       const wy = 0.483 * h;
       ctx.fillStyle = lin(ctx, 0, wy, 0, sy1 + 0.5 * u, [
-        [0, "#bab6af"],
-        [1, "#97938d"],
+        [0, "#77737d"],
+        [1, "#4d4a56"],
       ]);
       ctx.fillRect(0.18 * w, wy, 0.333 * w, sy1 - wy + 0.5 * u);
       ctx.beginPath();
       ctx.rect(0.18 * w, wy, 0.333 * w, sy1 - wy + 0.5 * u);
       texture(ctx, 0.22, u / 7);
-      ctx.fillStyle = rgba("#ffffff", 0.18);
+      ctx.fillStyle = rgba("#ffe2b0", 0.35);
       ctx.fillRect(0.18 * w, wy, 0.333 * w, 0.25 * u);
 
-      // Yellow bin, the one bright accent.
+      // Yellow bin, the one bright object, catching the lamp light.
       const bx = 0.539 * w,
-        by = 0.457 * h,
+        bby = 0.457 * h,
         bb = G.platY * h;
       ctx.fillStyle = lin(ctx, bx, 0, bx + 4.6 * u, 0, [
-        [0, "#ffe53f"],
-        [0.6, "#f6cf0d"],
-        [1, "#ddb100"],
+        [0, "#ffd93a"],
+        [0.6, "#e6bb0c"],
+        [1, "#b88d00"],
       ]);
       ctx.beginPath();
-      ctx.moveTo(bx + 0.2 * u, by + 0.6 * u);
+      ctx.moveTo(bx + 0.2 * u, bby + 0.6 * u);
       ctx.quadraticCurveTo(
         bx + 0.6 * u,
-        by - 0.6 * u,
+        bby - 0.6 * u,
         bx + 1.6 * u,
-        by - 0.5 * u,
+        bby - 0.5 * u,
       );
-      ctx.lineTo(bx + 4.5 * u, by + 1.5 * u);
+      ctx.lineTo(bx + 4.5 * u, bby + 1.5 * u);
       ctx.quadraticCurveTo(
         bx + 4.9 * u,
-        by + 2 * u,
+        bby + 2 * u,
         bx + 4.7 * u,
-        by + 2.6 * u,
+        bby + 2.6 * u,
       );
       ctx.lineTo(bx + 4.2 * u, bb);
       ctx.lineTo(bx + 1 * u, bb);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = rgba("#9c7400", 0.4);
+      ctx.fillStyle = rgba("#7d5c00", 0.45);
       for (const y of [3.4, 4.1])
-        ctx.fillRect(bx + 1.4 * u, by + y * u, 2.6 * u, 0.25 * u);
-      ctx.fillStyle = rgba("#ffffff", 0.35);
-      ctx.fillRect(bx + 1.6 * u, by - 0.3 * u, 0.4 * u, 0.25 * u);
-      ctx.fillStyle = rgba("#000", 0.14);
+        ctx.fillRect(bx + 1.4 * u, bby + y * u, 2.6 * u, 0.25 * u);
+      ctx.fillStyle = rgba("#fff6d0", 0.55);
+      ctx.fillRect(bx + 1.6 * u, bby - 0.3 * u, 0.4 * u, 0.25 * u);
+      ctx.fillStyle = rgba("#000", 0.22);
       ctx.fillRect(bx + 0.6 * u, bb - 0.15 * u, 4.2 * u, 0.45 * u);
 
-      // Canopy: glass panels on curved struts, a dark fascia with white dots and warm strip lights.
+      // Canopy: glass panels on curved struts, lit from below; a dark fascia with pale dots and warm strip lights.
       ctx.fillStyle = lin(ctx, 0, cy - 1 * u, 0, fy, [
-        [0, "#79a3a4", 0.7],
-        [1, "#55797b", 0.85],
+        [0, "#40616d", 0.8],
+        [1, "#5b7578", 0.92],
       ]);
       ctx.beginPath();
       ctx.moveTo(left, cy);
@@ -6937,102 +7072,103 @@
       ctx.lineTo(right - 1.2 * u, fy);
       ctx.lineTo(left, fy);
       ctx.fill();
-      ctx.fillStyle = rgba("#e9f4f2", 0.22);
+      ctx.fillStyle = rgba("#b9c8e6", 0.25);
       ctx.fillRect(left, cy - 0.2 * u, right - left, 0.3 * u);
       for (let x = 0.008 * w; x < right; x += 0.059 * w) {
-        ctx.strokeStyle = rgba("#2b363c", 0.7);
+        ctx.strokeStyle = rgba("#141a22", 0.8);
         ctx.lineWidth = 0.3 * u;
         ctx.beginPath();
         ctx.moveTo(x, cy);
         ctx.quadraticCurveTo(x + 1.2 * u, cy + 2.4 * u, x + 3 * u, fy);
         ctx.stroke();
-        ctx.fillStyle = rgba("#ffffff", 0.1);
+        ctx.fillStyle = rgba("#ffe2b0", 0.08);
         ctx.fillRect(x + 1 * u, cy + 0.4 * u, 0.04 * w, 0.3 * u);
       }
       ctx.fillStyle = lin(ctx, 0, fy, 0, fy + 2.6 * u, [
-        [0, "#40464a"],
-        [1, "#2c3135"],
+        [0, "#23272e"],
+        [1, "#171a1f"],
       ]);
       ctx.fillRect(left, fy, right - left + 1 * u, 2.6 * u);
-      ctx.fillStyle = "#eef1f3";
+      ctx.fillStyle = "#c9d0d8";
       for (let x = 0.007 * w; x < right; x += 0.031 * w) {
         ctx.beginPath();
         ctx.arc(x, fy + 1.3 * u, 0.55 * u, 0, TAU);
         ctx.fill();
       }
-      ctx.fillStyle = "#575c60";
+      ctx.fillStyle = "#2e3238";
       ctx.fillRect(left, fy + 2.6 * u, right - left, 0.7 * u);
-      ctx.fillStyle = rgba("#000", 0.12);
+      ctx.fillStyle = rgba("#000", 0.16);
       ctx.fillRect(left, fy + 3.3 * u, right - left, 1.4 * u);
-      for (const x of [0.07, 0.24, 0.41, 0.565, 0.68]) {
-        ctx.fillStyle = "#fff0c2";
-        ctx.fillRect(x * w, fy + 3.1 * u, 0.06 * w, 0.28 * u);
+      for (const x of G.lamps) {
+        ctx.fillStyle = "#fff6dc";
+        ctx.fillRect(x * w, fy + 3.1 * u, 0.06 * w, 0.32 * u);
+        ctx.save();
         ctx.globalCompositeOperation = "screen";
-        ctx.fillStyle = rad(ctx, (x + 0.03) * w, fy + 3.3 * u, 0, 0.065 * w, [
-          [0, "#ffd88a", 0.2],
+        ctx.fillStyle = rad(ctx, (x + 0.03) * w, fy + 3.3 * u, 0, 0.08 * w, [
+          [0, "#ffd88a", 0.42],
+          [0.4, "#ffd88a", 0.14],
           [1, "#ffd88a", 0],
         ]);
-        ctx.fillRect((x - 0.04) * w, fy + 3.1 * u, 0.14 * w, 0.08 * h);
-        ctx.globalCompositeOperation = "source-over";
-      }
-      // The strip lights warm the platform below them and the top of the shelter.
-      ctx.globalCompositeOperation = "screen";
-      for (const x of [0.07, 0.24, 0.41, 0.565, 0.68]) {
-        ctx.save();
-        ctx.translate((x + 0.03) * w, G.platY * h + 0.8 * u);
-        ctx.scale(1, 0.18);
-        ctx.fillStyle = rad(ctx, 0, 0, 0, 0.08 * w, [
-          [0, "#ffd79a", 0.22],
-          [1, "#ffd79a", 0],
-        ]);
-        ctx.fillRect(-0.08 * w, -0.08 * w, 0.16 * w, 0.16 * w);
+        ctx.fillRect((x - 0.06) * w, fy - 2 * u, 0.18 * w, 0.12 * h);
         ctx.restore();
       }
+      // The strip lights warm the top of the shelter too.
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
       ctx.fillStyle = lin(ctx, 0, sy0, 0, sy0 + 3 * u, [
-        [0, "#ffe2a8", 0.18],
+        [0, "#ffe2a8", 0.25],
         [1, "#ffe2a8", 0],
       ]);
       ctx.fillRect(sx0, sy0, sx1 - sx0, 3 * u);
-      ctx.globalCompositeOperation = "source-over";
-      haze(ctx, w, cy - 2 * u, G.edgeY * h, 0.1);
+      ctx.restore();
+      haze(ctx, w, cy - 2 * u, G.edgeY * h, 0.06);
     };
 
-    // Gravel and rails of the near track, and the paving of our own platform (seen through the glass).
+    // Gravel and rails of the near track, and the wet paving of our own platform (seen through the glass).
     BAKE.stNear = (ctx, W, H, p, S, rnd) => {
       const { w, h, u } = enter(ctx, W, H);
       const y0 = 0.6 * h,
         y1 = 0.688 * h;
       ctx.fillStyle = lin(ctx, 0, y0, 0, y1, [
-        [0, "#73706c"],
-        [1, "#8b8680"],
+        [0, "#25242d"],
+        [1, "#34323c"],
       ]);
       ctx.fillRect(-0.1 * w, y0, 1.2 * w, y1 - y0);
       for (let i = 0; i < 2600; i++) {
         const x = -0.1 * w + rnd() * 1.2 * w,
           y = y0 + rnd() * (y1 - y0),
           s = (0.12 + 0.2 * rnd()) * u * (0.7 + (y - y0) / (y1 - y0));
-        ctx.fillStyle = rgba(rnd() < 0.5 ? "#4f4b47" : "#b2ada6", 0.45);
+        ctx.fillStyle = rgba(rnd() < 0.5 ? "#17161c" : "#6c6a76", 0.45);
         ctx.fillRect(x, y, s * 1.3, s);
       }
-      // Sleepers and two rails with a cool glint.
-      ctx.fillStyle = rgba("#4f4a45", 0.85);
+      // Sleepers and two rails; the rails catch the lamps as warm glints.
+      ctx.fillStyle = rgba("#1a191f", 0.85);
       for (let x = -0.1 * w; x < 1.1 * w; x += 2.3 * u)
         ctx.fillRect(x, 0.636 * h, 1.25 * u, 1.5 * u);
       for (const y of [0.63, 0.649]) {
-        ctx.fillStyle = "#555a61";
+        ctx.fillStyle = "#2d3039";
         ctx.fillRect(-0.1 * w, y * h, 1.2 * w, 0.5 * u);
-        ctx.fillStyle = "#cfd5dc";
+        ctx.fillStyle = "#7d8496";
         ctx.fillRect(-0.1 * w, y * h, 1.2 * w, 0.14 * u);
+        for (const x of [...G.lamps, 0.97]) {
+          const cx = (x + 0.03) * w;
+          ctx.fillStyle = lin(ctx, cx - 0.09 * w, 0, cx + 0.09 * w, 0, [
+            [0, "#ffd9a0", 0],
+            [0.5, "#ffe7c0", 0.9],
+            [1, "#ffd9a0", 0],
+          ]);
+          ctx.fillRect(cx - 0.09 * w, y * h, 0.18 * w, 0.16 * u);
+        }
       }
-      // Our platform: pale paving beyond the floor-to-ceiling glass.
+      // Our platform: dark wet paving beyond the floor-to-ceiling glass.
       ctx.fillStyle = lin(ctx, 0, y1, 0, h, [
-        [0, "#b6b1aa"],
-        [1, "#9a958e"],
+        [0, "#3a394a"],
+        [1, "#22212a"],
       ]);
       ctx.fillRect(-0.1 * w, y1, 1.2 * w, h - y1);
-      ctx.fillStyle = "#cbc7bf";
+      ctx.fillStyle = "#d8c49a";
       ctx.fillRect(-0.1 * w, y1, 1.2 * w, 0.45 * u);
-      ctx.strokeStyle = rgba("#6c675f", 0.26);
+      ctx.strokeStyle = rgba("#1c1b22", 0.35);
       ctx.lineWidth = 0.09 * u;
       for (let y = y1 + 2.6 * u, gap = 2.6 * u; y < h; y += gap, gap *= 1.12) {
         ctx.beginPath();
@@ -7049,13 +7185,44 @@
       ctx.beginPath();
       ctx.rect(-0.1 * w, y1, 1.2 * w, h - y1);
       texture(ctx, 0.2, u / 7);
-      // Damp paving: a soft sky sheen fading towards us, and darker patches.
+      // Wet sheen: the blue sky near the edge, and long soft reflections of the lamps across the tracks.
       ctx.fillStyle = lin(ctx, 0, y1, 0, h, [
-        [0, "#c9d5ea", 0.22],
-        [0.5, "#c9d5ea", 0.06],
-        [1, "#000", 0.12],
+        [0, "#7f8fc0", 0.25],
+        [0.5, "#7f8fc0", 0.06],
+        [1, "#000", 0.1],
       ]);
       ctx.fillRect(-0.1 * w, y1, 1.2 * w, h - y1);
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      for (const x of [...G.lamps, 0.95]) {
+        // A long, narrow, soft streak under each lamp, as on wet stone.
+        const cx = (x + 0.03) * w + (rnd() - 0.5) * u,
+          len = (h - y1) * 0.55;
+        ctx.save();
+        ctx.translate(cx, y1 + 0.6 * u);
+        ctx.scale(0.07, 1);
+        ctx.fillStyle = rad(ctx, 0, 0, 0, len, [
+          [0, "#ffcf8a", 0.6],
+          [0.4, "#ffcf8a", 0.2],
+          [1, "#ffcf8a", 0],
+        ]);
+        ctx.fillRect(-len, 0, 2 * len, len);
+        ctx.restore();
+      }
+      // Small broken reflections of the lit windows across the tracks.
+      for (let i = 0; i < 11; i++) {
+        const rx = (0.7 + 0.4 * rnd()) * w,
+          ry = y1 + (0.04 + 0.3 * rnd()) * (h - y1),
+          rl = (2 + 5 * rnd()) * u,
+          rw = (0.3 + 0.5 * rnd()) * u;
+        ctx.fillStyle = lin(ctx, 0, ry, 0, ry + rl, [
+          [0, "#ffd18f", 0],
+          [0.25, "#ffd18f", 0.18 + 0.14 * rnd()],
+          [1, "#ffd18f", 0],
+        ]);
+        ctx.fillRect(rx, ry, rw, rl);
+      }
+      ctx.restore();
       for (let i = 0; i < 14; i++) {
         ctx.save();
         ctx.translate(
@@ -7064,13 +7231,19 @@
         );
         ctx.scale(1, 0.3);
         ctx.fillStyle = rad(ctx, 0, 0, 0, (4 + 8 * rnd()) * u, [
-          [0, "#3d3a37", 0.12],
-          [1, "#3d3a37", 0],
+          [0, "#15141a", 0.18],
+          [1, "#15141a", 0],
         ]);
         ctx.fillRect(-14 * u, -14 * u, 28 * u, 28 * u);
         ctx.restore();
       }
-      haze(ctx, w, 0.25 * h, y0, 0.06);
+      // Light from the waiting room falls out onto the paving just beyond the glass.
+      ctx.fillStyle = lin(ctx, 0, 0.82 * h, 0, h, [
+        [0, WARM, 0],
+        [1, WARM, 0.16],
+      ]);
+      ctx.fillRect(0.66 * w, 0.82 * h, 0.5 * w, 0.18 * h);
+      haze(ctx, w, 0.25 * h, y0, 0.05);
     };
 
     // A train that glides slowly past on the near track now and then.
@@ -7130,28 +7303,29 @@
           ctx.beginPath();
           ctx.rect(x0, top - 1 * u, x1 - x0, height + 2 * u);
           ctx.clip();
-          carriage(ctx, head * w, top, st.len * w, height, u, { lit: !0 });
+          carriage(ctx, head * w, top, st.len * w, height, u, {});
           // Gaps between carriages.
-          ctx.fillStyle = "#30343a";
+          ctx.fillStyle = "#1c1f25";
           for (let cx = head * w + 0.55 * w; cx < tail * w; cx += 0.55 * w)
             ctx.fillRect(cx - 0.3 * u, top, 0.6 * u, height);
-          // Roof line and a pantograph on the first car.
-          ctx.fillStyle = "#2a2d31";
+          // Roof line.
+          ctx.fillStyle = "#1a1c21";
           ctx.fillRect(x0, top - 0.7 * u, x1 - x0, 0.7 * u);
           ctx.restore();
+          carriageGlow(ctx, x0, top, x1 - x0, height, 0.14);
           const nx = head * w;
           if (head > -0.1) {
-            ctx.strokeStyle = rgba("#2a2d31", 0.85);
+            ctx.strokeStyle = rgba("#1a1c21", 0.9);
             ctx.lineWidth = 0.25 * u;
             ctx.beginPath();
             ctx.moveTo(nx + 0.2 * w, top - 0.6 * u);
             ctx.lineTo(nx + 0.215 * w, top - 4.5 * u);
             ctx.lineTo(nx + 0.23 * w, top - 0.6 * u);
             ctx.stroke();
-            // Rounded nose with a soft headlight.
+            // Rounded nose with a headlight, its beam lying on the rails ahead.
             ctx.fillStyle = lin(ctx, nx - 3 * u, 0, nx + 6 * u, 0, [
-              [0, "#b9bcb8"],
-              [1, "#e3e5e1"],
+              [0, "#7b808b"],
+              [1, "#a9aeb8"],
             ]);
             ctx.beginPath();
             ctx.moveTo(nx + 6 * u, top);
@@ -7173,61 +7347,67 @@
               0.3 * height,
               1 * u,
             );
-            ctx.fillStyle = "#2c333a";
+            ctx.fillStyle = "#1b2027";
             ctx.fill();
+            screenDot(ctx, "#fff4d6", nx - 1.4 * u, bot - 0.2 * height, 4 * u, 0.8);
+            ctx.save();
             ctx.globalCompositeOperation = "screen";
-            dot(
-              ctx,
-              glow("#fff4d6"),
-              nx - 1.4 * u,
-              bot - 0.2 * height,
-              2.6 * u,
-              0.55,
-            );
-            ctx.globalCompositeOperation = "source-over";
+            ctx.fillStyle = lin(ctx, nx - 1.4 * u, 0, nx - 0.2 * w, 0, [
+              [0, "#fff1d0", 0.35],
+              [1, "#fff1d0", 0],
+            ]);
+            ctx.fillRect(nx - 0.2 * w, 0.628 * h, 0.2 * w - 1.4 * u, 2.6 * u);
+            ctx.restore();
           }
+          // Red tail light on the last car.
+          if (tail < 1.1) screenDot(ctx, "#ff5a4a", tail * w - 1 * u, bot - 0.2 * height, 1.8 * u, 0.8);
         }
         ctx.restore();
       },
     };
 
-    // The waiting room: base wall, floor tiles, glass with thin black frames and faint reflections.
+    // The waiting room: base wall, warm-lit floor tiles, glass with thin black frames and the room's
+    // own lights reflected in it.
     BAKE.stRoom = (ctx, W, H) => {
       const { w, h, u } = enter(ctx, W, H);
       const by = G.baseY * h,
         fy = G.floorY * h,
         wallEnd = 0.666 * w;
-      // Glass: a cool sheen, reflections of the ceiling strip lights and a soft diagonal glare.
+      // Glass: a faint warm reflection of the lit room, strongest low down where the room is brightest.
       ctx.fillStyle = lin(ctx, 0, 0, 0, fy, [
-        [0, "#dfe8f5", 0.06],
-        [1, "#dfe8f5", 0.02],
+        [0, "#ffe6c0", 0.02],
+        [0.7, "#ffe6c0", 0.05],
+        [1, "#ffe6c0", 0.08],
       ]);
       ctx.fillRect(-0.1 * w, -0.1 * h, 1.2 * w, fy + 0.1 * h);
+      // Reflections of the ceiling strip lights, warm and soft-edged.
       for (const [x, l] of [
-        [-0.01, 0.065],
         [0.24, 0.05],
         [0.287, 0.065],
         [0.585, 0.09],
+        [0.86, 0.07],
       ]) {
-        ctx.fillStyle = rgba("#ffffff", 0.5);
+        ctx.fillStyle = rgba("#fff3dc", 0.75);
         ctx.fillRect(x * w, 0.087 * h, l * w, 0.4 * u);
+        ctx.save();
         ctx.globalCompositeOperation = "screen";
-        ctx.fillStyle = lin(ctx, 0, 0.087 * h - 0.6 * u, 0, 0.087 * h + 1 * u, [
-          [0, "#ffffff", 0],
-          [0.5, "#ffffff", 0.12],
-          [1, "#ffffff", 0],
+        ctx.fillStyle = lin(ctx, 0, 0.087 * h - 1.4 * u, 0, 0.087 * h + 1.8 * u, [
+          [0, "#ffdca0", 0],
+          [0.5, "#ffdca0", 0.22],
+          [1, "#ffdca0", 0],
         ]);
         ctx.fillRect(
-          x * w - 0.6 * u,
-          0.087 * h - 0.6 * u,
-          l * w + 1.2 * u,
-          1.6 * u,
+          x * w - 1.2 * u,
+          0.087 * h - 1.4 * u,
+          l * w + 2.4 * u,
+          3.2 * u,
         );
-        ctx.globalCompositeOperation = "source-over";
+        ctx.restore();
       }
+      // Soft diagonal glare.
       ctx.fillStyle = lin(ctx, 0.05 * w, 0, 0.18 * w, 0, [
         [0, "#ffffff", 0],
-        [0.5, "#ffffff", 0.06],
+        [0.5, "#ffffff", 0.05],
         [1, "#ffffff", 0],
       ]);
       ctx.beginPath();
@@ -7236,32 +7416,37 @@
       ctx.lineTo(0.08 * w, by);
       ctx.lineTo(0.0, by);
       ctx.fill();
-      // Base wall under the glass.
+      // Base wall under the glass, its top edge lit.
       ctx.fillStyle = lin(ctx, 0, by, 0, fy, [
-        [0, "#2b2b2f"],
-        [1, "#1c1c1f"],
+        [0, "#2c2626"],
+        [1, "#191616"],
       ]);
       ctx.fillRect(-0.1 * w, by, wallEnd + 0.1 * w, fy - by);
       ctx.beginPath();
       ctx.rect(-0.1 * w, by, wallEnd + 0.1 * w, fy - by);
       texture(ctx, 0.14, u / 7);
-      ctx.fillStyle = rgba("#ffffff", 0.08);
+      ctx.fillStyle = rgba("#ffd9a0", 0.22);
       ctx.fillRect(-0.1 * w, by, wallEnd + 0.1 * w, 0.35 * u);
+      ctx.fillStyle = lin(ctx, 0, by, 0, by + 6 * u, [
+        [0, WARM, 0.08],
+        [1, WARM, 0],
+      ]);
+      ctx.fillRect(-0.1 * w, by, wallEnd + 0.1 * w, 6 * u);
       ctx.fillStyle = lin(ctx, wallEnd - 1 * u, 0, wallEnd, 0, [
         [0, "#000", 0],
         [1, "#000", 0.35],
       ]);
       ctx.fillRect(wallEnd - 1 * u, by, 1 * u, fy - by);
       // Floor-level glass on the right: a slim dark kick rail.
-      ctx.fillStyle = "#26282b";
+      ctx.fillStyle = "#1a1a1d";
       ctx.fillRect(wallEnd, fy - 1.6 * u, 1.1 * w - wallEnd, 1.6 * u);
-      // Floor tiles.
+      // Floor tiles, warm under the ceiling lights.
       ctx.fillStyle = lin(ctx, 0, fy, 0, h, [
-        [0, "#463c33"],
-        [1, "#2c251f"],
+        [0, "#5a4636"],
+        [1, "#2a2019"],
       ]);
       ctx.fillRect(-0.1 * w, fy, 1.2 * w, 1.1 * h - fy);
-      ctx.strokeStyle = rgba("#000", 0.3);
+      ctx.strokeStyle = rgba("#000", 0.32);
       ctx.lineWidth = 0.15 * u;
       for (
         let y = fy + 2.2 * u, gap = 2.2 * u;
@@ -7283,15 +7468,11 @@
       ctx.beginPath();
       ctx.rect(-0.1 * w, fy, 1.2 * w, 1.1 * h);
       texture(ctx, 0.18, u / 7);
-      ctx.fillStyle = lin(ctx, 0, fy, 0, h, [
-        [0, "#c4cede", 0.12],
-        [0.6, "#c4cede", 0],
-      ]);
-      ctx.fillRect(-0.1 * w, fy, 1.2 * w, h - fy);
-      // Thin black frames.
+      pool(ctx, 0.36 * w, fy + 2.5 * u, 0.42 * w, 0.12, "#ffcf8a", 0.3);
+      // Thin black frames, with a warm glint where the room light catches them.
       for (const x of G.mullions) {
         ctx.fillStyle = lin(ctx, x * w - 0.3 * u, 0, x * w + 0.3 * u, 0, [
-          [0, "#2c2f33"],
+          [0, "#3a3430"],
           [0.5, "#0b0c0e"],
           [1, "#1b1d20"],
         ]);
@@ -7303,20 +7484,20 @@
         );
       }
       // The corner: glass turns towards us, a slim post and a floor line in perspective.
-      ctx.fillStyle = "#151618";
+      ctx.fillStyle = "#121315";
       ctx.fillRect(0.84 * w - 0.25 * u, -0.1 * h, 0.5 * u, fy + 0.1 * h);
       ctx.fillStyle = lin(ctx, 0.84 * w, 0, 1.1 * w, 0, [
-        [0, "#dfe8f5", 0.08],
-        [1, "#dfe8f5", 0.03],
+        [0, "#ffe6c0", 0.06],
+        [1, "#ffe6c0", 0.02],
       ]);
       ctx.fillRect(0.84 * w, -0.1 * h, 0.26 * w, fy + 0.1 * h);
-      ctx.strokeStyle = rgba("#111214", 0.85);
+      ctx.strokeStyle = rgba("#0e0f11", 0.9);
       ctx.lineWidth = 0.35 * u;
       ctx.beginPath();
       ctx.moveTo(0.84 * w, fy);
       ctx.lineTo(1.02 * w, 1.1 * h);
       ctx.stroke();
-      ctx.strokeStyle = rgba("#ffffff", 0.08);
+      ctx.strokeStyle = rgba("#ffd9a0", 0.12);
       ctx.lineWidth = 0.15 * u;
       ctx.beginPath();
       ctx.moveTo(0.784 * w, fy);
@@ -7324,7 +7505,8 @@
       ctx.stroke();
     };
 
-    // Three perforated metal benches, fixed to the base wall: curled back, fine holes, rounded seat lip.
+    // Three perforated metal benches, fixed to the base wall, lit warm from the ceiling above:
+    // bright lips and seats, backs falling into shade.
     BAKE.stBenches = (ctx, W, H) => {
       const { w, h, u } = enter(ctx, W, H);
       for (const bx of [-0.095, 0.075, 0.4]) {
@@ -7335,7 +7517,7 @@
           seatD = 0.088 * h,
           inset = 0.9 * u;
         // Soft shadow on the wall behind, and on the floor.
-        ctx.fillStyle = rgba("#000", 0.28);
+        ctx.fillStyle = rgba("#000", 0.32);
         rr(ctx, x + 2 * u, G.baseY * h, bw - 1 * u, seatY - G.baseY * h, 2 * u);
         ctx.fill();
         ctx.fillStyle = rad(
@@ -7345,13 +7527,13 @@
           0,
           0.6 * bw,
           [
-            [0, "#000", 0.35],
+            [0, "#000", 0.42],
             [1, "#000", 0],
           ],
         );
         ctx.fillRect(x - 0.1 * bw, G.floorY * h - 1 * u, 1.2 * bw, 5 * u);
         // A thin bracket down to the wall.
-        ctx.fillStyle = "#1b1c1f";
+        ctx.fillStyle = "#151517";
         ctx.fillRect(
           x + 0.45 * bw,
           seatY + seatD,
@@ -7380,40 +7562,41 @@
         };
         backPath();
         ctx.fillStyle = lin(ctx, 0, top, 0, seatY, [
-          [0, "#c9cacc"],
-          [0.5, "#b2b4b7"],
-          [1, "#8f9194"],
+          [0, "#aaa194"],
+          [0.5, "#827a70"],
+          [1, "#55504a"],
         ]);
         ctx.fill();
         ctx.save();
         backPath();
         ctx.clip();
+        // Through the holes: the dark wall and glass behind.
         const hole = 0.55 * u,
           pitch = 1.08 * u;
         for (let yy = top + 2.6 * u; yy < seatY - 1.4 * u; yy += pitch)
           for (let xx = x + 2.4 * u; xx < x + bw - 2.4 * u; xx += pitch) {
-            ctx.fillStyle = rgba("#2e3034", 0.62);
+            ctx.fillStyle = rgba(yy < G.baseY * h ? "#2b3150" : "#1c1817", 0.7);
             ctx.fillRect(xx, yy, hole, hole);
-            ctx.fillStyle = rgba("#ffffff", 0.18);
+            ctx.fillStyle = rgba("#ffe9c8", 0.16);
             ctx.fillRect(xx, yy + hole, hole, 0.12 * u);
           }
         ctx.fillStyle = lin(ctx, x, 0, x + bw, 0, [
-          [0, "#000", 0.12],
-          [0.18, "#ffffff", 0.2],
-          [0.45, "#ffffff", 0],
-          [1, "#000", 0.16],
+          [0, "#000", 0.16],
+          [0.2, "#ffe9c8", 0.16],
+          [0.45, "#ffe9c8", 0],
+          [1, "#000", 0.2],
         ]);
         ctx.fillRect(x, top, bw, seatY - top);
         ctx.restore();
-        // Curled top lip.
+        // Curled top lip, catching the light.
         ctx.fillStyle = lin(ctx, 0, top - 0.8 * u, 0, top + 2 * u, [
-          [0, "#f1ede4"],
-          [0.6, "#c4c4c2"],
-          [1, "#86888b"],
+          [0, "#fff1da"],
+          [0.6, "#c9bfb0"],
+          [1, "#7a736b"],
         ]);
         rr(ctx, x + 0.3 * u, top - 0.6 * u, bw - 0.6 * u, 2.4 * u, 1.2 * u);
         ctx.fill();
-        ctx.fillStyle = rgba("#ffffff", 0.5);
+        ctx.fillStyle = rgba("#fff6e4", 0.6);
         ctx.fillRect(x + 1.2 * u, top - 0.3 * u, bw - 2.4 * u, 0.25 * u);
         // Seat, seen slightly from above, with smaller holes in perspective.
         const seatPath = () => {
@@ -7437,15 +7620,15 @@
         };
         seatPath();
         ctx.fillStyle = lin(ctx, 0, seatY, 0, seatY + seatD, [
-          [0, "#6f7174"],
-          [0.3, "#a9abae"],
-          [1, "#d9d9d6"],
+          [0, "#4e4944"],
+          [0.3, "#91897d"],
+          [1, "#cdc1ae"],
         ]);
         ctx.fill();
         // Curved join between back and seat.
         ctx.fillStyle = lin(ctx, 0, seatY - 2.4 * u, 0, seatY + 1 * u, [
           [0, "#000", 0],
-          [1, "#000", 0.28],
+          [1, "#000", 0.32],
         ]);
         ctx.fillRect(
           x + inset * 0.4,
@@ -7463,7 +7646,7 @@
         ) {
           const s = 0.4 + 0.05 * r;
           for (let xx = x + 1.6 * u; xx < x + bw - 1.2 * u; xx += pitch) {
-            ctx.fillStyle = rgba("#2e3034", 0.5);
+            ctx.fillStyle = rgba("#2a2522", 0.5);
             ctx.fillRect(xx, yy, s * u, 0.6 * s * u);
           }
         }
@@ -7476,9 +7659,9 @@
           0,
           seatY + seatD + 1.8 * u,
           [
-            [0, "#f4f1ea"],
-            [0.5, "#c3c3c1"],
-            [1, "#6d6f72"],
+            [0, "#fff3de"],
+            [0.5, "#c8bdad"],
+            [1, "#5e5852"],
           ],
         );
         rr(
@@ -10090,7 +10273,7 @@
           id: "station",
           name: "Train station",
           group: "Indoors",
-          accent: "#ffd25e",
+          accent: "#ffc477",
           music: "lofi",
           sounds: { passtrain: 0.42, rain: 0.14 },
           modes: { passtrain: "t" },
@@ -10099,21 +10282,24 @@
               "sky",
               {
                 stops: [
-                  [0, "#7f9acb"],
-                  [0.3, "#97afd9"],
-                  [0.5, "#b4c5e1"],
-                  [1, "#c4cfe0"],
+                  [0, "#141b38"],
+                  [0.22, "#1f2b55"],
+                  [0.4, "#33447a"],
+                  [0.52, "#56628f"],
+                  [0.62, "#8a7f9c"],
+                  [1, "#a88f95"],
                 ],
                 d: 0.05,
               },
             ],
+            ["stars", { n: 70, y1: 0.24, a: 0.7, d: 0.06 }],
             ["stWires", { d: 0.12 }],
             ["stBuilding", { d: 0.18 }],
             [
               "fog",
               {
-                bands: [{ y: 0.43, h: 0.07, a: 0.32, sp: 0.004 }],
-                col: "#c9d4e6",
+                bands: [{ y: 0.43, h: 0.07, a: 0.22, sp: 0.004 }],
+                col: "#4e5a8a",
                 d: 0.2,
               },
             ],
@@ -10122,8 +10308,8 @@
             [
               "fog",
               {
-                bands: [{ y: 0.57, h: 0.05, a: 0.16, sp: 0.003 }],
-                col: "#c9d4e6",
+                bands: [{ y: 0.57, h: 0.05, a: 0.12, sp: 0.003 }],
+                col: "#4e5a8a",
                 d: 0.36,
               },
             ],
