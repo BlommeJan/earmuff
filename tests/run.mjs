@@ -52,8 +52,26 @@ const swReady = (page) => page.evaluate(async () => {
 // Chrome moves audio focus between pages and pauses the older one through its media session;
 // in a test run that pauses Earmuff for reasons that have nothing to do with the app.
 const browser = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required', '--disable-features=AudioFocusEnforcement,MediaSessionService'] });
+// Every check starts as a visitor who already closed the 2.0 card, except the card's own check.
+const freshContext = browser.newContext.bind(browser);
+browser.newContext = async (opts) => {
+  const c = await freshContext(opts);
+  await c.addInitScript(() => { try { localStorage.setItem('earmuff-new', '2.0'); } catch {} }); // about:blank has no storage
+  return c;
+};
 let server = await serve(ROOT, PORT);
 console.log(`Testing ${ROOT} as "${LABEL}"`);
+
+await check('the 2.0 card shows once, closes, and stays closed', async () => {
+  const ctx = await freshContext({ serviceWorkers: 'block' });
+  const page = await ctx.newPage(); const errors = watch(page);
+  await page.goto(BASE + '/');
+  await page.click('#whatsNew button');
+  await page.reload(); await page.waitForSelector('#startBtn');
+  assert(!(await page.isVisible('#whatsNew')), 'card came back after a reload');
+  assert(!errors.length, errors.join('\n'));
+  await ctx.close();
+});
 
 for (const [w, h] of VIEWPORTS) {
   await check(`panels open without console errors at ${w}x${h}`, async () => {

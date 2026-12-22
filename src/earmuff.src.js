@@ -19252,6 +19252,15 @@
       (a("#closePanel").onclick = ne),
       (a("#scrim").onclick = ne),
       (a("#zenBtn").onclick = () => V(!0)));
+    // Release note, shown once per browser. Keys stay inside it, away from the app's shortcuts.
+    try {
+      if ("2.0" !== localStorage.getItem("earmuff-new")) {
+        localStorage.setItem("earmuff-new", "2.0");
+        const d = a("#whatsNew");
+        d.onkeydown = (e) => e.stopPropagation();
+        d.showModal();
+      }
+    } catch (e) {} // storage blocked: skip it rather than show it on every visit
     const Fe = !(
       !document.documentElement.requestFullscreen &&
       !document.documentElement.webkitRequestFullscreen
