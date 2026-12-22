@@ -10205,7 +10205,7 @@
       }
     };
 
-    // String lights hung in shallow loops between two poles, glowing softly and breathing a little.
+    // String lights hung in shallow loops from pole to pole, glowing softly and breathing a little.
     LIVE.rtString = {
       init(p, S, rnd) {
         return { ph: Array.from({ length: 80 }, () => rnd() * TAU) };
@@ -10219,11 +10219,12 @@
           n = p.n || 36;
         // Poles.
         ctx.fillStyle = "#1a1418";
-        for (const [x, y] of [
-          [ax, ay],
-          [bx, by],
-        ])
-          ctx.fillRect(x - 0.4 * u, y, 0.8 * u, H);
+        for (let i = 0; i <= loops; i++) {
+          const x = ax + ((bx - ax) * i) / loops,
+            y = ay + ((by - ay) * i) / loops;
+          ctx.fillRect(x - 0.4 * u, y - 0.6 * u, 0.8 * u, H);
+          ctx.fillRect(x - 0.9 * u, y - 0.6 * u, 1.8 * u, 0.6 * u);
+        }
         const at = (s) => {
           const seg = Math.min(loops - 1, Math.floor(s * loops)),
             f = s * loops - seg,
@@ -14877,6 +14878,7 @@
           i: "train-subway",
           nt: [70, 150],
           first: 4,
+          w: 0,
         },
         { id: "plane", n: "Plane cabin", c: "Travel", i: "plane", g: 0.9 },
         { id: "city", n: "Distant city", c: "Travel", i: "city" },
@@ -15151,7 +15153,8 @@
                               i = u.createBufferSource();
                             i.buffer = o;
                             let s = i;
-                            if (u.createStereoPanner) {
+                            // The passing train stays centred: panned, it reads as one ear only.
+                            if (u.createStereoPanner && "passtrain" !== e) {
                               const e = u.createStereoPanner();
                               ((e.pan.value = 1.2 * (Math.random() - 0.5)),
                                 i.connect(e),
@@ -15602,7 +15605,7 @@
           bpm: 66,
           key: 55,
           swing: 0.54,
-          lp: 5200,
+          lp: 3800,
           kit: "",
           keys: "gtr",
           comp: "fingerpick",
@@ -16200,12 +16203,13 @@
           src.buffer = buf;
           src.playbackRate.value = rate;
           tone.type = "lowpass";
-          tone.frequency.value = 1600 + 30000 * o;
+          tone.frequency.value = 1100 + 18000 * o;
           src.connect(tone);
           tone.connect(i);
           src.start(a, gm.segs[k][0], gm.segs[k][1] / rate);
           // The recordings sit far below the synth voices' levels, hence the fixed lift.
-          i.gain.setValueAtTime(5 * o, a);
+          i.gain.setValueAtTime(0, a);
+          i.gain.linearRampToValueAtTime(3.8 * o, a + 0.018);
           i.gain.setTargetAtTime(0, s, 0.3);
           N(i, 0.3, !0);
         } else if ("felt" === e) {
@@ -16858,13 +16862,15 @@
       U = !1;
     const E = { x: 0, y: 0, tx: 0, ty: 0 };
     function I() {
+      // Battery saver also drops the panel blur (css .saver), which is redone on every frame.
+      document.documentElement.classList.toggle("saver", "battery" === h.set.quality);
       const e = (function () {
         const e = h.set.quality,
           t = window.devicePixelRatio || 1;
         return "sharp" === e
           ? Math.min(t, 2)
           : "battery" === e
-            ? 0.75 * Math.min(t, 1)
+            ? 0.6 * Math.min(t, 1)
             : Math.min(t, 1.5) * C;
       })();
       ((k = Math.max(1, Math.round(innerWidth * e))),
@@ -16923,7 +16929,7 @@
     function L(t) {
       if ((requestAnimationFrame(L), document.hidden || U || !v))
         return void (M = t);
-      const a = "battery" === h.set.quality ? 30 : 60,
+      const a = { sharp: 60, battery: 20 }[h.set.quality] || 30,
         l = h.set.motion;
       if (t - M < 1e3 / a - 3) return;
       if (0 === l && !T && t - M < 500) return;
@@ -16952,15 +16958,15 @@
       ((e.flashLevel *= Math.pow(0.015, o)),
         e.finish(b, k, x, {
           vignette: h.set.vignette ? 0.8 : 0,
-          grain: h.set.grain ? 0.05 : 0,
+          grain: h.set.grain && "battery" !== h.set.quality ? 0.05 : 0,
           flash: e.flashLevel,
         }),
         "auto" === h.set.quality &&
           t - A > 4e3 &&
           !T &&
-          (R > 26 && C > 0.55
+          (R > 45 && C > 0.55
             ? ((C = Math.max(0.55, C - 0.15)), (A = t), z())
-            : R < 17.5 && C < 1 && ((C = Math.min(1, C + 0.1)), (A = t), z())));
+            : R < 36 && C < 1 && ((C = Math.min(1, C + 0.1)), (A = t), z())));
     }
     addEventListener("resize", () => {
       (clearTimeout(O), (O = setTimeout(z, 180)), clockPlace());
@@ -19160,7 +19166,7 @@
         e.querySelectorAll("[data-q]").forEach(
           (t) =>
             (t.onclick = () => {
-              ((l.quality = t.dataset.q), (C = 1), m(), z(), re(() => Be(e)));
+              ((l.quality = t.dataset.q), (C = 1), (R = 33), m(), z(), re(() => Be(e)));
             }),
         ),
         e.querySelectorAll("[data-ckt],[data-cks],[data-ckp]").forEach(

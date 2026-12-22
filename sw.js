@@ -2,7 +2,7 @@
    each sound is cached the first time it plays.
    V and the ?v= hashes are written by tools/build.mjs. The shell is fetched with
    cache:'reload' so install never stores a stale copy from the HTTP cache. */
-const V = 'qh-bb0082d4e3', SHELL = ["./", "css/earmuff.css?v=bfafbf71f8", "js/earmuff.js?v=15ed18fd22", "manifest.webmanifest", "favicon.svg", "favicon.ico", "icons/icon-192.png", "fonts/fraunces-300.woff2", "fonts/fraunces-400-italic.woff2", "fonts/fraunces-500.woff2", "fonts/instrument-sans-400.woff2", "fonts/instrument-sans-500.woff2", "fonts/instrument-sans-700.woff2"];
+const V = 'qh-ed39d49038', SHELL = ["./", "css/earmuff.css?v=a09909e7f0", "js/earmuff.js?v=66a33d20ba", "manifest.webmanifest", "favicon.svg", "favicon.ico", "icons/icon-192.png", "fonts/fraunces-300.woff2", "fonts/fraunces-400-italic.woff2", "fonts/fraunces-500.woff2", "fonts/instrument-sans-400.woff2", "fonts/instrument-sans-500.woff2", "fonts/instrument-sans-700.woff2"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('qh-') && k !== V && k !== 'qh-audio').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
